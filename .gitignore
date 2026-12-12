@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# 비밀값·로컬 설정 / secrets and local config
+.env
+*.tfvars
+!*.tfvars.example
+backend.hcl
+!backend.hcl.example
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# 로컬 데이터·결과 원본 / local data
+data/
+*.log

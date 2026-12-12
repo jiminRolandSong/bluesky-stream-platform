@@ -1,2 +1,28 @@
-# bluesky-stream-platform
-Bluesky Jetstream → Kafka 4.x → PostgreSQL 19 (CloudNativePG) on k3s: real-time ingestion with SLOs and fault injection
+# Bluesky Stream Platform
+
+English · [한국어](README.ko.md)
+
+A real-time pipeline that ingests Bluesky Jetstream events through Kafka into PostgreSQL and runs **24/7**,
+built to show operating skills: cursor/offset design for near-exactly-once loading, SLOs and alerts,
+PostgreSQL partitioning and indexing, and recorded fault-injection tests.
+
+> Status: **Phase 0 (design)**. No pipeline code yet. See the [ADRs](docs/adr/README.md).
+
+## Architecture (planned, ADR-002)
+
+```
+Jetstream v2 ──► producer ──► Apache Kafka 4.x (KRaft) ──► consumer ──► PostgreSQL 19 (CloudNativePG, primary + replica)
+                    │                                                     └─ Barman Cloud plugin → S3 (PITR)
+                    └─► DLQ topic
+OpenTelemetry SDK + Collector → Grafana Cloud · single-node k3s on EC2 t4g.medium Spot · Terraform + GitHub OIDC
+```
+
+## Constraints
+
+- Operating cost: at most **$25/month**, enforced by AWS Budgets alerts and an action that stops the instance.
+- All cloud resources are managed by Terraform; CI reaches AWS through GitHub OIDC with no long-lived keys.
+
+## Related projects
+
+- [gh-archive-lakehouse](https://github.com/jiminRolandSong/gh-archive-lakehouse): batch lakehouse and query-engine cost comparison.
+- [yelp-streaming-pipeline](https://github.com/jiminRolandSong/yelp-streaming-pipeline): the earlier project this one replaces.
