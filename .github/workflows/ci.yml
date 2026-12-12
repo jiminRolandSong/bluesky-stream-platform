@@ -1,0 +1,76 @@
+# PR과 main push마다 도는 검사 (CLAUDE.md §6·§7, ADR-011).
+# - terraform: fmt, validate (두 루트). plan은 OIDC 역할을 apply한 뒤 저장소 변수로 켠다.
+# - python: producer/consumer 코드가 생기는 Phase 1에서 추가한다.
+# apply는 하지 않는다. 사람이 노트북에서 한다.
+#
+# plan을 켜려면 (main/을 처음 apply한 뒤):
+#   Settings → Secrets and variables → Actions
+#   Secrets:   AWS_ACCOUNT_ID, BUDGET_EMAIL (로그에서 *** 로 가려진다)
+#   Variables: TF_PLAN_ENABLED = true
+
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# 기본은 읽기만. OIDC 토큰은 plan 단계에서만 연다.
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # GitHub가 OIDC 토큰을 발급하게 허용 (plan이 꺼져 있으면 쓰지 않음)
+    env:
+      AWS_REGION: us-east-1
+      TF_IN_AUTOMATION: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+
+      - name: fmt (두 루트)
+        run: terraform fmt -check -recursive infra/terraform
+
+      - name: validate bootstrap
+        run: |
+          terraform -chdir=infra/terraform/bootstrap init -backend=false -input=false
+          terraform -chdir=infra/terraform/bootstrap validate
+
+      - name: validate main
+        run: |
+          terraform -chdir=infra/terraform/main init -backend=false -input=false
+          terraform -chdir=infra/terraform/main validate
+
+      - name: AWS 자격 (OIDC)
+        if: vars.TF_PLAN_ENABLED == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/bluesky-stream-ci
+          aws-region: us-east-1
+          # 세션 태그를 붙이려면 신뢰 규칙에 sts:TagSession이 필요하다. 쓰지 않으므로 끈다.
+          role-skip-session-tagging: true
+
+      # 잠그지 않는다: CI 역할은 state 버킷에 쓸 권한이 없다. plan은 아무것도 바꾸지 않는다.
+      # -detailed-exitcode: 0 = 변경 없음, 2 = 변경 있음(실패 아님), 1 = 오류
+      - name: plan main
+        if: vars.TF_PLAN_ENABLED == 'true'
+        env:
+          TF_VAR_budget_email: ${{ secrets.BUDGET_EMAIL }}
+        run: |
+          terraform -chdir=infra/terraform/main init -input=false -reconfigure \
+            -backend-config=bucket=bluesky-stream-tfstate-${{ secrets.AWS_ACCOUNT_ID }}
+          set +e
+          terraform -chdir=infra/terraform/main plan -input=false -lock=false -no-color -detailed-exitcode
+          code=$?
+          if [ "$code" -eq 2 ]; then
+            echo "::notice::plan에 변경이 있다. 머지 후 노트북에서 apply한다."
+            exit 0
+          fi
+          exit $code
