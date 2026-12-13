@@ -39,8 +39,15 @@ Runtime: single-node k3s on one EC2 t4g.medium Spot instance (us-east-1)
 - The working repository is the new `bluesky-stream-platform`. The old `yelp-streaming-pipeline` is not modified; only a link is added to its README (ADR-001)
 - Overall design = option D: Kafka 4.x + CloudNativePG/PostgreSQL 19 on single-node k3s, running 24/7. Monthly cost cap $25 (ADR-002)
 
-The remaining decisions (Jetstream cursor, ingestion scope, topics, commit order, tables, partitioning, compute, AWS foundation, versions) are settled in Phase 0 as ADR-003 to 012.
-Add one line to this list as each is approved.
+- Jetstream v2, pinned to us-east, `seq` cursor (inclusive), 1→60-second backoff reconnects, gaps beyond 36 hours recorded in `ingest_gaps` (ADR-003)
+- Ingestion scope = posts create/delete + account events recorded. No likes (ADR-004)
+- Message = normalized JSON envelope, standard-library validation function, failures to `jetstream.dlq` (ADR-005)
+- Topics `jetstream.events` (key `uri`, 3 partitions, 24 hours) + `jetstream.dlq` (7 days), replication factor 1 (ADR-006)
+- Producer cursor = smallest un-acked seq − 1, stored in the DB; consumer offset in the same DB transaction as the data (ADR-007)
+- Tables = `post_events` event log with PK `(uri, rev, rev_time)` + per-minute rollup (+1 only for new rows) (ADR-008)
+- RANGE partitions on `rev_time`, daily draft, 3-day retention via DETACH CONCURRENTLY + DROP. Size and retention settled in Phase 4 (ADR-009)
+
+Add ADR-010 to 012 (compute, AWS foundation, versions) to this list once accepted.
 
 ## 4. Invariants (must never break)
 

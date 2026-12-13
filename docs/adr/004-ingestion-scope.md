@@ -2,7 +2,7 @@
 
 한국어 · [English](004-ingestion-scope.en.md)
 
-- 상태: 제안
+- 상태: 승인 (2026-12-13, PR #2)
 
 ## 결정
 - 게시물 컬렉션 `app.bsky.feed.post`의 **create와 delete**를 수집한다. update가 오면 같은 경로로 이벤트로 저장한다(게시물은 보통 수정되지 않지만 버리지 않는다).

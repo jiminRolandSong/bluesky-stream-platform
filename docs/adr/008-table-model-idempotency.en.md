@@ -2,7 +2,7 @@
 
 [한국어](008-table-model-idempotency.md) · English
 
-- Status: Proposed (verified by Phase 1 measurements)
+- Status: Accepted (2026-12-13, PR #2)
 
 ## Decision
 | Table | Key | Contents |

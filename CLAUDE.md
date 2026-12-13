@@ -39,8 +39,15 @@ CloudNativePG 1.31 + PostgreSQL 19 (primary + replica, async)
 - 작업 저장소는 새 저장소 `bluesky-stream-platform`. 이전 `yelp-streaming-pipeline`은 수정하지 않고 README에 링크만 추가한다 (ADR-001)
 - 전체 구조 = 안 D: k3s 단일 노드 위 Kafka 4.x + CloudNativePG/PostgreSQL 19, 24시간 운영. 운영비 상한 월 $25 (ADR-002)
 
-나머지 결정(Jetstream 커서, 수집 범위, 토픽, 커밋 순서, 테이블, 파티션, 컴퓨트, AWS 기반, 버전)은 ADR-003~012로 Phase 0 안에서 확정한다.
-확정되면 이 목록에 한 줄씩 추가한다.
+- Jetstream v2, us-east 고정, `seq` 커서(inclusive), 백오프 1→60초 재연결, 36시간 초과는 `ingest_gaps` 기록 (ADR-003)
+- 수집 범위 = 게시물 create·delete + 계정 이벤트 기록. likes 제외 (ADR-004)
+- 메시지 = 정규화 JSON 봉투, 표준 라이브러리 검증 함수, 실패는 `jetstream.dlq` (ADR-005)
+- 토픽 `jetstream.events`(키 `uri`, 파티션 3, 24시간) + `jetstream.dlq`(7일), 복제 계수 1 (ADR-006)
+- producer 커서 = ack 안 된 가장 작은 seq − 1을 DB에, consumer offset은 데이터와 같은 DB 트랜잭션에 (ADR-007)
+- 테이블 = `post_events` 이벤트 로그 PK `(uri, rev, rev_time)` + 분 단위 롤업(새 행만 +1) (ADR-008)
+- `rev_time` RANGE 파티션, 하루 단위 초안, 3일 보존 DETACH CONCURRENTLY + DROP. 단위·보존은 Phase 4에서 확정 (ADR-009)
+
+ADR-010~012(컴퓨트, AWS 기반, 버전)는 승인되면 이 목록에 한 줄씩 추가한다.
 
 ## 4. 불변 규칙 (깨면 안 되는 것)
 

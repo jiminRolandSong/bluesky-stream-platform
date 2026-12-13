@@ -2,7 +2,7 @@
 
 한국어 · [English](006-kafka-topics-partitions.en.md)
 
-- 상태: 제안
+- 상태: 승인 (2026-12-13, PR #2)
 
 ## 결정
 | 토픽 | 파티션 | 키 | 보존 | 용도 |
