@@ -2,7 +2,7 @@
 
 [한국어](005-message-envelope-dlq.md) · English
 
-- Status: Proposed
+- Status: Accepted (2026-12-13, PR #2)
 
 ## Decision
 - The producer does not forward the raw Jetstream payload; it converts it into the **envelope** below before writing to Kafka. The value is JSON; the key follows ADR-006.

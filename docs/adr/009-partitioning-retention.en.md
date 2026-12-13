@@ -2,7 +2,7 @@
 
 [한국어](009-partitioning-retention.md) · English
 
-- Status: Proposed (Phase 0 draft; partition size and retention settled in Phase 4)
+- Status: Accepted (2026-12-13, PR #2)
 
 ## Decision
 - Split `post_events` into **RANGE partitions** on `rev_time`. Draft size is **one day**.

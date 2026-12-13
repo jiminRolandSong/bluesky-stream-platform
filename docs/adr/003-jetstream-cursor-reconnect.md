@@ -2,7 +2,7 @@
 
 한국어 · [English](003-jetstream-cursor-reconnect.en.md)
 
-- 상태: 제안
+- 상태: 승인 (2026-12-13, PR #2)
 
 ## 결정
 - **엔드포인트:** Jetstream v2 `wss://jetstream.us-east.bsky.network`에 고정한다. EC2와 같은 us-east 지역이다.

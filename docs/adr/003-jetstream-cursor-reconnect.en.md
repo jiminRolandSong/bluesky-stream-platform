@@ -2,7 +2,7 @@
 
 [한국어](003-jetstream-cursor-reconnect.md) · English
 
-- Status: Proposed
+- Status: Accepted (2026-12-13, PR #2)
 
 ## Decision
 - **Endpoint:** pinned to Jetstream v2 `wss://jetstream.us-east.bsky.network`, in the same us-east region as the EC2 instance.

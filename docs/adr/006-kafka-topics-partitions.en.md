@@ -2,7 +2,7 @@
 
 [한국어](006-kafka-topics-partitions.md) · English
 
-- Status: Proposed
+- Status: Accepted (2026-12-13, PR #2)
 
 ## Decision
 | Topic | Partitions | Key | Retention | Purpose |

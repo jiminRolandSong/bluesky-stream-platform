@@ -2,7 +2,7 @@
 
 [한국어](004-ingestion-scope.md) · English
 
-- Status: Proposed
+- Status: Accepted (2026-12-13, PR #2)
 
 ## Decision
 - Ingest **create and delete** for the posts collection `app.bsky.feed.post`. If an update arrives, store it as an event on the same path (posts are rarely edited, but nothing is dropped).
