@@ -2,7 +2,7 @@
 
 한국어 · [English](008-table-model-idempotency.en.md)
 
-- 상태: 제안 (Phase 1 실측으로 검증)
+- 상태: 승인 (2026-12-13, PR #2)
 
 ## 결정
 | 테이블 | 키 | 내용 |

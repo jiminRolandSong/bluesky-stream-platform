@@ -2,7 +2,7 @@
 
 한국어 · [English](009-partitioning-retention.en.md)
 
-- 상태: 제안 (Phase 0 초안, 단위·보존 기간은 Phase 4에서 확정)
+- 상태: 승인 (2026-12-13, PR #2)
 
 ## 결정
 - `post_events`를 `rev_time` 기준 **RANGE 파티션**으로 나눈다. 초안 단위는 **하루**다.

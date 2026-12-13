@@ -2,7 +2,7 @@
 
 한국어 · [English](011-aws-foundation.en.md)
 
-- 상태: 제안
+- 상태: 승인 (2026-12-13, PR #3)
 
 ## 결정
 - **계정·리전:** gh-archive-lakehouse와 같은 AWS 계정, `us-east-1`(Jetstream us-east 호스트와 같은 지역). 모든 리소스에 `Project = bluesky-stream-platform` 태그(provider `default_tags`).

@@ -2,7 +2,7 @@
 
 [한국어](007-positions-commit-order.md) · English
 
-- Status: Proposed
+- Status: Accepted (2026-12-13, PR #2)
 
 ## Decision
 There are two position points. Both **advance only after the next stage has surely received the data** (CLAUDE.md §4-2).

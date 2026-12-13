@@ -2,7 +2,7 @@
 
 한국어 · [English](010-compute-cost-cap.en.md)
 
-- 상태: 제안
+- 상태: 승인 (2026-12-13, PR #3)
 
 ## 결정
 - **인스턴스:** EC2 t4g.medium(2 vCPU, 4GB, Graviton) **Spot**. Spot 요청은 persistent, 회수 시 동작은 **stop**(terminate 아님)으로 해서 디스크를 보존한다.

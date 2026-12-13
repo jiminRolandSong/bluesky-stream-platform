@@ -2,7 +2,7 @@
 
 한국어 · [English](005-message-envelope-dlq.en.md)
 
-- 상태: 제안
+- 상태: 승인 (2026-12-13, PR #2)
 
 ## 결정
 - producer는 Jetstream 원본을 그대로 넣지 않고 아래 **봉투(envelope)**로 바꿔 Kafka에 넣는다. 값은 JSON, 키는 ADR-006을 따른다.
