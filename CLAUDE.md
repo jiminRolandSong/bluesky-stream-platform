@@ -40,7 +40,7 @@ CloudNativePG 1.31 + PostgreSQL 19 (primary + replica, async)
 - 전체 구조 = 안 D: k3s 단일 노드 위 Kafka 4.x + CloudNativePG/PostgreSQL 19, 24시간 운영. 운영비 상한 월 $25 (ADR-002)
 
 - Jetstream v2, us-east 고정, `seq` 커서(inclusive), 백오프 1→60초 재연결, 36시간 초과는 `ingest_gaps` 기록 (ADR-003)
-- 수집 범위 = 게시물 create·delete + 계정 이벤트 기록. likes 제외 (ADR-004)
+- 수집 범위 = 게시물 create·delete + 계정 이벤트 기록. likes는 Phase 1 실측 후 결정, 그때까지 제외 (ADR-004)
 - 메시지 = 정규화 JSON 봉투, 표준 라이브러리 검증 함수, 실패는 `jetstream.dlq` (ADR-005)
 - 토픽 `jetstream.events`(키 `uri`, 파티션 3, 24시간) + `jetstream.dlq`(7일), 복제 계수 1 (ADR-006)
 - producer 커서 = ack 안 된 가장 작은 seq − 1을 DB에, consumer offset은 데이터와 같은 DB 트랜잭션에 (ADR-007)
