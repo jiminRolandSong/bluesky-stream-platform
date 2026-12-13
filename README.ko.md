@@ -1,0 +1,28 @@
+# Bluesky Stream Platform
+
+[English](README.md) · 한국어
+
+Bluesky Jetstream 이벤트를 Kafka를 거쳐 PostgreSQL에 적재하고 **24시간 운영**하는 실시간 파이프라인입니다.
+정확히 한 번에 가까운 적재를 위한 커서·offset 설계, SLO와 알림, PostgreSQL 파티셔닝·인덱스,
+장애 주입 테스트와 그 기록으로 운영 역량을 보여주는 것이 목표입니다.
+
+> 상태: **Phase 0 (설계)**. 파이프라인 코드는 아직 없습니다. [ADR 목록](docs/adr/README.md)을 보세요.
+
+## 구조 (예정, ADR-002)
+
+```
+Jetstream v2 ──► producer ──► Apache Kafka 4.x (KRaft) ──► consumer ──► PostgreSQL 19 (CloudNativePG, primary + replica)
+                    │                                                     └─ Barman Cloud 플러그인 → S3 (PITR)
+                    └─► DLQ 토픽
+OpenTelemetry SDK + Collector → Grafana Cloud · EC2 t4g.medium Spot 위 k3s 단일 노드 · Terraform + GitHub OIDC
+```
+
+## 제약
+
+- 운영비: **월 $25 이하**. AWS Budgets 알림과 인스턴스를 멈추는 액션으로 강제합니다.
+- 클라우드 리소스는 전부 Terraform으로 관리하고, CI는 장기 키 없이 GitHub OIDC로 AWS에 접근합니다.
+
+## 관련 프로젝트
+
+- [gh-archive-lakehouse](https://github.com/jiminRolandSong/gh-archive-lakehouse): 배치 레이크하우스와 쿼리 엔진 비용 비교
+- [yelp-streaming-pipeline](https://github.com/jiminRolandSong/yelp-streaming-pipeline): 이 프로젝트가 대체하는 이전 프로젝트
