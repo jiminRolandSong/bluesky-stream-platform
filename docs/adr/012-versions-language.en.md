@@ -2,7 +2,7 @@
 
 [한국어](012-versions-language.md) · English
 
-- Status: Proposed
+- Status: Accepted (2026-12-13, PR #3)
 
 ## Decision
 | Area | Choice | How it is pinned |

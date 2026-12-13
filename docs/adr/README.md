@@ -16,6 +16,6 @@ The Korean files are the source; the `.en.md` files are English translations.
 | ADR-007 | Producer cursor saved after Kafka ack; consumer offset in the same DB transaction | Accepted | [English](007-positions-commit-order.en.md) | [한국어](007-positions-commit-order.md) |
 | ADR-008 | Tables = event log + per-minute rollup, idempotency key `(uri, rev)` | Accepted | [English](008-table-model-idempotency.en.md) | [한국어](008-table-model-idempotency.md) |
 | ADR-009 | Partitioning = RANGE on `rev_time`, daily (draft), 3-day retention | Accepted | [English](009-partitioning-retention.en.md) | [한국어](009-partitioning-retention.md) |
-| ADR-010 | Compute = single-node k3s on EC2 t4g.medium Spot, cost cap = Budgets alerts + EC2 stop action | Proposed | [English](010-compute-cost-cap.en.md) | [한국어](010-compute-cost-cap.md) |
-| ADR-011 | AWS foundation = us-east-1, per-project state bucket, reuse existing OIDC provider, plan-only CI role | Proposed | [English](011-aws-foundation.en.md) | [한국어](011-aws-foundation.md) |
-| ADR-012 | Versions = PostgreSQL 19, CloudNativePG 1.31, Kafka 4.x KRaft, OpenTelemetry; Python 3.12 | Proposed | [English](012-versions-language.en.md) | [한국어](012-versions-language.md) |
+| ADR-010 | Compute = single-node k3s on EC2 t4g.medium Spot, cost cap = Budgets alerts + EC2 stop action | Accepted | [English](010-compute-cost-cap.en.md) | [한국어](010-compute-cost-cap.md) |
+| ADR-011 | AWS foundation = us-east-1, per-project state bucket, reuse existing OIDC provider, plan-only CI role | Accepted | [English](011-aws-foundation.en.md) | [한국어](011-aws-foundation.md) |
+| ADR-012 | Versions = PostgreSQL 19, CloudNativePG 1.31, Kafka 4.x KRaft, OpenTelemetry; Python 3.12 | Accepted | [English](012-versions-language.en.md) | [한국어](012-versions-language.md) |

@@ -2,7 +2,7 @@
 
 [한국어](010-compute-cost-cap.md) · English
 
-- Status: Proposed
+- Status: Accepted (2026-12-13, PR #3)
 
 ## Decision
 - **Instance:** EC2 t4g.medium (2 vCPU, 4GB, Graviton) **Spot**. The Spot request is persistent, with interruption behaviour **stop** (not terminate) so the disks survive.

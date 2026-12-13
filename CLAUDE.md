@@ -47,7 +47,11 @@ CloudNativePG 1.31 + PostgreSQL 19 (primary + replica, async)
 - 테이블 = `post_events` 이벤트 로그 PK `(uri, rev, rev_time)` + 분 단위 롤업(새 행만 +1) (ADR-008)
 - `rev_time` RANGE 파티션, 하루 단위 초안, 3일 보존 DETACH CONCURRENTLY + DROP. 단위·보존은 Phase 4에서 확정 (ADR-009)
 
-ADR-010~012(컴퓨트, AWS 기반, 버전)는 승인되면 이 목록에 한 줄씩 추가한다.
+- 컴퓨트 = EC2 t4g.medium Spot(가장 싼 AZ, 회수 시 stop) 위 k3s 단일 노드, 데이터 EBS 분리. 상한 = Budgets 알림 + 실제 $25에서 EC2 중지 액션(Phase 2) (ADR-010)
+- AWS = us-east-1, 프로젝트 전용 state 버킷 + S3 네이티브 잠금, GitHub OIDC 공급자는 gh-archive-lakehouse 것을 읽기만, CI 역할은 plan 읽기 전용, apply는 사람이 (ADR-011)
+- 버전 = PostgreSQL 19, CloudNativePG 1.31, Barman Cloud 플러그인, Apache Kafka 4.x KRaft, OpenTelemetry, Python 3.12, Terraform 1.17 (ADR-012)
+
+이후 ADR(013~)은 해당 Phase에서 승인되면 이 목록에 한 줄씩 추가한다.
 
 ## 4. 불변 규칙 (깨면 안 되는 것)
 

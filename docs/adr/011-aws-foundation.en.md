@@ -2,7 +2,7 @@
 
 [한국어](011-aws-foundation.md) · English
 
-- Status: Proposed
+- Status: Accepted (2026-12-13, PR #3)
 
 ## Decision
 - **Account and region:** the same AWS account as gh-archive-lakehouse, `us-east-1` (same region as the Jetstream us-east host). Every resource carries `Project = bluesky-stream-platform` (provider `default_tags`).

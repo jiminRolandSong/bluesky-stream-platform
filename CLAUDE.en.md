@@ -47,7 +47,11 @@ Runtime: single-node k3s on one EC2 t4g.medium Spot instance (us-east-1)
 - Tables = `post_events` event log with PK `(uri, rev, rev_time)` + per-minute rollup (+1 only for new rows) (ADR-008)
 - RANGE partitions on `rev_time`, daily draft, 3-day retention via DETACH CONCURRENTLY + DROP. Size and retention settled in Phase 4 (ADR-009)
 
-Add ADR-010 to 012 (compute, AWS foundation, versions) to this list once accepted.
+- Compute = single-node k3s on EC2 t4g.medium Spot (cheapest AZ, stop on interruption), separate data EBS. Cap = Budgets alerts + EC2 stop action at actual $25 (Phase 2) (ADR-010)
+- AWS = us-east-1, project-only state bucket + S3 native locking, GitHub OIDC provider read from gh-archive-lakehouse, plan-only CI role, humans run apply (ADR-011)
+- Versions = PostgreSQL 19, CloudNativePG 1.31, Barman Cloud plugin, Apache Kafka 4.x KRaft, OpenTelemetry, Python 3.12, Terraform 1.17 (ADR-012)
+
+Add later ADRs (013 onward) to this list as each is accepted in its phase.
 
 ## 4. Invariants (must never break)
 
