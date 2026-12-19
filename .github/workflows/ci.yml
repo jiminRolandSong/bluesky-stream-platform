@@ -120,6 +120,22 @@ jobs:
       - name: PostgreSQL 검증
         run: bash deploy/k8s/postgres/verify.sh
 
+      # 러너에서 psql로 붙도록 primary Service(pg-rw)를 로컬 포트로 연다.
+      # 앱 계정(app)으로 마이그레이션한다. 운영에서도 테이블 소유자가 앱 계정이 되게 하기 위해서다.
+      - name: DB 마이그레이션 (두 번 실행해 멱등 확인)
+        run: |
+          kubectl -n bluesky port-forward svc/pg-rw 5432:5432 > /tmp/port-forward.log 2>&1 &
+          until pg_isready -h localhost -p 5432 > /dev/null 2>&1; do sleep 1; done
+          password=$(kubectl -n bluesky get secret pg-app -o jsonpath='{.data.password}' | base64 -d)
+          echo "::add-mask::$password"
+          echo "DATABASE_URL=postgresql://app:${password}@localhost:5432/bluesky" >> "$GITHUB_ENV"
+          export DATABASE_URL="postgresql://app:${password}@localhost:5432/bluesky"
+          bash db/migrate.sh
+          bash db/migrate.sh
+
+      - name: 스키마 검증
+        run: bash db/verify.sh
+
       # 토픽 Job을 한 번 더 돌려도 같은 결과인지 확인한다 (ADR-013 근거 4).
       - name: 토픽 Job 재실행 (멱등성)
         run: |
