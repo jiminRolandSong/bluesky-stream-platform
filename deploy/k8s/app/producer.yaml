@@ -1,0 +1,40 @@
+# producer: Jetstream → Kafka (ADR-003, ADR-007). 반드시 1개만 돈다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: producer
+spec:
+  replicas: 1
+  # 새 파드를 띄우기 전에 옛 파드를 먼저 멈춘다. 둘이 동시에 돌면 같은 커서를 번갈아 덮어쓴다.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: producer
+  template:
+    metadata:
+      labels:
+        app: producer
+    spec:
+      enableServiceLinks: false
+      # 종료 신호를 받으면 남은 메시지를 보내고 커서를 저장한다(최대 30초 flush).
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: producer
+          image: bluesky-stream-app
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "producer.main"]
+          env:
+            # 오퍼레이터가 만든 앱 계정 접속 정보 (호스트 pg-rw = 항상 primary)
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: pg-app
+                  key: uri
+          # ADR-002: producer + consumer에 0.2GB. Phase 1에서 실측한다.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 128Mi

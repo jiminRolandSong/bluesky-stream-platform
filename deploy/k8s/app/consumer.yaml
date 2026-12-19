@@ -1,0 +1,33 @@
+# consumer: Kafka → PostgreSQL (ADR-007). 지금은 1개. 파티션이 3개라 3개까지 늘릴 수 있다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consumer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: consumer
+  template:
+    metadata:
+      labels:
+        app: consumer
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: consumer
+          image: bluesky-stream-app
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "consumer.main"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: pg-app
+                  key: uri
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 128Mi
