@@ -15,10 +15,13 @@ EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 def event_type(raw: dict) -> str:
     """원본 이벤트의 종류(commit, account, identity, sync, info ...)를 돌려준다.
 
-    v2는 "$type"에 종류를 담는다. "network.bsky.jetstream.subscribeEvents#commit"처럼
-    네임스페이스가 붙을 수 있어 "#" 뒤만 쓴다. "$type"이 없으면 v1 형식의 "kind"를 본다.
+    v2 실제 형식은 {"$type": "message", "payload": {"$type": "...#commit", ...}}이다.
+    바깥 "$type"은 늘 "message"라서 종류는 payload 안의 "$type"에서 읽는다
+    (kind CI 첫 실행에서 바깥 값을 읽어 모든 이벤트를 건너뛴 버그가 있었다).
+    "network.bsky.jetstream.subscribeEvents#commit"처럼 네임스페이스가 붙어 "#" 뒤만 쓴다.
+    "$type"이 없으면 v1 형식의 "kind"를 본다.
     """
-    tag = raw.get("$type") or raw.get("kind") or ""
+    tag = unwrap(raw).get("$type") or raw.get("$type") or raw.get("kind") or ""
     return tag.rsplit("#", 1)[-1]
 
 
