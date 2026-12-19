@@ -1,0 +1,8 @@
+# 전체 스택의 진입점. CI(kind)와 운영(k3s)이 같은 파일을 쓴다 (ADR-013).
+#   kubectl apply -k deploy/k8s
+# 지금은 Kafka만 있다. consumer·producer·CNPG는 Phase 1의 다음 PR에서 추가한다.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - kafka

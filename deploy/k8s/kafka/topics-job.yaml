@@ -1,0 +1,31 @@
+# 토픽 생성 Job (ADR-006, ADR-013). 스크립트는 create-topics.sh에 있다.
+# Job 템플릿은 수정할 수 없으므로, 다시 돌리려면 지우고 다시 적용한다:
+#   kubectl -n bluesky delete job kafka-topics && kubectl apply -k deploy/k8s
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kafka-topics
+spec:
+  backoffLimit: 3
+  # 브로커를 10분 기다려도 안 뜨면 실패로 끝낸다. CI가 무한정 걸리지 않게 한다.
+  activeDeadlineSeconds: 600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      enableServiceLinks: false
+      containers:
+        - name: create-topics
+          # 브로커와 같은 이미지에 들어 있는 CLI를 쓴다. 버전이 어긋날 일이 없다.
+          image: apache/kafka:4.4.0
+          command: ["/bin/bash", "/scripts/create-topics.sh"]
+          env:
+            # CLI도 JVM이다. 기본 힙(1GB)은 필요 없다.
+            - name: KAFKA_HEAP_OPTS
+              value: "-Xmx128m"
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+      volumes:
+        - name: scripts
+          configMap:
+            name: kafka-topics-script

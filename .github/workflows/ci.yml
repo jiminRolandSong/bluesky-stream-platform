@@ -1,5 +1,6 @@
 # PR과 main push마다 도는 검사 (CLAUDE.md §6·§7, ADR-011).
 # - terraform: fmt, validate (두 루트). plan은 OIDC 역할을 apply한 뒤 저장소 변수로 켠다.
+# - kind: deploy/k8s 매니페스트를 kind에 올려 Kafka·토픽을 검증한다 (ADR-013).
 # - python: producer/consumer 코드가 생기는 Phase 1에서 추가한다.
 # apply는 하지 않는다. 사람이 노트북에서 한다.
 #
@@ -74,3 +75,61 @@ jobs:
             exit 0
           fi
           exit $code
+
+  # kind 통합 테스트 (CLAUDE.md §7, ADR-013). 운영(k3s)과 같은 매니페스트를 kind에 올려 확인한다.
+  kind:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      KIND_VERSION: v0.33.0
+    steps:
+      - uses: actions/checkout@v4
+
+      # 서드파티 액션 대신 공식 릴리스 바이너리를 버전 고정으로 받는다. kubectl은 러너에 있다.
+      - name: kind 설치
+        run: |
+          curl -fsSLo kind "https://github.com/kubernetes-sigs/kind/releases/download/${KIND_VERSION}/kind-linux-amd64"
+          chmod +x kind && sudo mv kind /usr/local/bin/kind
+          kind version
+
+      - name: 클러스터 생성
+        run: kind create cluster --name bluesky --wait 120s
+
+      - name: 매니페스트 적용
+        run: kubectl apply -k deploy/k8s
+
+      # 브로커가 준비되고, 토픽 Job이 끝날 때까지 기다린다.
+      - name: Kafka 준비 대기
+        run: |
+          kubectl -n bluesky rollout status statefulset/kafka --timeout=300s
+          kubectl -n bluesky wait --for=condition=complete job/kafka-topics --timeout=300s
+          kubectl -n bluesky logs job/kafka-topics
+
+      - name: 검증
+        run: bash deploy/k8s/kafka/verify.sh
+
+      # 토픽 Job을 한 번 더 돌려도 같은 결과인지 확인한다 (ADR-013 근거 4).
+      - name: 토픽 Job 재실행 (멱등성)
+        run: |
+          kubectl -n bluesky delete job kafka-topics
+          kubectl apply -k deploy/k8s
+          kubectl -n bluesky wait --for=condition=complete job/kafka-topics --timeout=300s
+          bash deploy/k8s/kafka/verify.sh
+
+      # 브로커를 재시작해도 저장소를 다시 포맷하지 않고 토픽이 남는지 확인한다.
+      - name: 브로커 재시작 후 토픽 유지
+        run: |
+          kubectl -n bluesky delete pod kafka-0
+          # StatefulSet이 같은 이름으로 새 파드를 만들 때까지 기다린 뒤 준비 상태를 기다린다.
+          until kubectl -n bluesky get pod kafka-0 > /dev/null 2>&1; do sleep 2; done
+          kubectl -n bluesky wait --for=condition=ready pod/kafka-0 --timeout=300s
+          bash deploy/k8s/kafka/verify.sh
+
+      - name: 실패 시 상태 출력
+        if: failure()
+        run: |
+          kubectl -n bluesky get all,pvc -o wide || true
+          kubectl -n bluesky describe pod kafka-0 || true
+          kubectl -n bluesky logs kafka-0 --tail=200 || true
+          kubectl -n bluesky logs job/kafka-topics --tail=200 || true

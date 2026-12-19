@@ -1,0 +1,81 @@
+# Kafka 브로커 1대 (ADR-013). replica를 늘리면 안 된다: node.id와 주소가 kafka-0 하나에 묶여 있다.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kafka
+spec:
+  serviceName: kafka
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka
+  template:
+    metadata:
+      labels:
+        app: kafka
+    spec:
+      # 이 옵션이 켜져 있으면 K8s가 같은 네임스페이스의 Service마다 KAFKA_PORT 같은 환경 변수를 넣는다.
+      # Service 이름이 kafka라서 Kafka 스크립트가 쓰는 변수와 겹칠 수 있으므로 끈다.
+      enableServiceLinks: false
+      securityContext:
+        # 이미지는 uid 1000(appuser)으로 돈다. PVC에 쓸 수 있게 그룹을 맞춘다.
+        fsGroup: 1000
+      containers:
+        - name: kafka
+          image: apache/kafka:4.4.0
+          command: ["/bin/bash", "-c"]
+          # 1) 저장소를 포맷한다. 이미 포맷돼 있으면 건너뛴다(--ignore-formatted). 재시작해도 데이터가 남는다.
+          # 2) exec로 브로커를 띄워 PID 1이 되게 한다. 그래야 종료 신호(SIGTERM)를 받아 깨끗이 멈춘다.
+          args:
+            - >-
+              /opt/kafka/bin/kafka-storage.sh format --ignore-formatted
+              --cluster-id "$CLUSTER_ID" --config /config/server.properties
+              && exec /opt/kafka/bin/kafka-server-start.sh /config/server.properties
+          env:
+            # 클러스터 ID는 비밀이 아니다. 저장소를 포맷할 때 한 번 쓰이고, 바뀌면 기존 데이터를 거부한다.
+            - name: CLUSTER_ID
+              value: oqu8G8-1SRayKcSkQddZKg
+            # ADR-002의 Kafka 배분 1GB 중 힙 512MB. 나머지는 페이지 캐시와 JVM 밖 메모리.
+            - name: KAFKA_HEAP_OPTS
+              value: "-Xms512m -Xmx512m"
+          ports:
+            - name: client
+              containerPort: 9092
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              memory: 1Gi
+          # 클라이언트 포트가 열리면 트래픽을 받는다.
+          readinessProbe:
+            tcpSocket:
+              port: client
+            periodSeconds: 5
+          # 브로커가 멈춰 포트가 닫히면 재시작한다. 시작(로그 복구)에 시간이 걸릴 수 있어 넉넉히 기다린다.
+          livenessProbe:
+            tcpSocket:
+              port: client
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            failureThreshold: 6
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/kafka
+            - name: config
+              mountPath: /config
+      # 종료할 때 로그 세그먼트를 닫을 시간을 준다. Spot 회수 예고는 2분이다 (ADR-010).
+      terminationGracePeriodSeconds: 60
+      volumes:
+        - name: config
+          configMap:
+            name: kafka-config
+  # StorageClass를 적지 않아 클러스터 기본값을 쓴다: kind는 standard, k3s는 local-path.
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi
