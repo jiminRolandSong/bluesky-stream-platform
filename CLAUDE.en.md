@@ -51,6 +51,8 @@ Runtime: single-node k3s on one EC2 t4g.medium Spot instance (us-east-1)
 - AWS = us-east-1, project-only state bucket + S3 native locking, GitHub OIDC provider read from gh-archive-lakehouse, plan-only CI role, humans run apply (ADR-011)
 - Versions = PostgreSQL 19, CloudNativePG 1.31, Barman Cloud plugin, Apache Kafka 4.x KRaft, OpenTelemetry, Python 3.12, Terraform 1.17 (ADR-012)
 
+- Kafka = official `apache/kafka:4.4.0` image run directly as one StatefulSet (KRaft combined mode), no operator, topics via an idempotent Job, `flush.messages=1` so acks come after fsync (ADR-013)
+
 Add later ADRs (013 onward) to this list as each is accepted in its phase.
 
 ## 4. Invariants (must never break)
