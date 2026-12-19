@@ -1,0 +1,46 @@
+"""producer 설정.
+
+숫자 상수는 여기 한곳에 이름을 붙여 둔다 (CLAUDE.md §6). 환경별 값은 환경 변수로 받는다.
+"""
+
+import os
+
+# --- 환경 변수 (배포 매니페스트가 넣는다) ---
+JETSTREAM_URL = os.environ.get(
+    "JETSTREAM_URL",
+    "wss://jetstream.us-east.bsky.network/xrpc/network.bsky.jetstream.subscribeEvents",
+)
+# 커서 테이블의 키. seq는 Jetstream 인스턴스마다 달라서 엔드포인트별로 따로 저장한다 (ADR-003).
+SOURCE = os.environ.get("JETSTREAM_SOURCE", "us-east")
+KAFKA_BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "kafka-0.kafka.bluesky.svc.cluster.local:9092")
+DATABASE_URL = os.environ.get("DATABASE_URL", "")
+
+# --- 수집 범위 (ADR-003, ADR-004) ---
+COLLECTIONS = ["app.bsky.feed.post"]
+EVENTS_TOPIC = "jetstream.events"
+DLQ_TOPIC = "jetstream.dlq"
+
+# --- 재연결 백오프 (ADR-003) ---
+BACKOFF_INITIAL_S = 1.0
+BACKOFF_MAX_S = 60.0
+BACKOFF_JITTER = 0.2  # ±20%
+STABLE_CONNECTION_S = 60.0  # 이만큼 붙어 있었으면 다음 대기를 처음 값으로 되돌린다
+
+# --- 커서 저장 주기 (ADR-007) ---
+CURSOR_SAVE_INTERVAL_S = 1.0
+
+# --- Kafka producer (CLAUDE.md §4-3) ---
+KAFKA_PRODUCER_CONFIG = {
+    "bootstrap.servers": KAFKA_BOOTSTRAP,
+    "acks": "all",
+    "enable.idempotence": True,
+    # 50ms 동안 모아서 보낸다. 지연은 조금 늘지만 요청 수가 줄어 fsync(ADR-013) 횟수도 준다.
+    "linger.ms": 50,
+    # 보내지 못한 메시지를 쌓아 둘 최대 개수. 차면 Jetstream 수신을 멈춘다(ADR-007 producer 5).
+    # 4GB 노드에서 메모리가 무한정 늘지 않게 기본값(10만)보다 작게 둔다.
+    "queue.buffering.max.messages": 20000,
+}
+# 버퍼가 찼을 때 Kafka 응답을 기다리는 한 번의 시간
+BUFFER_FULL_WAIT_S = 1.0
+# 종료할 때 남은 메시지를 보내며 기다리는 최대 시간
+SHUTDOWN_FLUSH_S = 30.0
