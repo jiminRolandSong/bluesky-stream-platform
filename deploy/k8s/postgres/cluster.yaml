@@ -1,0 +1,37 @@
+# CloudNativePG Cluster: primary 1 + replica 1, 비동기 스트리밍 복제 (ADR-002).
+# 오퍼레이터가 이 선언을 보고 파드·PVC·Service·복제 설정을 만든다.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg
+spec:
+  instances: 2
+  # 마이너 버전까지 고정 (ADR-012). CNPG 1.31의 기본 이미지와 같다.
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie
+
+  # 앱이 쓸 데이터베이스와 소유자. 비밀번호는 오퍼레이터가 만들어 Secret pg-app에 넣는다.
+  bootstrap:
+    initdb:
+      database: bluesky
+      owner: app
+
+  # ADR-002 메모리 배분: PostgreSQL 2개에 1.0GB → 인스턴스당 512Mi.
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 512Mi
+
+  postgresql:
+    parameters:
+      # 메모리 상한(512Mi)의 1/4. 나머지는 연결별 작업 메모리와 OS 페이지 캐시 몫이다.
+      shared_buffers: 128MB
+      # 연결은 producer·consumer와 운영 도구 몇 개뿐이다. 기본 100이면 메모리만 예약된다.
+      max_connections: "50"
+
+  # StorageClass를 적지 않아 클러스터 기본값을 쓴다: kind는 standard, k3s는 local-path.
+  storage:
+    size: 5Gi
+
+  # 백업(Barman Cloud 플러그인 → S3)은 S3가 생기는 Phase 2에서 추가한다.
