@@ -23,8 +23,8 @@
    terraform -chdir=infra/terraform/main plan
    terraform -chdir=infra/terraform/main apply
    ```
-3. Budgets 구독 확인 메일이 오면 확인한다. 알림 3개(예상 $12, 실제 $20, 실제 $25)가 콘솔에 보이는지 확인한다.
-4. GitHub 저장소 설정에 Secrets `AWS_ACCOUNT_ID`, `BUDGET_EMAIL`과 Variable `TF_PLAN_ENABLED=true`를 넣는다. 다음 PR부터 CI가 plan을 돌린다.
+3. 콘솔에서 알림 3개(예상 $12, 실제 $20, 실제 $25)가 보이는지 확인한다. 이메일 수신자는 SNS가 아니라 Budgets가 직접 보내므로 구독 확인 메일은 오지 않는다. 메일은 임계값에 닿을 때만 온다.
+4. GitHub 저장소 설정 → Secrets and variables → Actions의 **Repository** 탭(Environment 아님)에 Secrets `AWS_ACCOUNT_ID`, `BUDGET_EMAIL`과 Variable `TF_PLAN_ENABLED=true`를 넣는다. 다음 PR부터 CI가 plan을 돌린다.
 
 ## 같은 계정의 다른 프로젝트
 
