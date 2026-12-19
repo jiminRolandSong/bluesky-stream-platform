@@ -1,6 +1,6 @@
 # PR과 main push마다 도는 검사 (CLAUDE.md §6·§7, ADR-011).
 # - terraform: fmt, validate (두 루트). plan은 OIDC 역할을 apply한 뒤 저장소 변수로 켠다.
-# - kind: deploy/k8s 매니페스트를 kind에 올려 Kafka·토픽을 검증한다 (ADR-013).
+# - kind: deploy/k8s 매니페스트를 kind에 올려 Kafka·토픽, PostgreSQL 클러스터를 검증한다.
 # - python: producer/consumer 코드가 생기는 Phase 1에서 추가한다.
 # apply는 하지 않는다. 사람이 노트북에서 한다.
 #
@@ -96,6 +96,10 @@ jobs:
       - name: 클러스터 생성
         run: kind create cluster --name bluesky --wait 120s
 
+      # Cluster(CloudNativePG) 리소스를 적용하려면 오퍼레이터가 먼저 있어야 한다. helm은 러너에 있다.
+      - name: 오퍼레이터 설치
+        run: bash deploy/k8s/install-operators.sh
+
       - name: 매니페스트 적용
         run: kubectl apply -k deploy/k8s
 
@@ -108,6 +112,13 @@ jobs:
 
       - name: 검증
         run: bash deploy/k8s/kafka/verify.sh
+
+      # primary가 뜨고 replica가 복제를 따라잡을 때까지 기다린다. 이미지 받는 시간까지 넉넉히 준다.
+      - name: PostgreSQL 준비 대기
+        run: kubectl -n bluesky wait --for=condition=Ready cluster/pg --timeout=600s
+
+      - name: PostgreSQL 검증
+        run: bash deploy/k8s/postgres/verify.sh
 
       # 토픽 Job을 한 번 더 돌려도 같은 결과인지 확인한다 (ADR-013 근거 4).
       - name: 토픽 Job 재실행 (멱등성)
@@ -144,6 +155,8 @@ jobs:
         if: failure()
         run: |
           kubectl -n bluesky get all,pvc -o wide || true
+          kubectl -n bluesky describe cluster pg || true
+          kubectl -n cnpg-system logs deploy/cnpg-cloudnative-pg --tail=100 || true
           kubectl -n bluesky describe pod kafka-0 || true
           kubectl -n bluesky logs kafka-0 --tail=200 || true
           kubectl -n bluesky logs job/kafka-topics --tail=200 || true
