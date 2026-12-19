@@ -19,3 +19,4 @@ The Korean files are the source; the `.en.md` files are English translations.
 | ADR-010 | Compute = single-node k3s on EC2 t4g.medium Spot, cost cap = Budgets alerts + EC2 stop action | Accepted | [English](010-compute-cost-cap.en.md) | [한국어](010-compute-cost-cap.md) |
 | ADR-011 | AWS foundation = us-east-1, per-project state bucket, reuse existing OIDC provider, plan-only CI role | Accepted | [English](011-aws-foundation.en.md) | [한국어](011-aws-foundation.md) |
 | ADR-012 | Versions = PostgreSQL 19, CloudNativePG 1.31, Kafka 4.x KRaft, OpenTelemetry; Python 3.12 | Accepted | [English](012-versions-language.en.md) | [한국어](012-versions-language.md) |
+| ADR-013 | Kafka on K8s = official `apache/kafka` 4.4.0 image as a StatefulSet, no operator, fsync before ack | Accepted | [English](013-kafka-on-k8s-official-image.en.md) | [한국어](013-kafka-on-k8s-official-image.md) |
