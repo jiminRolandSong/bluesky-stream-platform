@@ -74,3 +74,13 @@ def test_account_and_identity_events_pass():
         assert envelope["kind"] == "account"
         assert envelope["record"] == {kind: {"x": 1}}
         assert validate_event(envelope) == []
+
+
+def test_v2_message_wrapper_reads_inner_type():
+    """실제 v2 프레임: 바깥 "$type"은 "message", 종류는 payload 안에 있다."""
+    raw = {"$type": "message", "payload": commit_event()}
+    assert event_type(raw) == "commit"
+    envelope = build_envelope(raw, RECEIVED)
+    assert validate_event(envelope) == []
+    info = {"$type": "message", "payload": {"$type": "x#info", "name": "OutdatedCursor"}}
+    assert event_type(info) == "info"
