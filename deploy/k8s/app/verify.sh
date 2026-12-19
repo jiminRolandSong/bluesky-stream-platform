@@ -49,4 +49,10 @@ rollup=$(sql "SELECT coalesce(sum(events), 0) FROM post_counts_minute")
 echo "== DLQ =="
 kubectl -n "$NS" exec kafka-0 -- env KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-get-offsets.sh \
   --bootstrap-server kafka-0.kafka.bluesky.svc.cluster.local:9092 --topic 'jetstream\..*'
+# 사유만 뽑아 본다. 원본(base64)은 길어서 출력하지 않는다.
+echo "== DLQ 사유 (최대 20건) =="
+kubectl -n "$NS" exec kafka-0 -- env KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server kafka-0.kafka.bluesky.svc.cluster.local:9092 --topic jetstream.dlq \
+  --from-beginning --max-messages 20 --timeout-ms 15000 2>/dev/null \
+  | grep -o '"stage": "[a-z]*", "reason": "[^"]*"' || echo "(없음)"
 echo "OK"
