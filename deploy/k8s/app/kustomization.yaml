@@ -1,0 +1,13 @@
+# producer·consumer. DB 마이그레이션(db/migrate.sh) 뒤에 적용한다:
+#   kubectl apply -k deploy/k8s/app
+# 루트 kustomization에 넣지 않은 이유: 테이블이 생기기 전에 뜨면 재시작을 반복하기 때문이다.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bluesky
+resources:
+  - producer.yaml
+  - consumer.yaml
+# 이미지 이름. CI(kind)는 로컬에서 빌드해 kind에 올린 이미지를 쓴다. 운영 레지스트리는 Phase 2에서 정한다.
+images:
+  - name: bluesky-stream-app
+    newTag: local

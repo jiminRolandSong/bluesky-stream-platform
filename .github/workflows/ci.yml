@@ -208,6 +208,30 @@ jobs:
           echo "after: $after"
           [ "$before" = "$after" ] || { echo "FAIL: TopicId가 바뀜"; exit 1; }
 
+      # producer·consumer 이미지를 빌드해 kind 노드에 넣는다(레지스트리를 거치지 않는다).
+      - name: 앱 이미지 빌드
+        run: |
+          docker build -t bluesky-stream-app:local .
+          kind load docker-image bluesky-stream-app:local --name bluesky
+
+      # 테이블이 생긴 뒤(위의 마이그레이션 단계)에 띄운다. 실제 Jetstream(us-east)에 붙는다.
+      - name: producer·consumer 배포
+        run: |
+          kubectl apply -k deploy/k8s/app
+          kubectl -n bluesky rollout status deploy/producer --timeout=180s
+          kubectl -n bluesky rollout status deploy/consumer --timeout=180s
+
+      - name: 통합 검증 (Jetstream → Kafka → PostgreSQL)
+        run: bash deploy/k8s/app/verify.sh
+
+      # 2분 더 돌린 뒤 메모리를 잰다. 시작 직후 값은 낮게 나온다.
+      - name: 메모리 실측
+        run: |
+          sleep 120
+          bash deploy/k8s/memory-report.sh
+          kubectl -n bluesky logs deploy/producer --tail=20
+          kubectl -n bluesky logs deploy/consumer --tail=5
+
       - name: 실패 시 상태 출력
         if: failure()
         run: |
@@ -217,3 +241,5 @@ jobs:
           kubectl -n bluesky describe pod kafka-0 || true
           kubectl -n bluesky logs kafka-0 --tail=200 || true
           kubectl -n bluesky logs job/kafka-topics --tail=200 || true
+          kubectl -n bluesky logs deploy/producer --tail=100 || true
+          kubectl -n bluesky logs deploy/consumer --tail=100 || true
