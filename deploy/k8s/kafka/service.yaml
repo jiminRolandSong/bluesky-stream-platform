@@ -1,0 +1,14 @@
+# headless Service: 파드마다 고정 DNS 이름(kafka-0.kafka.bluesky.svc.cluster.local)을 준다.
+# 브로커가 클라이언트에게 알려 주는 주소(advertised.listeners)가 이 이름이다.
+# 클라이언트 포트만 연다. 컨트롤러 포트(9093)는 파드 안에서만 쓴다.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka
+spec:
+  clusterIP: None
+  selector:
+    app: kafka
+  ports:
+    - name: client
+      port: 9092
