@@ -1,0 +1,15 @@
+# Python 도구 설정 한곳 (CLAUDE.md §6). 패키지로 배포하지 않으므로 [project]·빌드 설정은 없다.
+# 의존성은 requirements.txt(실행)와 requirements-dev.txt(검사·테스트)에 버전을 고정해 둔다.
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# 기본(E, F)에 import 정렬(I), 버그가 되기 쉬운 패턴(B), 최신 문법(UP)을 더한다.
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# producer/, consumer/를 패키지 설치 없이 import한다.
+pythonpath = ["."]

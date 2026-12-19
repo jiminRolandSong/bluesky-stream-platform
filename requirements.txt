@@ -1,0 +1,4 @@
+# 실행 의존성. 버전을 고정해 장애 주입 결과를 재현할 수 있게 한다 (ADR-012).
+websockets==17.4          # Jetstream WebSocket 수신
+confluent-kafka==2.16.2   # librdkafka 기반 idempotent producer, 수동 offset
+psycopg[binary]==3.3.10   # PostgreSQL. ORM 없이 SQL을 직접 쓴다

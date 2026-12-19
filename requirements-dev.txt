@@ -1,0 +1,4 @@
+# 검사·테스트 의존성 (CLAUDE.md §6)
+-r requirements.txt
+ruff==0.17.8
+pytest==9.2.0

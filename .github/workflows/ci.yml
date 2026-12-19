@@ -1,7 +1,7 @@
 # PR과 main push마다 도는 검사 (CLAUDE.md §6·§7, ADR-011).
 # - terraform: fmt, validate (두 루트). plan은 OIDC 역할을 apply한 뒤 저장소 변수로 켠다.
 # - kind: deploy/k8s 매니페스트를 kind에 올려 Kafka·토픽, PostgreSQL 클러스터를 검증한다.
-# - python: producer/consumer 코드가 생기는 Phase 1에서 추가한다.
+# - python: ruff check, ruff format --check, pytest.
 # apply는 하지 않는다. 사람이 노트북에서 한다.
 #
 # plan을 켜려면 (main/을 처음 apply한 뒤):
@@ -75,6 +75,27 @@ jobs:
             exit 0
           fi
           exit $code
+
+  # Python 검사와 테스트 (CLAUDE.md §6).
+  python:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: 의존성 설치
+        run: pip install -r requirements-dev.txt
+      - name: ruff check
+        run: ruff check .
+      - name: ruff format --check
+        run: ruff format --check .
+      - name: pytest
+        run: pytest -v
 
   # kind 통합 테스트 (CLAUDE.md §7, ADR-013). 운영(k3s)과 같은 매니페스트를 kind에 올려 확인한다.
   kind:
