@@ -8,7 +8,17 @@ data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
+# GitHub는 2026-04부터 새로 만든 저장소의 토큰 sub에 소유자·저장소 ID를 붙인다
+# (예: repo:owner@123/name@456:pull_request). 이름이 바뀌어도 같은 저장소임을 보장하려는 것이다.
+# 이 저장소는 그 뒤에 만들어져 새 형식을 받는다. 2026-12-19 CloudTrail의 AccessDenied 기록으로 확인했다.
+locals {
+  github_repo_owner     = split("/", var.github_repo)[0]
+  github_repo_name      = split("/", var.github_repo)[1]
+  github_repo_immutable = "${local.github_repo_owner}@${var.github_owner_id}/${local.github_repo_name}@${var.github_repo_id}"
+}
+
 # 이 저장소의 main 브랜치 push와 PR에서만 역할을 빌릴 수 있다. 포크 PR에는 GitHub가 토큰을 주지 않는다.
+# 새 형식(ID 포함)과 이전 형식(이름만)을 둘 다 받는다. GitHub가 저장소 설정으로 형식을 바꿀 수 있어서다.
 data "aws_iam_policy_document" "ci_assume" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -28,6 +38,8 @@ data "aws_iam_policy_document" "ci_assume" {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
+        "repo:${local.github_repo_immutable}:ref:refs/heads/main",
+        "repo:${local.github_repo_immutable}:pull_request",
         "repo:${var.github_repo}:ref:refs/heads/main",
         "repo:${var.github_repo}:pull_request",
       ]

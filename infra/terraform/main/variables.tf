@@ -10,6 +10,18 @@ variable "github_repo" {
   default     = "jiminRolandSong/bluesky-stream-platform"
 }
 
+variable "github_owner_id" {
+  description = "github_repo 소유자의 숫자 ID. OIDC 토큰 sub의 새 형식에 들어간다 (gh api users/<owner> --jq .id)"
+  type        = number
+  default     = 124591008
+}
+
+variable "github_repo_id" {
+  description = "github_repo의 숫자 ID. OIDC 토큰 sub의 새 형식에 들어간다 (gh api repos/<owner>/<name> --jq .id)"
+  type        = number
+  default     = 1494467141
+}
+
 variable "budget_email" {
   description = "Budgets 알림을 받을 메일 주소. tfvars나 TF_VAR_budget_email로 넘기고 커밋하지 않는다"
   type        = string
