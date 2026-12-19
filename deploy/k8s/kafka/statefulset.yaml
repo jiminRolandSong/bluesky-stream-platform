@@ -60,8 +60,9 @@ spec:
             periodSeconds: 10
             failureThreshold: 6
           volumeMounts:
+            # 이미지의 VOLUME 경로와 겹치지 않게 /data에 붙인다 (server.properties의 log.dirs 주석).
             - name: data
-              mountPath: /var/lib/kafka
+              mountPath: /data
             - name: config
               mountPath: /config
       # 종료할 때 로그 세그먼트를 닫을 시간을 준다. Spot 회수 예고는 2분이다 (ADR-010).
