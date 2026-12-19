@@ -1,0 +1,20 @@
+# Kafka 브로커 1대 + 토픽 생성 Job (ADR-013, ADR-006).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bluesky
+resources:
+  - service.yaml
+  - statefulset.yaml
+  - topics-job.yaml
+configMapGenerator:
+  - name: kafka-config
+    files:
+      - server.properties
+  - name: kafka-topics-script
+    files:
+      - create-topics.sh
+generatorOptions:
+  # 이름 뒤에 해시를 붙이지 않는다. 설정을 바꾸면 사람이 직접 재시작한다:
+  #   kubectl -n bluesky rollout restart statefulset/kafka
+  # 해시를 붙이면 Job 템플릿이 바뀌어 apply가 실패한다(Job 템플릿은 수정 불가).
+  disableNameSuffixHash: true
