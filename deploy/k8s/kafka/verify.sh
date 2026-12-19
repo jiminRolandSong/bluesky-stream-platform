@@ -20,7 +20,14 @@ fail() {
 }
 
 echo "== 토픽 파티션 수 =="
-describe=$(kafka_exec "$BIN/kafka-topics.sh" --bootstrap-server "$BOOTSTRAP" --describe --topic 'jetstream\..*')
+# 브로커가 막 재시작했으면 포트가 열린 뒤에도 메타데이터를 불러오는 데 몇 초 걸린다.
+# 최대 60초 동안 두 토픽이 보일 때까지 다시 묻는다. 그래도 없으면 아래 검사가 실패한다.
+for _ in $(seq 12); do
+  describe=$(kafka_exec "$BIN/kafka-topics.sh" --bootstrap-server "$BOOTSTRAP" \
+    --describe --topic 'jetstream\..*' 2> /dev/null || true)
+  grep -q "Topic: jetstream.dlq" <<< "$describe" && break
+  sleep 5
+done
 echo "$describe"
 grep -q "Topic: jetstream.events.*PartitionCount: 3" <<< "$describe" || fail "jetstream.events 파티션 3 아님"
 grep -q "Topic: jetstream.dlq.*PartitionCount: 1" <<< "$describe" || fail "jetstream.dlq 파티션 1 아님"

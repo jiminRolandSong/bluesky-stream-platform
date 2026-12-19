@@ -124,6 +124,8 @@ jobs:
           # StatefulSet이 같은 이름으로 새 파드를 만들 때까지 기다린 뒤 준비 상태를 기다린다.
           until kubectl -n bluesky get pod kafka-0 > /dev/null 2>&1; do sleep 2; done
           kubectl -n bluesky wait --for=condition=ready pod/kafka-0 --timeout=300s
+          # 재시작 때 저장소를 다시 포맷했다면 여기에 Formatting 줄이 찍힌다. 없어야 정상이다.
+          kubectl -n bluesky logs kafka-0 | grep -iE "format" || echo "no format lines"
           bash deploy/k8s/kafka/verify.sh
 
       - name: 실패 시 상태 출력
