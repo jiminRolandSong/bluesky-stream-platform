@@ -163,6 +163,8 @@ data "aws_iam_policy_document" "ci" {
     actions = [
       "budgets:ViewBudget",
       "budgets:ListTagsForResource",
+      "budgets:DescribeBudgetAction",
+      "budgets:DescribeBudgetActionsForBudget",
     ]
     resources = ["*"]
   }
