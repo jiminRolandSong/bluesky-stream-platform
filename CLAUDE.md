@@ -52,6 +52,7 @@ CloudNativePG 1.31 + PostgreSQL 19 (primary + replica, async)
 - 버전 = PostgreSQL 19, CloudNativePG 1.31, Barman Cloud 플러그인, Apache Kafka 4.x KRaft, OpenTelemetry, Python 3.12, Terraform 1.17 (ADR-012)
 
 - Kafka = 공식 `apache/kafka:4.4.0` 이미지를 StatefulSet 1개(KRaft 결합 모드)로 직접 실행, 오퍼레이터 없음, 토픽은 멱등 Job, `flush.messages=1`로 fsync 뒤 ack (ADR-013)
+- 배포 = main push 때 arm64 러너로 빌드한 이미지를 ECR에, OIDC 배포 역할(main 전용)이 SSM 명령으로 k3s에 apply. 노드는 인스턴스 역할로 ECR pull, 장기 비밀값 없음 (ADR-014)
 
 이후 ADR(013~)은 해당 Phase에서 승인되면 이 목록에 한 줄씩 추가한다.
 
