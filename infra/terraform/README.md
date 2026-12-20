@@ -5,7 +5,7 @@
 | 루트 | 무엇 | state |
 |---|---|---|
 | `bootstrap/` | state 버킷 `bluesky-stream-tfstate-<계정 ID>` | 로컬 (한 번만 apply) |
-| `main/` | GitHub OIDC 역할 `bluesky-stream-ci`, Budgets `bluesky-stream-monthly` (Phase 2부터 EC2·k3s) | S3 + 네이티브 잠금 |
+| `main/` | GitHub OIDC 역할 `bluesky-stream-ci`, Budgets `bluesky-stream-monthly`, 전용 VPC, EC2 Spot k3s 노드 + 데이터 EBS | S3 + 네이티브 잠금 |
 
 ## 처음 한 번
 
@@ -25,6 +25,35 @@
    ```
 3. 콘솔에서 알림 3개(예상 $12, 실제 $20, 실제 $25)가 보이는지 확인한다. 이메일 수신자는 SNS가 아니라 Budgets가 직접 보내므로 구독 확인 메일은 오지 않는다. 메일은 임계값에 닿을 때만 온다.
 4. GitHub 저장소 설정 → Secrets and variables → Actions의 **Repository** 탭(Environment 아님)에 Secrets `AWS_ACCOUNT_ID`, `BUDGET_EMAIL`과 Variable `TF_PLAN_ENABLED=true`를 넣는다. 다음 PR부터 CI가 plan을 돌린다.
+
+## Phase 2: k3s 노드 (ADR-010)
+
+1. **AZ 고르기.** apply 직전에 t4g.medium Spot이 가장 싼 AZ를 본다.
+   ```
+   aws ec2 describe-spot-price-history --region us-east-1 --instance-types t4g.medium \
+     --product-descriptions Linux/UNIX --start-time $(date -u +%Y-%m-%dT%H:%M:%S) \
+     --query 'SpotPriceHistory[].[AvailabilityZone,SpotPrice]' --output table
+   ```
+   기본값 `us-east-1d`와 다르면 `terraform.tfvars`에 `availability_zone = "us-east-1x"`를 넣는다.
+   AZ를 바꾸면 서브넷과 데이터 볼륨이 새로 만들어지므로(볼륨은 `prevent_destroy`라 apply가 멈춘다) 처음 한 번만 고른다.
+2. **CI 읽기 권한 먼저.** 이 PR은 CI 역할에 EC2·SSM 읽기 권한을 더한다. 권한이 적용되기 전에는 CI plan이 AccessDenied로 실패한다.
+   ```
+   terraform -chdir=infra/terraform/main apply -target=aws_iam_role_policy.ci
+   terraform -chdir=infra/terraform/main apply
+   ```
+3. **접속 확인** (5분쯤 뒤, 부팅 스크립트가 k3s를 설치한 다음). 로컬에 Session Manager 플러그인이 필요하다.
+   ```
+   aws ssm start-session --target $(terraform -chdir=infra/terraform/main output -raw node_instance_id)
+   sudo k3s kubectl get nodes          # Ready 1개
+   findmnt /var/lib/rancher            # 데이터 볼륨이 마운트돼 있어야 한다
+   sudo tail -5 /var/log/cloud-init-output.log
+   ```
+4. **Spot 요청 확인.** 인스턴스를 교체·삭제한 뒤에는 열린 Spot 요청이 남아 새 인스턴스를 띄우지 않는지 본다.
+   ```
+   aws ec2 describe-spot-instance-requests --region us-east-1 \
+     --query 'SpotInstanceRequests[].[SpotInstanceRequestId,State,InstanceId]' --output table
+   ```
+   `active`인데 인스턴스가 이 state에 없는 요청이 있으면 `aws ec2 cancel-spot-instance-requests --spot-instance-request-ids <ID>` 후 그 인스턴스를 종료한다.
 
 ## 같은 계정의 다른 프로젝트
 
