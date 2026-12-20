@@ -49,6 +49,16 @@ jobs:
           terraform -chdir=infra/terraform/main init -backend=false -input=false
           terraform -chdir=infra/terraform/main validate
 
+      # 노드 부팅 스크립트가 받는 ECR 자격 공급자 바이너리가 실제로 있고 sha256이 맞는지 미리 확인한다.
+      # 버전 변수를 잘못 올리면 부팅 때 k3s 설치까지 멈추므로 PR에서 잡는다 (ADR-014).
+      - name: ecr-credential-provider 다운로드 확인
+        run: |
+          ver=$(grep -A4 'variable "ecr_credential_provider_version"' infra/terraform/main/variables.tf | sed -n 's/.*default *= *"\(.*\)"/\1/p')
+          url="https://artifacts.k8s.io/binaries/cloud-provider-aws/$ver/linux/arm64/ecr-credential-provider-linux-arm64"
+          echo "$url"
+          curl -sfL -o /tmp/ecr-credential-provider "$url"
+          echo "$(curl -sfL "$url.sha256")  /tmp/ecr-credential-provider" | sha256sum -c -
+
       - name: AWS 자격 (OIDC)
         if: vars.TF_PLAN_ENABLED == 'true'
         uses: aws-actions/configure-aws-credentials@v4

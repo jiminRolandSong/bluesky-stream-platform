@@ -6,8 +6,8 @@ data "aws_ssm_parameter" "ubuntu_arm64" {
   name = "/aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id"
 }
 
-# ---------- 인스턴스 역할: SSM 접속만 ----------
-# 이미지 pull(ECR)과 백업(S3) 권한은 해당 PR에서 여기에 하나씩 붙인다.
+# ---------- 인스턴스 역할 ----------
+# SSM 접속은 여기, 이미지·배포 묶음 내려받기는 deploy.tf, 백업(S3)은 해당 PR에서 붙인다.
 
 data "aws_iam_policy_document" "node_assume" {
   statement {
@@ -90,8 +90,9 @@ resource "aws_instance" "node" {
   }
 
   user_data = templatefile("${path.module}/node-user-data.sh.tftpl", {
-    data_volume_id = aws_ebs_volume.data.id
-    k3s_version    = var.k3s_version
+    data_volume_id                  = aws_ebs_volume.data.id
+    k3s_version                     = var.k3s_version
+    ecr_credential_provider_version = var.ecr_credential_provider_version
   })
   # user_data를 고치면 인스턴스를 새로 만든다. 데이터는 별도 볼륨이라 남는다.
   user_data_replace_on_change = true

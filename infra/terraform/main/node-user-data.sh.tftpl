@@ -41,7 +41,27 @@ cat > /etc/systemd/system/k3s.service.d/10-data-volume.conf <<UNIT
 RequiresMountsFor=$DATA_DIR
 UNIT
 
-# 5) k3s 설정. Traefik(인그레스)과 ServiceLB는 쓰지 않는다: 들어오는 포트가 없고 메모리를 아낀다.
+# 5) ECR pull 자격 (ADR-014). kubelet이 ECR 이미지를 받을 때마다 이 실행 파일을 불러
+# 인스턴스 역할로 임시 토큰을 받는다. 클러스터에 레지스트리 비밀값을 두지 않는다.
+# 바이너리는 Kubernetes cloud-provider-aws 릴리스. 함께 게시된 sha256과 대조한 뒤에만 설치한다.
+CRED_DIR=$DATA_DIR/credentialprovider
+CRED_URL="https://artifacts.k8s.io/binaries/cloud-provider-aws/${ecr_credential_provider_version}/linux/arm64/ecr-credential-provider-linux-arm64"
+mkdir -p "$CRED_DIR/bin"
+curl -sfL -o /tmp/ecr-credential-provider "$CRED_URL"
+echo "$(curl -sfL "$CRED_URL.sha256")  /tmp/ecr-credential-provider" | sha256sum -c -
+install -m 0755 /tmp/ecr-credential-provider "$CRED_DIR/bin/ecr-credential-provider"
+cat > "$CRED_DIR/config.yaml" <<CONF
+apiVersion: kubelet.config.k8s.io/v1
+kind: CredentialProviderConfig
+providers:
+  - name: ecr-credential-provider # bin 디렉터리의 파일 이름과 같아야 한다
+    apiVersion: credentialprovider.kubelet.k8s.io/v1
+    matchImages:
+      - "*.dkr.ecr.*.amazonaws.com"
+    defaultCacheDuration: "6h" # ECR 토큰 유효기간(12시간)보다 짧게
+CONF
+
+# 6) k3s 설정. Traefik(인그레스)과 ServiceLB는 쓰지 않는다: 들어오는 포트가 없고 메모리를 아낀다.
 # local-path 프로비저너는 기본값(/var/lib/rancher/k3s/storage)을 써서 데이터 볼륨에 PVC를 만든다.
 mkdir -p /etc/rancher/k3s
 cat > /etc/rancher/k3s/config.yaml <<CONF
@@ -49,9 +69,11 @@ write-kubeconfig-mode: "0600"
 disable:
   - traefik
   - servicelb
+image-credential-provider-bin-dir: $CRED_DIR/bin
+image-credential-provider-config: $CRED_DIR/config.yaml
 CONF
 
-# 6) 버전을 고정해 설치한다. 설치 스크립트는 받은 바이너리를 릴리스의 sha256 파일과 대조한다.
+# 7) 버전을 고정해 설치한다. 설치 스크립트는 받은 바이너리를 릴리스의 sha256 파일과 대조한다.
 curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="${k3s_version}" sh -s - server
 
 echo "k3s ${k3s_version} installed, data on $DATA_DIR"
