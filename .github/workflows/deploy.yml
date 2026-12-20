@@ -1,0 +1,118 @@
+# main에 머지되면 운영 k3s 노드에 배포한다 (ADR-014).
+#   1) arm64 러너에서 이미지를 빌드해 ECR에 push (태그 = 커밋 SHA)
+#   2) 배포 묶음(매니페스트 + 마이그레이션 + 배포 스크립트)을 S3에 올림
+#   3) SSM 문서 bluesky-stream-deploy를 노드에서 실행하고 결과를 기다림
+# Terraform apply는 하지 않는다. 사람이 노트북에서 한다(CLAUDE.md §8).
+#
+# 켜는 법 (infra/terraform/main을 apply한 뒤):
+#   Settings → Secrets and variables → Actions → Variables: DEPLOY_ENABLED = true
+#   AWS_ACCOUNT_ID Secret은 CI plan용으로 이미 있다.
+
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # 같은 커밋을 다시 배포할 때
+
+# 배포가 겹치면 노드에서 apply가 엇갈린다. 하나씩, 진행 중인 것은 끝까지 둔다.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # OIDC로 배포 역할을 빌린다
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPO: bluesky-stream-app
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_ENABLED == 'true'
+    # 노드가 Graviton(arm64)이라 같은 아키텍처에서 빌드한다(에뮬레이션 없음).
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: AWS 자격 (OIDC, main 전용 배포 역할)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/bluesky-stream-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          role-skip-session-tagging: true
+
+      - name: ECR 로그인
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # 태그를 덮어쓸 수 없는 저장소라 같은 커밋을 다시 돌리면 push를 건너뛴다.
+      - name: 이미지 빌드·push
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPO }}:${{ github.sha }}
+        run: |
+          if docker manifest inspect "$IMAGE" >/dev/null 2>&1; then
+            echo "already pushed: $IMAGE"
+          else
+            docker build -t "$IMAGE" .
+            docker push "$IMAGE"
+          fi
+
+      # 묶음 안의 앱 kustomization만 ECR 이미지로 바꾼다. 저장소 파일(kind용 :local)은 그대로다.
+      - name: 배포 묶음 만들기·업로드
+        env:
+          IMAGE_NAME: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPO }}
+          BUCKET: bluesky-stream-deploy-${{ secrets.AWS_ACCOUNT_ID }}
+        run: |
+          mkdir -p /tmp/bundle
+          cp -r deploy db /tmp/bundle/
+          # kind용 "newTag: local" 한 줄을 ECR 이름·커밋 태그 두 줄로 바꾼다. 바뀌지 않았으면 멈춘다.
+          k=/tmp/bundle/deploy/k8s/app/kustomization.yaml
+          sed -i "s|^    newTag: local$|    newName: $IMAGE_NAME\n    newTag: $GITHUB_SHA|" "$k"
+          grep -q "newTag: $GITHUB_SHA" "$k" || { echo "image override failed"; cat "$k"; exit 1; }
+          grep -A3 '^images:' "$k"
+          tar -czf /tmp/bundle.tar.gz -C /tmp/bundle deploy db
+          aws s3 cp /tmp/bundle.tar.gz "s3://$BUCKET/releases/$GITHUB_SHA.tar.gz"
+
+      # 노드는 Project 태그와 이름으로 찾는다. 실행 중인 것이 정확히 1대여야 한다.
+      - name: 노드에서 배포 실행
+        run: |
+          instance=$(aws ec2 describe-instances \
+            --filters Name=tag:Name,Values=bluesky-stream-node Name=tag:Project,Values=bluesky-stream-platform \
+                      Name=instance-state-name,Values=running \
+            --query 'Reservations[].Instances[].InstanceId' --output text)
+          [ "$(echo "$instance" | wc -w)" = "1" ] || { echo "running node count != 1: '$instance'"; exit 1; }
+          command_id=$(aws ssm send-command \
+            --document-name bluesky-stream-deploy \
+            --instance-ids "$instance" \
+            --parameters "bundleKey=releases/$GITHUB_SHA.tar.gz" \
+            --comment "deploy $GITHUB_SHA" \
+            --query Command.CommandId --output text)
+          echo "command: $command_id on $instance"
+          echo "command_id=$command_id" >> "$GITHUB_ENV"
+          echo "instance=$instance" >> "$GITHUB_ENV"
+          # 끝날 때까지 기다린다. CLI 대기자는 최대 약 100초라 직접 반복한다(배포 스크립트 상한 30분).
+          for _ in $(seq 1 180); do
+            status=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in
+              Success|Failed|Cancelled|TimedOut) break ;;
+            esac
+            sleep 10
+          done
+          echo "status: $status"
+          echo "status=$status" >> "$GITHUB_ENV"
+
+      # 성공·실패와 관계없이 노드 출력을 남긴다. SSM은 단계별 출력의 앞부분(최대 24,000자)만 돌려준다.
+      - name: 배포 출력
+        if: always() && env.command_id != ''
+        run: |
+          for step in downloadBundle applyBundle; do
+            echo "::group::$step"
+            aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" \
+              --plugin-name "$step" --query '[Status,StandardOutputContent,StandardErrorContent]' --output text || true
+            echo "::endgroup::"
+          done
+          [ "$status" = "Success" ]

@@ -1,0 +1,14 @@
+# 운영(k3s)에서 CloudNativePG 오퍼레이터를 설치한다 (ADR-012, ADR-014).
+# k3s에 내장된 helm-controller가 이 리소스를 보고 차트를 설치한다. 노드에 helm CLI가 필요 없다.
+# CI(kind)는 같은 차트·버전을 deploy/k8s/install-operators.sh(helm CLI)로 설치한다. 버전을 바꾸면 두 곳을 함께 바꾼다.
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: cnpg
+  namespace: kube-system
+spec:
+  repo: https://cloudnative-pg.github.io/charts
+  chart: cloudnative-pg
+  version: 0.30.0 # 오퍼레이터 1.31.0
+  targetNamespace: cnpg-system
+  createNamespace: true
