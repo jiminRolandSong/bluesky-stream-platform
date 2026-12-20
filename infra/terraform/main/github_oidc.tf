@@ -87,6 +87,42 @@ data "aws_iam_policy_document" "ci" {
     resources = ["*"]
   }
 
+  # network.tf, compute.tf. Describe*는 리소스 단위로 좁힐 수 없어 "*"다.
+  statement {
+    sid = "ReadEc2"
+    actions = [
+      "ec2:DescribeVpcs",
+      "ec2:DescribeVpcAttribute",
+      "ec2:DescribeSubnets",
+      "ec2:DescribeInternetGateways",
+      "ec2:DescribeRouteTables",
+      "ec2:DescribeSecurityGroups",
+      "ec2:DescribeSecurityGroupRules",
+      "ec2:DescribeInstances",
+      "ec2:DescribeInstanceAttribute",
+      "ec2:DescribeInstanceTypes",
+      "ec2:DescribeInstanceCreditSpecifications",
+      "ec2:DescribeVolumes",
+      "ec2:DescribeTags",
+      "ec2:DescribeNetworkInterfaces",
+      "ec2:DescribeSpotInstanceRequests",
+    ]
+    resources = ["*"]
+  }
+
+  # AMI ID를 담은 공개 파라미터와 인스턴스 프로필
+  statement {
+    sid       = "ReadAmiParameter"
+    actions   = ["ssm:GetParameter"]
+    resources = ["arn:aws:ssm:${var.region}::parameter/aws/service/canonical/*"]
+  }
+
+  statement {
+    sid       = "ReadInstanceProfile"
+    actions   = ["iam:GetInstanceProfile"]
+    resources = ["*"]
+  }
+
   statement {
     sid = "ReadBudgets"
     actions = [

@@ -33,3 +33,27 @@ variable "monthly_budget_usd" {
   type        = number
   default     = 25
 }
+
+variable "availability_zone" {
+  description = "노드·서브넷·데이터 EBS의 AZ. apply 직전에 t4g.medium Spot이 가장 싼 AZ로 고른다 (ADR-010, infra/terraform/README.md)"
+  type        = string
+  default     = "us-east-1d"
+}
+
+variable "k3s_version" {
+  description = "설치할 k3s 버전. 바꾸면 인스턴스가 새로 만들어진다(데이터 볼륨은 유지)"
+  type        = string
+  default     = "v1.36.8+k3s1"
+}
+
+variable "root_volume_gb" {
+  description = "루트 EBS 크기(GB). OS만 담는다"
+  type        = number
+  default     = 10
+}
+
+variable "data_volume_gb" {
+  description = "데이터 EBS 크기(GB). k3s 데이터 전체(이미지, Kafka, PostgreSQL) (ADR-010)"
+  type        = number
+  default     = 30
+}

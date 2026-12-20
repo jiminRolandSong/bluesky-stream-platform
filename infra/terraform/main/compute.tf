@@ -1,0 +1,112 @@
+# k3s 단일 노드 = EC2 t4g.medium Spot 1대 + 분리된 데이터 EBS (ADR-010).
+
+# Canonical이 SSM 공개 파라미터로 내는 Ubuntu 24.04 LTS arm64 최신 AMI.
+# Ubuntu AMI에는 SSM 에이전트가 미리 깔려 있어 SSH 없이 접속할 수 있다.
+data "aws_ssm_parameter" "ubuntu_arm64" {
+  name = "/aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id"
+}
+
+# ---------- 인스턴스 역할: SSM 접속만 ----------
+# 이미지 pull(ECR)과 백업(S3) 권한은 해당 PR에서 여기에 하나씩 붙인다.
+
+data "aws_iam_policy_document" "node_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["ec2.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "node" {
+  name               = "bluesky-stream-node"
+  assume_role_policy = data.aws_iam_policy_document.node_assume.json
+}
+
+# Session Manager 접속과 Run Command에 필요한 AWS 관리형 정책
+resource "aws_iam_role_policy_attachment" "node_ssm" {
+  role       = aws_iam_role.node.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+resource "aws_iam_instance_profile" "node" {
+  name = "bluesky-stream-node"
+  role = aws_iam_role.node.name
+}
+
+# ---------- 데이터 볼륨 ----------
+# 인스턴스와 수명을 분리한다. 인스턴스를 바꿔도(AMI 교체, 재생성) Kafka 로그와 PostgreSQL 데이터가 남는다.
+# k3s 전체 데이터 디렉터리(/var/lib/rancher)를 여기에 마운트한다. 컨테이너 이미지, local-path PVC가 모두 들어간다.
+resource "aws_ebs_volume" "data" {
+  availability_zone = var.availability_zone
+  size              = var.data_volume_gb
+  type              = "gp3" # 기본 3000 IOPS·125MB/s는 추가 요금 없음
+  encrypted         = true
+
+  tags = { Name = "bluesky-stream-data" }
+
+  # 실수로 plan에 교체·삭제가 뜨면 apply가 멈추게 한다. 정말 지울 때(Phase 7 정리)는 이 줄을 먼저 지운다.
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# ---------- 인스턴스 ----------
+
+resource "aws_instance" "node" {
+  ami                    = data.aws_ssm_parameter.ubuntu_arm64.insecure_value # 공개 AMI ID라 민감값이 아니다
+  instance_type          = "t4g.medium"
+  subnet_id              = aws_subnet.public.id
+  vpc_security_group_ids = [aws_security_group.node.id]
+  iam_instance_profile   = aws_iam_instance_profile.node.name
+
+  # ADR-010: Spot. persistent + stop이라 회수돼도 terminate되지 않고 멈췄다가 용량이 생기면 다시 켜진다.
+  # 디스크(루트·데이터)가 그대로 남아 재시작 후 커서·offset으로 이어서 수집한다.
+  instance_market_options {
+    market_type = "spot"
+    spot_options {
+      spot_instance_type             = "persistent"
+      instance_interruption_behavior = "stop"
+    }
+  }
+
+  # IMDSv2만 허용한다(토큰 없는 메타데이터 요청 차단).
+  metadata_options {
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+
+  # 루트는 OS만 담으므로 작게. k3s 데이터는 데이터 볼륨에 있다.
+  # default_tags는 루트 볼륨에 자동으로 붙지 않아 Budgets가 세도록 직접 붙인다.
+  root_block_device {
+    volume_size = var.root_volume_gb
+    volume_type = "gp3"
+    encrypted   = true
+    tags = {
+      Name    = "bluesky-stream-root"
+      Project = "bluesky-stream-platform"
+    }
+  }
+
+  user_data = templatefile("${path.module}/node-user-data.sh.tftpl", {
+    data_volume_id = aws_ebs_volume.data.id
+    k3s_version    = var.k3s_version
+  })
+  # user_data를 고치면 인스턴스를 새로 만든다. 데이터는 별도 볼륨이라 남는다.
+  user_data_replace_on_change = true
+
+  # 새 AMI가 나올 때마다 인스턴스가 교체되지 않게 한다. 올릴 때는 -replace로 일부러 교체한다.
+  lifecycle {
+    ignore_changes = [ami]
+  }
+
+  tags = { Name = "bluesky-stream-node" }
+}
+
+# 부팅 스크립트가 이 볼륨이 붙을 때까지 기다렸다가 마운트한다.
+resource "aws_volume_attachment" "data" {
+  device_name = "/dev/sdf" # Nitro 인스턴스에서는 /dev/nvme1n1 같은 이름으로 보인다. 스크립트는 볼륨 ID로 찾는다
+  volume_id   = aws_ebs_volume.data.id
+  instance_id = aws_instance.node.id
+}
