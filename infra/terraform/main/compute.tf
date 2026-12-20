@@ -7,7 +7,7 @@ data "aws_ssm_parameter" "ubuntu_arm64" {
 }
 
 # ---------- 인스턴스 역할 ----------
-# SSM 접속은 여기, 이미지·배포 묶음 내려받기는 deploy.tf, 백업(S3)은 해당 PR에서 붙인다.
+# SSM 접속은 여기, 이미지·배포 묶음 내려받기는 deploy.tf, 백업 버킷은 backup.tf.
 
 data "aws_iam_policy_document" "node_assume" {
   statement {
@@ -72,9 +72,12 @@ resource "aws_instance" "node" {
   }
 
   # IMDSv2만 허용한다(토큰 없는 메타데이터 요청 차단).
+  # hop 2: 파드 안(컨테이너 네트워크를 한 번 더 거침)에서도 메타데이터에 닿게 한다.
+  # 백업 사이드카가 인스턴스 역할 자격을 받으려면 필요하다(backup.tf). 대가: 노드의 모든 파드가
+  # 인스턴스 역할(ECR pull, 배포 묶음 읽기, 백업 버킷 읽기·쓰기)을 쓸 수 있다. 단일 노드에 우리 앱만 돌아 받아들인다.
   metadata_options {
     http_tokens                 = "required"
-    http_put_response_hop_limit = 1
+    http_put_response_hop_limit = 2
   }
 
   # 루트는 OS만 담으므로 작게. k3s 데이터는 데이터 볼륨에 있다.

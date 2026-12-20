@@ -1,6 +1,6 @@
 # main에 머지되면 운영 k3s 노드에 배포한다 (ADR-014).
 #   1) arm64 러너에서 이미지를 빌드해 ECR에 push (태그 = 커밋 SHA)
-#   2) 배포 묶음(매니페스트 + 마이그레이션 + 배포 스크립트)을 S3에 올림
+#   2) 배포 묶음(매니페스트 + 운영 오버레이 + 마이그레이션 + 배포 스크립트)을 S3에 올림
 #   3) SSM 문서 bluesky-stream-deploy를 노드에서 실행하고 결과를 기다림
 # Terraform apply는 하지 않는다. 사람이 노트북에서 한다(CLAUDE.md §8).
 #
@@ -65,6 +65,7 @@ jobs:
         env:
           IMAGE_NAME: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPO }}
           BUCKET: bluesky-stream-deploy-${{ secrets.AWS_ACCOUNT_ID }}
+          ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
         run: |
           mkdir -p /tmp/bundle
           cp -r deploy db /tmp/bundle/
@@ -73,6 +74,10 @@ jobs:
           sed -i "s|^    newTag: local$|    newName: $IMAGE_NAME\n    newTag: $GITHUB_SHA|" "$k"
           grep -q "newTag: $GITHUB_SHA" "$k" || { echo "image override failed"; cat "$k"; exit 1; }
           grep -A3 '^images:' "$k"
+          # 백업 버킷 이름의 계정 ID 자리를 채운다(저장소에는 계정 ID를 쓰지 않는다).
+          o=/tmp/bundle/deploy/k3s/objectstore.yaml
+          sed -i "s|bluesky-stream-backup-ACCOUNT_ID|bluesky-stream-backup-$ACCOUNT_ID|" "$o"
+          grep -q "bluesky-stream-backup-$ACCOUNT_ID/" "$o" || { echo "backup bucket fill failed"; exit 1; }
           tar -czf /tmp/bundle.tar.gz -C /tmp/bundle deploy db
           aws s3 cp /tmp/bundle.tar.gz "s3://$BUCKET/releases/$GITHUB_SHA.tar.gz"
 

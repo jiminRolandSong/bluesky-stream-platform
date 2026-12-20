@@ -34,4 +34,4 @@ spec:
   storage:
     size: 5Gi
 
-  # 백업(Barman Cloud 플러그인 → S3)은 S3가 생기는 Phase 2에서 추가한다.
+  # 백업(Barman Cloud 플러그인 → S3)은 운영 오버레이 deploy/k3s에서 더한다(kind에는 S3 자격이 없다).

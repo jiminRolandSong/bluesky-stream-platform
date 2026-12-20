@@ -123,7 +123,7 @@ data "aws_iam_policy_document" "ci" {
     resources = ["*"]
   }
 
-  # ecr.tf, deploy.tf
+  # ecr.tf, deploy.tf, backup.tf
   statement {
     sid = "ReadEcr"
     actions = [
@@ -135,7 +135,7 @@ data "aws_iam_policy_document" "ci" {
   }
 
   statement {
-    sid = "ReadDeployBucket"
+    sid = "ReadProjectBuckets"
     actions = [
       "s3:GetBucket*",
       "s3:GetAccelerateConfiguration",
@@ -144,7 +144,10 @@ data "aws_iam_policy_document" "ci" {
       "s3:GetReplicationConfiguration",
       "s3:ListBucket",
     ]
-    resources = ["arn:aws:s3:::bluesky-stream-deploy-${local.account_id}"]
+    resources = [
+      "arn:aws:s3:::bluesky-stream-deploy-${local.account_id}",
+      "arn:aws:s3:::bluesky-stream-backup-${local.account_id}",
+    ]
   }
 
   statement {

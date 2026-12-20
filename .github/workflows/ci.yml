@@ -147,6 +147,13 @@ jobs:
       - name: 매니페스트 적용
         run: kubectl apply -k deploy/k8s
 
+      # 운영 오버레이(S3 백업)는 kind에 S3 자격이 없어 적용하지 않고, 렌더링과 패치 결과만 확인한다.
+      - name: 운영 오버레이 렌더링 (deploy/k3s)
+        run: |
+          kubectl kustomize deploy/k3s > /tmp/k3s.yaml
+          grep -q 'barmanObjectName: s3-backup' /tmp/k3s.yaml
+          grep -q '^kind: ScheduledBackup' /tmp/k3s.yaml
+
       # 브로커가 준비되고, 토픽 Job이 끝날 때까지 기다린다.
       - name: Kafka 준비 대기
         run: |
