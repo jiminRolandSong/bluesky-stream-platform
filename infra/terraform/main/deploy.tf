@@ -130,10 +130,10 @@ data "aws_iam_policy_document" "deploy" {
     resources = [aws_ssm_document.deploy.arn, aws_instance.node.arn]
   }
 
-  # 명령 결과(성공·실패, 출력)를 읽는다. 이 API들은 리소스를 좁힐 수 없다.
+  # 명령 결과(성공·실패, 출력)를 읽고, 명령을 보낼 노드의 인스턴스 ID를 찾는다. 이 API들은 리소스를 좁힐 수 없다.
   statement {
-    sid       = "ReadCommandResult"
-    actions   = ["ssm:GetCommandInvocation", "ssm:ListCommandInvocations"]
+    sid       = "ReadCommandResultAndFindNode"
+    actions   = ["ssm:GetCommandInvocation", "ssm:ListCommandInvocations", "ec2:DescribeInstances"]
     resources = ["*"]
   }
 }
