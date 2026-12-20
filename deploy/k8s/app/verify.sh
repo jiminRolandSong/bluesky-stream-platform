@@ -41,8 +41,10 @@ sql "SELECT uri, rev, rev_time, langs, hashtags FROM post_events ORDER BY insert
 [ "$(sql 'SELECT count(*) FROM consumer_offsets')" -ge 1 ] || fail "consumer_offsets가 비어 있음"
 
 # 롤업은 새로 들어간 행만 센다: 합계가 이벤트 수와 같아야 한다 (CLAUDE.md §4-1).
-events=$(sql "SELECT count(*) FROM post_events")
-rollup=$(sql "SELECT coalesce(sum(events), 0) FROM post_counts_minute")
+# 두 값을 한 SQL 문으로 읽는다. 문 하나는 스냅샷 하나를 보므로, consumer가 그사이 배치를
+# 커밋해도 두 값이 같은 시점이다. (따로 읽었을 때 2026-12-20 PR #18 CI에서 176 vs 221로 거짓 실패)
+read -r events rollup < <(sql "SELECT (SELECT count(*) FROM post_events),
+                                      (SELECT coalesce(sum(events), 0) FROM post_counts_minute)" | tr '|' ' ')
 [ "$events" = "$rollup" ] || fail "롤업 합계($rollup)가 이벤트 수($events)와 다름"
 
 # DLQ: 개수와 첫 메시지를 기록만 한다. 형식이 크게 어긋나면 위의 이벤트 수 검사가 실패한다.
