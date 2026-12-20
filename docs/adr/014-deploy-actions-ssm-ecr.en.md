@@ -9,7 +9,7 @@
 - **Registry:** ECR repository `bluesky-stream-app` in the same account. Tags are git commit SHAs and cannot be overwritten (immutable). A lifecycle rule keeps only the latest 10.
 - **Image pulls on the node:** the instance role gets read access to that repository only. k3s's kubelet image credential provider feature is wired to `ecr-credential-provider` (from the Kubernetes cloud-provider-aws project), so the kubelet gets a short-lived token through the instance role on every pull. No registry secret is stored in the cluster.
 - **Deploy role:** a new IAM role `bluesky-stream-deploy`. It can only be assumed through GitHub OIDC, and the trust condition is this repository's `main` branch only (push and manual runs). Pull requests cannot assume it. Permissions: (1) push images to `bluesky-stream-app`, (2) write to the deploy bundle bucket, (3) run this project's SSM document only on instances tagged `Project=bluesky-stream-platform`, (4) read command results.
-- **Deploy flow:** the workflow renders the manifests into one file with `kubectl kustomize` (image tag = commit SHA) and uploads it to the S3 deploy bucket `bluesky-stream-deploy-<account ID>`. It then runs an SSM document created by Terraform: the node's SSM agent downloads that file with the instance role, runs `k3s kubectl apply`, and waits with `rollout status`. The workflow reads the command result and fails if the command failed.
+- **Deploy flow:** the workflow builds a deploy bundle (tar: the `deploy/k8s` manifests, `db/migrations`, a deploy script that runs on the node, image tag = commit SHA) and uploads it to the S3 deploy bucket `bluesky-stream-deploy-<account ID>`. It then runs an SSM document created by Terraform: the node's SSM agent downloads the bundle with the instance role, and the deploy script runs `k3s kubectl apply` in the same order as Phase 1 CI (operators → Kafka and PostgreSQL → migrations → producer and consumer, with `rollout status`/`wait` after each step). The workflow reads the command result and fails if the command failed.
 - **Operators:** the CloudNativePG operator and the Barman Cloud plugin go through the same flow as k3s's built-in HelmChart resources (YAML). No helm CLI is installed on the node.
 - **Unchanged:** the CI role from ADR-011 (`bluesky-stream-ci`) stays plan-only and read-only, and Terraform apply is still run by a person. This role only changes app manifests.
 
@@ -26,7 +26,7 @@
 ## Rationale
 1. **Memory.** Kafka, two PostgreSQL instances and the OTel Collector share a 4GB node. A deploy method with nothing resident leaves the most headroom.
 2. **No secrets.** GitHub → AWS uses 1-hour OIDC credentials; node → ECR and S3 uses instance-role credentials. No long-lived token exists in the repository or the cluster.
-3. **Explainability.** A deploy is four shell steps, "render → upload → apply → wait for rollout", which a reviewer can follow line by line.
+3. **Explainability.** A deploy is one shell script, "upload bundle → download → apply and wait in order", which a reviewer can follow line by line.
 
 ## Costs
 - The deploy role can run SSM commands (a root shell) on the node. The trust condition is narrowed to the `main` branch, and the role can run only this project's one SSM document.
