@@ -1,0 +1,9 @@
+# 노드에서 실행되거나 Terraform이 그대로 AWS에 올리는 파일은 어느 OS에서 체크아웃해도 LF로 둔다.
+# Windows(autocrlf)에서 CRLF로 바뀌면 같은 내용인데 plan이 달라지고, 셸 스크립트는 \r 때문에 깨질 수 있다.
+*.sh     text eol=lf
+*.tftpl  text eol=lf
+*.tf     text eol=lf
+*.yaml   text eol=lf
+*.yml    text eol=lf
+*.sql    text eol=lf
+*.py     text eol=lf

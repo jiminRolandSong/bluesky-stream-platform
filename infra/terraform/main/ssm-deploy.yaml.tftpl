@@ -14,7 +14,9 @@ mainSteps:
     inputs:
       sourceType: S3
       sourceInfo: '{"path": "https://${bucket}.s3.${region}.amazonaws.com/{{ bundleKey }}"}'
-      destinationPath: /var/lib/bluesky-deploy/incoming
+      # destinationPath는 디렉터리가 아니라 저장할 파일 이름이다. 처음엔 디렉터리로 알고
+      # .../incoming을 줬다가 묶음이 "incoming"이라는 파일로 저장돼 tar가 실패했다(2026-12-20 첫 배포).
+      destinationPath: /var/lib/bluesky-deploy/bundle.tar.gz
   # runShellScript는 sh로 돈다. 배포 스크립트는 bash로 따로 실행한다.
   - action: aws:runShellScript
     name: applyBundle
@@ -24,6 +26,6 @@ mainSteps:
         - set -eu
         - rm -rf /var/lib/bluesky-deploy/current
         - mkdir -p /var/lib/bluesky-deploy/current
-        - tar -xzf "/var/lib/bluesky-deploy/incoming/$(basename '{{ bundleKey }}')" -C /var/lib/bluesky-deploy/current
-        - rm -f "/var/lib/bluesky-deploy/incoming/$(basename '{{ bundleKey }}')"
+        - tar -xzf /var/lib/bluesky-deploy/bundle.tar.gz -C /var/lib/bluesky-deploy/current
+        - rm -f /var/lib/bluesky-deploy/bundle.tar.gz
         - bash /var/lib/bluesky-deploy/current/deploy/node-deploy.sh

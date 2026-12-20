@@ -92,11 +92,13 @@ resource "aws_instance" "node" {
     }
   }
 
-  user_data = templatefile("${path.module}/node-user-data.sh.tftpl", {
+  # 줄바꿈을 LF로 고정한다. Windows에서 체크아웃하면 파일이 CRLF가 되어, 같은 스크립트인데도
+  # CI(Linux) plan과 달라 보여 인스턴스 교체가 뜬다(2026-12-20 첫 apply 뒤 실제로 발생).
+  user_data = replace(templatefile("${path.module}/node-user-data.sh.tftpl", {
     data_volume_id                  = aws_ebs_volume.data.id
     k3s_version                     = var.k3s_version
     ecr_credential_provider_version = var.ecr_credential_provider_version
-  })
+  }), "\r\n", "\n")
   # user_data를 고치면 인스턴스를 새로 만든다. 데이터는 별도 볼륨이라 남는다.
   user_data_replace_on_change = true
 

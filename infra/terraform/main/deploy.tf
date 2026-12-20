@@ -54,10 +54,11 @@ resource "aws_ssm_document" "deploy" {
   name            = "bluesky-stream-deploy"
   document_type   = "Command"
   document_format = "YAML"
-  content = templatefile("${path.module}/ssm-deploy.yaml.tftpl", {
+  # 줄바꿈을 LF로 고정한다(compute.tf user_data와 같은 이유).
+  content = replace(templatefile("${path.module}/ssm-deploy.yaml.tftpl", {
     bucket = aws_s3_bucket.deploy.id
     region = var.region
-  })
+  }), "\r\n", "\n")
 }
 
 # ---------- 배포 역할 ----------
