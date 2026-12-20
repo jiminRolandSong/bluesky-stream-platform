@@ -1,0 +1,29 @@
+# 노드에서 도는 배포 명령 (ADR-014). 배포 워크플로가 bundleKey만 넘긴다.
+schemaVersion: "2.2"
+description: "bluesky-stream: download a deploy bundle and apply it to k3s"
+parameters:
+  bundleKey:
+    type: String
+    description: "S3 key of the bundle, releases/<commit sha>.tar.gz"
+    # 셸 명령에 그대로 들어가므로 커밋 SHA 형식만 받는다(명령 주입 차단).
+    allowedPattern: "^releases/[0-9a-f]{40}\\.tar\\.gz$"
+mainSteps:
+  # SSM 에이전트가 인스턴스 역할로 내려받는다. 노드에 AWS CLI가 없어도 된다.
+  - action: aws:downloadContent
+    name: downloadBundle
+    inputs:
+      sourceType: S3
+      sourceInfo: '{"path": "https://${bucket}.s3.${region}.amazonaws.com/{{ bundleKey }}"}'
+      destinationPath: /var/lib/bluesky-deploy/incoming
+  # runShellScript는 sh로 돈다. 배포 스크립트는 bash로 따로 실행한다.
+  - action: aws:runShellScript
+    name: applyBundle
+    inputs:
+      timeoutSeconds: "1800"
+      runCommand:
+        - set -eu
+        - rm -rf /var/lib/bluesky-deploy/current
+        - mkdir -p /var/lib/bluesky-deploy/current
+        - tar -xzf "/var/lib/bluesky-deploy/incoming/$(basename '{{ bundleKey }}')" -C /var/lib/bluesky-deploy/current
+        - rm -f "/var/lib/bluesky-deploy/incoming/$(basename '{{ bundleKey }}')"
+        - bash /var/lib/bluesky-deploy/current/deploy/node-deploy.sh

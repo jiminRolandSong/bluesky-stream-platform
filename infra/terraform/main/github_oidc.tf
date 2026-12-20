@@ -123,6 +123,41 @@ data "aws_iam_policy_document" "ci" {
     resources = ["*"]
   }
 
+  # ecr.tf, deploy.tf
+  statement {
+    sid = "ReadEcr"
+    actions = [
+      "ecr:DescribeRepositories",
+      "ecr:GetLifecyclePolicy",
+      "ecr:ListTagsForResource",
+    ]
+    resources = ["*"]
+  }
+
+  statement {
+    sid = "ReadDeployBucket"
+    actions = [
+      "s3:GetBucket*",
+      "s3:GetAccelerateConfiguration",
+      "s3:GetEncryptionConfiguration",
+      "s3:GetLifecycleConfiguration",
+      "s3:GetReplicationConfiguration",
+      "s3:ListBucket",
+    ]
+    resources = ["arn:aws:s3:::bluesky-stream-deploy-${local.account_id}"]
+  }
+
+  statement {
+    sid = "ReadSsmDocument"
+    actions = [
+      "ssm:DescribeDocument",
+      "ssm:DescribeDocumentPermission",
+      "ssm:GetDocument",
+      "ssm:ListTagsForResource",
+    ]
+    resources = ["*"]
+  }
+
   statement {
     sid = "ReadBudgets"
     actions = [

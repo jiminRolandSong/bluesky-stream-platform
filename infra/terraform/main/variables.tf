@@ -57,3 +57,9 @@ variable "data_volume_gb" {
   type        = number
   default     = 30
 }
+
+variable "ecr_credential_provider_version" {
+  description = "kubelet ECR 자격 공급자(cloud-provider-aws) 버전. k3s의 Kubernetes 마이너 버전과 맞춘다 (ADR-014)"
+  type        = string
+  default     = "v1.36.2"
+}
