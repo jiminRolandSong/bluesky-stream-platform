@@ -1,0 +1,13 @@
+# 공통 Cluster(deploy/k8s/postgres/cluster.yaml)에 WAL 아카이브를 켠다.
+# isWALArchiver: 이 플러그인이 WAL 세그먼트를 S3로 보낸다. 이게 있어야 PITR(Phase 5)이 된다.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg
+  namespace: bluesky
+spec:
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: s3-backup

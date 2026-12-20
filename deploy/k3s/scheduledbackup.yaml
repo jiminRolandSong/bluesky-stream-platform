@@ -1,0 +1,16 @@
+# 매일 베이스 백업 1회. immediate: 처음 적용할 때 바로 1회 찍는다(Phase 2 완료 기준 "백업 1회").
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: pg-daily
+  namespace: bluesky
+spec:
+  # 초 분 시 일 월 요일 (UTC). 04:00 UTC = 한국 13:00.
+  schedule: "0 0 4 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: pg
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

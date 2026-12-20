@@ -1,0 +1,20 @@
+# 백업이 저장될 곳. 버킷은 infra/terraform/main/backup.tf가 만든다.
+# ACCOUNT_ID는 배포 워크플로가 묶음을 만들 때 실제 계정 ID로 바꾼다(저장소에 계정 ID를 쓰지 않는다).
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: s3-backup
+  namespace: bluesky
+spec:
+  # 이보다 오래된 베이스 백업과, 그 백업으로 복구할 때만 필요한 WAL을 플러그인이 지운다.
+  # 7일이면 Phase 5 PITR 리허설에 충분하고 S3 비용은 월 $0.30 근처다(ADR-010 비용표).
+  retentionPolicy: "7d"
+  configuration:
+    destinationPath: s3://bluesky-stream-backup-ACCOUNT_ID/pg
+    # 키를 Secret에 두지 않고 EC2 인스턴스 역할로 쓴다(AWS SDK가 인스턴스 메타데이터에서 임시 자격을 받는다).
+    s3Credentials:
+      inheritFromIAMRole: true
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
