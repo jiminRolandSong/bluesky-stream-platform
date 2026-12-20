@@ -49,11 +49,17 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
 
       # 태그를 덮어쓸 수 없는 저장소라 같은 커밋을 다시 돌리면 push를 건너뛴다.
+      # 확인은 ECR API(BatchGetImage, 배포 역할에 이미 있음)로 한다. docker manifest inspect는
+      # ECR에서 이미지가 있어도 실패해 push가 "tag immutable"로 막혔다(2026-12-20 실행 50576562312).
+      # 이미지가 없으면 images는 빈 목록이고 --output text는 빈 문자열을 낸다.
       - name: 이미지 빌드·push
         env:
           IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPO }}:${{ github.sha }}
         run: |
-          if docker manifest inspect "$IMAGE" >/dev/null 2>&1; then
+          existing=$(aws ecr batch-get-image --repository-name "$ECR_REPO" \
+            --image-ids imageTag="$GITHUB_SHA" \
+            --query 'images[].imageId.imageTag' --output text)
+          if [ -n "$existing" ]; then
             echo "already pushed: $IMAGE"
           else
             docker build -t "$IMAGE" .
