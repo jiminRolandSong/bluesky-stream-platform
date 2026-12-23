@@ -61,7 +61,7 @@ variable "root_volume_gb" {
 variable "data_volume_gb" {
   description = "데이터 EBS 크기(GB). k3s 데이터 전체(이미지, Kafka, PostgreSQL) (ADR-010)"
   type        = number
-  default     = 30
+  default     = 60
 }
 
 variable "ecr_credential_provider_version" {
