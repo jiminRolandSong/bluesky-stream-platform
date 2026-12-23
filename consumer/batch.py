@@ -1,6 +1,7 @@
 """배치 하나를 DB 트랜잭션 하나로 적재한다 (ADR-007 consumer 2).
 
-순서: 이벤트 INSERT → 새로 들어간 행만 롤업 +N → DLQ 전송 확인 → offset UPSERT → COMMIT.
+순서: 건너뛴 구간 기록 → 이벤트 INSERT → 새로 들어간 행만 롤업 +N → DLQ 전송 확인 → offset UPSERT
+→ COMMIT.
 데이터와 offset이 같은 트랜잭션이라 함께 살거나 함께 사라진다. failover로 트랜잭션이 사라지면
 offset도 사라져, 다음에 이전 위치부터 다시 읽는다. 같은 배치를 다시 처리해도 결과는 같다.
 """
@@ -14,6 +15,7 @@ from pathlib import Path
 import psycopg
 from psycopg.types.json import Jsonb
 
+from common.jsonlog import log
 from consumer.rows import account_event_params, post_event_params
 
 SQL_DIR = Path(__file__).parent / "sql"
@@ -21,6 +23,8 @@ INSERT_POST_EVENT = (SQL_DIR / "insert_post_event.sql").read_text()
 INSERT_ACCOUNT_EVENT = (SQL_DIR / "insert_account_event.sql").read_text()
 ADD_ROLLUP = (SQL_DIR / "add_rollup.sql").read_text()
 SAVE_OFFSET = (SQL_DIR / "save_offset.sql").read_text()
+LOAD_OFFSETS = (SQL_DIR / "load_offsets.sql").read_text()
+RECORD_GAP = (SQL_DIR / "record_gap.sql").read_text()
 
 # 메시지 하나만의 문제(형식 오류, 제약 위반)로 보는 예외. 이것들은 DLQ로 보내고 배치는 계속한다.
 # 연결 끊김(OperationalError) 같은 나머지는 배치 전체를 실패시켜 다시 처리하게 한다.
@@ -55,6 +59,7 @@ def process_batch(conn: psycopg.Connection, records: list[Record], send_dlq) -> 
     next_offsets = {}  # (topic, partition) → 다음 offset
     dead_letters = []
     with conn.transaction():
+        record_gaps(conn, records)
         for record in records:
             next_offsets[(record.topic, record.partition)] = record.offset + 1
             try:
@@ -74,6 +79,29 @@ def process_batch(conn: psycopg.Connection, records: list[Record], send_dlq) -> 
             conn.execute(
                 SAVE_OFFSET, {"topic": topic, "partition": partition, "next_offset": next_offset}
             )
+
+
+def record_gaps(conn: psycopg.Connection, records: list[Record]) -> None:
+    """DB가 기억하는 다음 offset보다 뒤에서 시작한 파티션이 있으면 건너뛴 구간을 남긴다.
+
+    consumer가 오래 멈추면 Kafka 보존 상한에 걸려 읽기 전 메시지가 지워지고, 클라이언트는 조용히
+    남아 있는 가장 오래된 메시지로 건너뛴다(auto.offset.reset). 유실을 숨기지 않으려고 기록한다.
+    offset 저장과 같은 트랜잭션이라, 같은 배치를 다시 처리해도 구간은 한 번만 남는다.
+    """
+    first_offsets = {}  # (topic, partition) → 이 배치의 첫 offset
+    for record in records:
+        first_offsets.setdefault((record.topic, record.partition), record.offset)
+    for topic in {topic for topic, _ in first_offsets}:
+        for partition, expected in conn.execute(LOAD_OFFSETS, {"topic": topic}).fetchall():
+            first = first_offsets.get((topic, partition), expected)
+            if first > expected:
+                gap = {
+                    "source": f"kafka:{topic}:{partition}",
+                    "last_cursor": expected - 1,
+                    "new_floor": first,
+                }
+                conn.execute(RECORD_GAP, gap)
+                log("consumer_gap", lost=first - expected, **gap)
 
 
 def apply_message(conn: psycopg.Connection, envelope: dict):
