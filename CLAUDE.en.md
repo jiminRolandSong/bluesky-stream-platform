@@ -118,7 +118,7 @@ docs/results/     fault and load test results (raw logs + summary tables)
 |---|---|---|
 | 0 | Settle design and foundation | ADR-001 to 012 accepted, Terraform state, OIDC role and Budgets alerts applied, CI |
 | 1 | Ingestion pipeline (kind in CI) | cursor/offset ordering, reconnects, DLQ, process-same-batch-twice test, memory measured |
-| 2 | Always-on cloud | Terraform EC2 and k3s, SSM access, OIDC deploys, one backup, 72 hours without interruption, EC2 stop action |
+| 2 | Always-on cloud | Terraform EC2 and k3s, SSM access, OIDC deploys, one backup, 72 hours with automatic recovery from interruptions and zero loss, EC2 stop action |
 | 3 | Observability and SLOs | OTel metrics, consumer lag, dashboards, SLO doc, a burn-rate alert actually fired |
 | 4 | Deeper DB design | partition automation and retention, pruning verified, index rationale, COPY vs executemany, REPACK |
 | 5 | HA and PITR | automatic failover, PITR rehearsal, RPO/RTO measured |

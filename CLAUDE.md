@@ -118,7 +118,7 @@ docs/results/     장애·부하 테스트 결과 (원본 로그 + 요약 표)
 |---|---|---|
 | 0 | 설계 고정과 기반 | ADR-001~012 승인, Terraform state·OIDC 역할·Budgets 알림 적용, CI |
 | 1 | 수집 파이프라인 (CI 안 kind) | 커서·offset 저장 순서, 재연결, DLQ, 같은 배치 2번 처리 테스트, 메모리 실측 |
-| 2 | 클라우드 상시 운영 | Terraform EC2·k3s, SSM 접속, OIDC 배포, 백업 1회, 72시간 무중단, EC2 중지 액션 |
+| 2 | 클라우드 상시 운영 | Terraform EC2·k3s, SSM 접속, OIDC 배포, 백업 1회, 72시간 동안 회수돼도 자동 복구·유실 0, EC2 중지 액션 |
 | 3 | 관측과 SLO | OTel 지표, consumer lag, 대시보드, SLO 문서, burn-rate 알림 실제 발생 |
 | 4 | DB 설계 심화 | 파티션 자동화·보존, 프루닝 확인, 인덱스 근거, COPY vs executemany, REPACK |
 | 5 | HA와 PITR | 자동 failover, PITR 리허설, RPO·RTO 측정 |
