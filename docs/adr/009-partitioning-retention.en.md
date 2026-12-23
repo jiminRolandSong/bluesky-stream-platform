@@ -7,7 +7,7 @@
 ## Decision
 - Split `post_events` into **RANGE partitions** on `rev_time`. Draft size is **one day**.
 - Create future partitions **3 days ahead**. Out-of-range values go to a `DEFAULT` partition, and any row there triggers an alert (an anomaly signal such as a PDS with a skewed clock).
-- **3-day retention:** partitions older than 3 days are `DETACH PARTITION ... CONCURRENTLY`'d and then `DROP`ped. No `DELETE`. Rollup tables are kept forever.
+- **3-day retention:** keep today (UTC) and the 3 days before it, and `DROP` older partitions. No `DELETE`. Rollup tables are kept forever.
 - Partition creation and removal is **one hand-written SQL function** (`maintain_partitions()`), called hourly by a K8s CronJob.
 
 ## Options considered
@@ -25,6 +25,10 @@
 
 ## Costs
 - Volume is an estimate, so size and retention may change. Phase 1 measures it; Phase 4 accepts or supersedes this ADR.
+
+## Corrections
+- 2026-12-23: removal changed from `DETACH ... CONCURRENTLY` + `DROP` to plain `DROP`. PostgreSQL 19 refuses `DETACH ... CONCURRENTLY` on a table that has a `DEFAULT` partition (`cannot detach partitions concurrently when a default partition exists`). `DROP` briefly locks the parent table, so it runs with a 5-second `lock_timeout` and retries the next hour if it can't get the lock.
+- 2026-12-23: automatic partition maintenance moved from Phase 4 to Phase 2. At the measured row size (about 1.1KB) and 34–60 events per second, a day takes about 6.5–11GB (primary + replica), so rationale 3's estimate (2–4GB) and a 30GB disk cannot hold 3 days. Retention stays at 3 days and the data disk grows to 60GB (ADR-010).
 
 ## Conditions for revisiting
 - One daily partition exceeds 2GB, or the main queries read ranges much shorter than a day (go hourly)

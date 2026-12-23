@@ -1,0 +1,40 @@
+# 1시간마다 파티션을 만들고, 3일이 지난 파티션을 지운다 (ADR-009, db/migrations/004).
+# 멈추면 디스크가 찬다. 마지막 성공 시각: kubectl -n bluesky get cronjob partition-maintenance
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: partition-maintenance
+spec:
+  schedule: "7 * * * *" # 정각에 몰리는 다른 작업(백업 04:00 UTC)과 겹치지 않게 7분
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          containers:
+            - name: psql
+              # DB와 같은 이미지라 노드에 이미 있다 (deploy/k8s/postgres/cluster.yaml).
+              image: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie
+              command:
+                - sh
+                - -c
+                - psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT * FROM maintain_partitions(3)"
+              env:
+                # 테이블 소유자인 앱 계정으로 돈다. 그래야 DROP 권한이 있다.
+                - name: DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: pg-app
+                      key: uri
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 64Mi

@@ -45,7 +45,7 @@ CloudNativePG 1.31 + PostgreSQL 19 (primary + replica, async)
 - 토픽 `jetstream.events`(키 `uri`, 파티션 3, 24시간) + `jetstream.dlq`(7일), 복제 계수 1 (ADR-006)
 - producer 커서 = ack 안 된 가장 작은 seq − 1을 DB에, consumer offset은 데이터와 같은 DB 트랜잭션에 (ADR-007)
 - 테이블 = `post_events` 이벤트 로그 PK `(uri, rev, rev_time)` + 분 단위 롤업(새 행만 +1) (ADR-008)
-- `rev_time` RANGE 파티션, 하루 단위 초안, 3일 보존 DETACH CONCURRENTLY + DROP. 단위·보존은 Phase 4에서 확정 (ADR-009)
+- `rev_time` RANGE 파티션, 하루 단위 초안, 3일 보존 후 DROP. 단위·보존은 Phase 4에서 확정 (ADR-009)
 
 - 컴퓨트 = EC2 t4g.medium Spot(가장 싼 AZ, 회수 시 stop) 위 k3s 단일 노드, 데이터 EBS 분리. 상한 = Budgets 알림 + 실제 $25에서 EC2 중지 액션(Phase 2) (ADR-010)
 - AWS = us-east-1, 프로젝트 전용 state 버킷 + S3 네이티브 잠금, GitHub OIDC 공급자는 gh-archive-lakehouse 것을 읽기만, CI 역할은 plan 읽기 전용, apply는 사람이 (ADR-011)
