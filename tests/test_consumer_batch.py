@@ -151,3 +151,35 @@ def test_extracted_columns(db):
     assert row[1] == ["ko", "en"]
     assert row[2] == ["bsky"]
     assert row[3] == NOW
+
+
+def gaps(db):
+    return db.execute(
+        "SELECT source, last_cursor, new_floor FROM ingest_gaps ORDER BY source"
+    ).fetchall()
+
+
+def test_messages_deleted_from_kafka_are_recorded_as_gap(db):
+    process_batch(db, records(post("a")) + records(post("b"), partition=1), DlqSink())
+    # 둘 다 다음 offset은 1인데 각각 5와 9부터 온다: 그 사이는 Kafka에서 지워졌다.
+    batch = records(post("c"), start=5) + records(post("d"), partition=1, start=9)
+    process_batch(db, batch, DlqSink())
+    expected = [(f"kafka:{TOPIC}:0", 0, 5), (f"kafka:{TOPIC}:1", 0, 9)]
+    assert gaps(db) == expected
+    # 같은 배치를 다시 처리해도 구간이 또 생기지 않는다.
+    process_batch(db, batch, DlqSink())
+    assert gaps(db) == expected
+
+
+def test_no_gap_on_first_start_or_continuous_offsets(db):
+    process_batch(db, records(post("a"), start=100), DlqSink())  # 저장된 offset이 없다
+    process_batch(db, records(post("b"), start=101), DlqSink())
+    assert gaps(db) == []
+
+
+def test_gap_is_rolled_back_with_failed_batch(db):
+    process_batch(db, records(post("a")), DlqSink())
+    batch = records(post("bad", operation="move"), start=5)
+    with pytest.raises(RuntimeError):
+        process_batch(db, batch, DlqSink(fail=True))
+    assert gaps(db) == []
