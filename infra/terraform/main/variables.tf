@@ -40,6 +40,12 @@ variable "availability_zone" {
   default     = "us-east-1d"
 }
 
+variable "node_private_ip" {
+  description = "노드의 고정 사설 IP. k3s 노드 이름(ip-10-20-1-33)과 로컬 PV가 이 값에 묶인다. 바꾸면 인스턴스가 교체되고 PV가 옛 노드 이름을 가리킨다"
+  type        = string
+  default     = "10.20.1.33"
+}
+
 variable "k3s_version" {
   description = "설치할 k3s 버전. 바꾸면 인스턴스가 새로 만들어진다(데이터 볼륨은 유지)"
   type        = string

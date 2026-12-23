@@ -61,6 +61,10 @@ resource "aws_instance" "node" {
   vpc_security_group_ids = [aws_security_group.node.id]
   iam_instance_profile   = aws_iam_instance_profile.node.name
 
+  # 노드 이름(k3s)은 호스트 이름 ip-10-20-1-NN에서 온다. 로컬 디스크 PV(Kafka·PG)는 그 노드 이름에
+  # 묶이므로, 인스턴스가 교체돼도 같은 사설 IP를 받아야 파드가 데이터 볼륨의 PV에 다시 붙는다.
+  private_ip = var.node_private_ip
+
   # ADR-010: Spot. persistent + stop이라 회수돼도 terminate되지 않고 멈췄다가 용량이 생기면 다시 켜진다.
   # 디스크(루트·데이터)가 그대로 남아 재시작 후 커서·offset으로 이어서 수집한다.
   instance_market_options {
