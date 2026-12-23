@@ -15,10 +15,11 @@
 | Item | Monthly |
 |---|---|
 | t4g.medium Spot (cheapest AZ) | about $11.9–12.6 (up to $15.4 in the priciest AZ) |
-| EBS gp3 30GB ($0.08/GB-month) | $2.40 |
+| Data EBS gp3 30GB ($0.08/GB-month) | $2.40 |
+| Root EBS gp3 10GB | $0.80 |
 | Public IPv4 ($0.005/hour) | $3.65 |
 | S3 backups and WAL, about 10GB | about $0.30 |
-| **Total** | **about $18.3–19.0** (worst $21.8) |
+| **Total** | **about $19.1–19.8** (worst $22.6) |
 
 ## Options considered
 | Option | Why rejected |
@@ -37,6 +38,9 @@
 ## Costs
 - Spot prices move. Two consecutive weeks of forecast above $25 trigger ADR-002's revisit condition.
 - Hitting the cap stops ingestion for the rest of that month.
+
+## Corrections
+- 2026-12-23: the cost table left out the 10GB root EBS ($0.80/month), so it was added. The total rises by $0.80 but stays under the $25 cap, so the decision is unchanged.
 
 ## Conditions for revisiting
 - Spot interruptions burn the SLO budget three or more times in a month

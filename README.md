@@ -6,7 +6,8 @@ A real-time pipeline that ingests Bluesky Jetstream events through Kafka into Po
 built to show operating skills: cursor/offset design for near-exactly-once loading, SLOs and alerts,
 PostgreSQL partitioning and indexing, and recorded fault-injection tests.
 
-> Status: **Phase 0 (design)**. No pipeline code yet. See the [ADRs](docs/adr/README.md).
+> Status: **Phase 2 (cloud operation)**. The pipeline has run on a k3s node on EC2 since 2026-12-20, deployed by GitHub Actions (ADR-014).
+> Phase 1 results: [kind end-to-end test](docs/results/2026-12-19-phase1-kind-e2e.en.md). Decisions: [ADRs](docs/adr/README.md).
 
 ## Architecture (planned, ADR-002)
 
