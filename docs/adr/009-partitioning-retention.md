@@ -7,7 +7,7 @@
 ## 결정
 - `post_events`를 `rev_time` 기준 **RANGE 파티션**으로 나눈다. 초안 단위는 **하루**다.
 - 미래 파티션은 **3일 앞까지** 미리 만든다. 범위 밖 값은 `DEFAULT` 파티션으로 들어가고, 이 파티션에 행이 생기면 알림을 보낸다(시계가 틀어진 PDS 같은 이상 신호).
-- **보존 3일:** 3일이 지난 파티션은 `DETACH PARTITION ... CONCURRENTLY` 뒤 `DROP`한다. `DELETE`는 쓰지 않는다. 롤업 테이블은 영구 보존한다.
+- **보존 3일:** 오늘(UTC)과 그 앞 3일을 남기고, 더 오래된 파티션은 `DROP`한다. `DELETE`는 쓰지 않는다. 롤업 테이블은 영구 보존한다.
 - 파티션 생성·삭제는 **손으로 쓴 SQL 함수 하나**(`maintain_partitions()`)로 하고, K8s CronJob이 1시간마다 부른다.
 
 ## 검토한 선택지
@@ -25,6 +25,10 @@
 
 ## 대가
 - 볼륨이 추정치라 단위·보존 기간이 바뀔 수 있다. Phase 1 실측 → Phase 4에서 이 ADR을 승인 또는 대체한다.
+
+## 정정
+- 2026-12-23: 삭제 방식을 `DETACH ... CONCURRENTLY` + `DROP`에서 `DROP`으로 바꿨다. `DEFAULT` 파티션이 있는 테이블에서는 PostgreSQL 19가 `DETACH ... CONCURRENTLY`를 거부한다(`cannot detach partitions concurrently when a default partition exists`). `DROP`은 부모 테이블을 잠깐 잠그므로 `lock_timeout` 5초를 두고, 못 얻으면 다음 시간에 다시 시도한다.
+- 2026-12-23: 파티션 자동 관리를 Phase 4에서 Phase 2로 앞당겼다. 실측한 행 크기(약 1.1KB)와 초당 34~60건으로 계산하면 하루 약 6.5~11GB(primary + replica)라, 근거 3의 추정(2~4GB)과 30GB 디스크로는 3일 보존이 안 된다. 보존 3일은 유지하고 데이터 디스크를 60GB로 늘린다(ADR-010).
 
 ## 다시 검토할 조건
 - 하루 파티션 하나가 2GB를 넘거나, 대표 쿼리가 하루보다 훨씬 짧은 구간만 읽을 때 (1시간 단위)

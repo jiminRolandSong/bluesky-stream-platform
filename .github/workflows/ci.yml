@@ -241,6 +241,14 @@ jobs:
       - name: 통합 검증 (Jetstream → Kafka → PostgreSQL)
         run: bash deploy/k8s/app/verify.sh
 
+      # CronJob을 기다리지 않고 같은 템플릿으로 한 번 돌린다. 이미지·Secret·권한이 맞는지 본다 (ADR-009).
+      - name: 파티션 관리 CronJob 실행 확인
+        run: |
+          kubectl -n bluesky create job partition-maintenance-ci --from=cronjob/partition-maintenance
+          kubectl -n bluesky wait --for=condition=complete job/partition-maintenance-ci --timeout=120s \
+            || { kubectl -n bluesky logs job/partition-maintenance-ci; exit 1; }
+          kubectl -n bluesky logs job/partition-maintenance-ci
+
       # 2분 더 돌린 뒤 메모리를 잰다. 시작 직후 값은 낮게 나온다.
       - name: 메모리 실측
         run: |

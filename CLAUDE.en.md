@@ -45,7 +45,7 @@ Runtime: single-node k3s on one EC2 t4g.medium Spot instance (us-east-1)
 - Topics `jetstream.events` (key `uri`, 3 partitions, 24 hours) + `jetstream.dlq` (7 days), replication factor 1 (ADR-006)
 - Producer cursor = smallest un-acked seq − 1, stored in the DB; consumer offset in the same DB transaction as the data (ADR-007)
 - Tables = `post_events` event log with PK `(uri, rev, rev_time)` + per-minute rollup (+1 only for new rows) (ADR-008)
-- RANGE partitions on `rev_time`, daily draft, 3-day retention via DETACH CONCURRENTLY + DROP. Size and retention settled in Phase 4 (ADR-009)
+- RANGE partitions on `rev_time`, daily draft, 3-day retention, then DROP. Size and retention settled in Phase 4 (ADR-009)
 
 - Compute = single-node k3s on EC2 t4g.medium Spot (cheapest AZ, stop on interruption), separate data EBS. Cap = Budgets alerts + EC2 stop action at actual $25 (Phase 2) (ADR-010)
 - AWS = us-east-1, project-only state bucket + S3 native locking, GitHub OIDC provider read from gh-archive-lakehouse, plan-only CI role, humans run apply (ADR-011)
