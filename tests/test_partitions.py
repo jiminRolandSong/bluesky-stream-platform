@@ -72,3 +72,22 @@ def test_moves_rows_out_of_default_when_creating(db):
 def test_rejects_retention_below_one_day(db):
     with pytest.raises(psycopg.errors.RaiseException):
         db.execute("SELECT * FROM maintain_partitions(0)")
+
+
+def test_deletes_default_rows_by_insert_time(db):
+    """rev_time이 1970년인 행은 저장한 지 3일이 지나야 지운다. 롤업은 남는다."""
+    epoch = datetime(1970, 1, 1, tzinfo=UTC)
+    add_event(db, "expired", epoch)
+    add_event(db, "kept", epoch)
+    boundary = TODAY - timedelta(days=3)
+    set_inserted_at = "UPDATE post_events_default SET inserted_at = %s WHERE rev = %s"
+    db.execute(set_inserted_at, (boundary - timedelta(seconds=1), "expired"))
+    db.execute(set_inserted_at, (boundary, "kept"))
+    db.execute("INSERT INTO post_counts_minute VALUES (%s, 'delete', 2)", (epoch,))
+
+    rows = db.execute("SELECT * FROM maintain_partitions(3)").fetchall()
+
+    assert ("delete", "post_events_default") in rows
+    assert db.execute("SELECT rev FROM post_events").fetchall() == [("kept",)]
+    assert db.execute("SELECT sum(events) FROM post_counts_minute").fetchone()[0] == 2
+    assert db.execute("SELECT * FROM maintain_partitions(3)").fetchall() == []

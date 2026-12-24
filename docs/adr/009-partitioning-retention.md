@@ -29,6 +29,7 @@
 ## 정정
 - 2026-12-23: 삭제 방식을 `DETACH ... CONCURRENTLY` + `DROP`에서 `DROP`으로 바꿨다. `DEFAULT` 파티션이 있는 테이블에서는 PostgreSQL 19가 `DETACH ... CONCURRENTLY`를 거부한다(`cannot detach partitions concurrently when a default partition exists`). `DROP`은 부모 테이블을 잠깐 잠그므로 `lock_timeout` 5초를 두고, 못 얻으면 다음 시간에 다시 시도한다.
 - 2026-12-23: 파티션 자동 관리를 Phase 4에서 Phase 2로 앞당겼다. 실측한 행 크기(약 1.1KB)와 초당 34~60건으로 계산하면 하루 약 6.5~11GB(primary + replica)라, 근거 3의 추정(2~4GB)과 30GB 디스크로는 3일 보존이 안 된다. 보존 3일은 유지하고 데이터 디스크를 60GB로 늘린다(ADR-010).
+- 2026-12-25: `DEFAULT` 파티션만 예외로 `DELETE`를 쓴다. 일부 PDS가 `rev`를 시계가 아닌 번호로 만들어 `rev_time`이 항상 1970-01-01인 이벤트가 온다. 12-24 하루에 약 34만 건이 `DEFAULT`에 쌓였고(누적 약 62만 건, 계정 9,161개) 보존 대상이 아니라 디스크가 계속 찬다. `rev_time`을 믿을 수 없으므로 저장 시각(`inserted_at`) 기준으로 같은 3일을 적용한다. 하루 파티션은 그대로 `DROP`한다. "`DEFAULT`에 행이 생기면 알림"은 항상 울리게 되므로 Phase 3에서 조건을 다시 정한다.
 
 ## 다시 검토할 조건
 - 하루 파티션 하나가 2GB를 넘거나, 대표 쿼리가 하루보다 훨씬 짧은 구간만 읽을 때 (1시간 단위)
