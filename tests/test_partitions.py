@@ -1,5 +1,7 @@
 """파티션 자동 관리 시험 (ADR-009, db/migrations/004_maintain_partitions.sql)."""
 
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import psycopg
@@ -91,3 +93,26 @@ def test_deletes_default_rows_by_insert_time(db):
     assert db.execute("SELECT rev FROM post_events").fetchall() == [("kept",)]
     assert db.execute("SELECT sum(events) FROM post_counts_minute").fetchone()[0] == 2
     assert db.execute("SELECT * FROM maintain_partitions(3)").fetchall() == []
+
+
+def test_does_not_deadlock_with_consumer(db, db_url):
+    """consumer가 부모 → 파티션 순서로 잠그는 도중에 관리 작업이 와도 둘 다 끝난다."""
+    add_partition(db, TODAY - timedelta(days=4))  # 지울 파티션
+    db.execute(f"DROP TABLE {name(TODAY + timedelta(days=3))}")  # 만들 파티션
+
+    def maintain():
+        with psycopg.connect(db_url, autocommit=True) as conn:
+            return conn.execute("SELECT * FROM maintain_partitions(3)").fetchall()
+
+    with psycopg.connect(db_url) as consumer, ThreadPoolExecutor(1) as pool:
+        add_event(consumer, "today", TODAY)
+        job = pool.submit(maintain)
+        # 관리 작업이 consumer의 잠금을 기다릴 때까지 기다린다. 그래야 순서가 매번 같다.
+        waiting = "SELECT count(*) FROM pg_locks WHERE NOT granted"
+        while db.execute(waiting).fetchone()[0] == 0:
+            time.sleep(0.01)
+        add_event(consumer, "epoch", datetime(1970, 1, 1, tzinfo=UTC))
+        consumer.commit()
+        actions = {action for action, _ in job.result(timeout=10)}
+
+    assert actions == {"create", "drop"}
