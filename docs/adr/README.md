@@ -21,3 +21,4 @@ The Korean files are the source; the `.en.md` files are English translations.
 | ADR-012 | Versions = PostgreSQL 19, CloudNativePG 1.31, Kafka 4.x KRaft, OpenTelemetry; Python 3.12 | Accepted | [English](012-versions-language.en.md) | [한국어](012-versions-language.md) |
 | ADR-013 | Kafka on K8s = official `apache/kafka` 4.4.0 image as a StatefulSet, no operator, fsync before ack | Accepted | [English](013-kafka-on-k8s-official-image.en.md) | [한국어](013-kafka-on-k8s-official-image.md) |
 | ADR-014 | App deploy = GitHub Actions → OIDC deploy role → SSM command applies to k3s; images in ECR via instance role | Accepted | [English](014-deploy-actions-ssm-ecr.en.md) | [한국어](014-deploy-actions-ssm-ecr.md) |
+| ADR-015 | SLOs = 97% freshness (30s), 97% ingestion, zero loss over 28 days; burn-rate email alerts | Accepted | [English](015-slo-error-budget.en.md) | [한국어](015-slo-error-budget.md) |
