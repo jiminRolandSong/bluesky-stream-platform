@@ -102,8 +102,8 @@ async def run(stop: asyncio.Event) -> None:
         connected_at = time.monotonic()
         try:
             async with websockets.connect(url, subprotocols=["xrpc.v1.json"]) as ws:
-                log("jetstream_connected", url=url)
                 metrics.CONNECTED.set(1)
+                log("jetstream_connected", url=url)
                 receiver = asyncio.create_task(receive(ws, ingestor, kafka, saver))
                 stopper = asyncio.create_task(stop.wait())
                 await asyncio.wait({receiver, stopper}, return_when=asyncio.FIRST_COMPLETED)
