@@ -2,3 +2,5 @@
 websockets==17.4          # Jetstream WebSocket 수신
 confluent-kafka==2.16.2   # librdkafka 기반 idempotent producer, 수동 offset
 psycopg[binary]==3.3.10   # PostgreSQL. ORM 없이 SQL을 직접 쓴다
+opentelemetry-sdk==1.46.2  # 지표 계측 (ADR-002, ADR-012)
+opentelemetry-exporter-otlp-proto-http==1.46.2  # Collector로 전송. gRPC판보다 의존성이 작다

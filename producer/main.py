@@ -13,7 +13,8 @@ import websockets
 from confluent_kafka import Producer
 
 from common.jsonlog import log
-from producer import store
+from common.metrics import start_metrics, stop_metrics
+from producer import metrics, store
 from producer.backoff import Backoff
 from producer.config import (
     COLLECTIONS,
@@ -93,6 +94,7 @@ async def run(stop: asyncio.Event) -> None:
     log("producer_start", source=SOURCE, cursor=start_cursor)
     kafka = Producer(KAFKA_PRODUCER_CONFIG)
     ingestor = Ingestor(kafka, start_cursor)
+    metrics.observe_ingestor(ingestor)
     backoff = Backoff()
 
     while not stop.is_set():
@@ -101,6 +103,7 @@ async def run(stop: asyncio.Event) -> None:
         try:
             async with websockets.connect(url, subprotocols=["xrpc.v1.json"]) as ws:
                 log("jetstream_connected", url=url)
+                metrics.CONNECTED.set(1)
                 receiver = asyncio.create_task(receive(ws, ingestor, kafka, saver))
                 stopper = asyncio.create_task(stop.wait())
                 await asyncio.wait({receiver, stopper}, return_when=asyncio.FIRST_COMPLETED)
@@ -111,8 +114,10 @@ async def run(stop: asyncio.Event) -> None:
                     receiver.cancel()
         except (OSError, websockets.exceptions.WebSocketException) as exc:
             log("jetstream_disconnected", error=repr(exc))
+        metrics.CONNECTED.set(0)
         if stop.is_set():
             break
+        metrics.DISCONNECTS.add(1)
         if time.monotonic() - connected_at >= STABLE_CONNECTION_S:
             backoff.reset()
         delay = backoff.next_delay()
@@ -138,7 +143,11 @@ def main() -> None:
             loop.add_signal_handler(sig, stop.set)
         await run(stop)
 
+    provider = start_metrics("producer")
+    metrics.init_counters()
     asyncio.run(runner())
+    # 마지막 커서를 저장한 뒤에 닫는다. 지표를 보내느라 커서 저장이 밀리면 안 된다.
+    stop_metrics(provider)
 
 
 if __name__ == "__main__":
