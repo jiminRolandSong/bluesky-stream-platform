@@ -9,7 +9,7 @@ offset도 사라져, 다음에 이전 위치부터 다시 읽는다. 같은 배�
 import base64
 import json
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import psycopg
@@ -47,8 +47,19 @@ class Record:
     value: bytes
 
 
-def process_batch(conn: psycopg.Connection, records: list[Record], send_dlq) -> None:
-    """records를 한 트랜잭션으로 적재한다.
+@dataclass
+class BatchResult:
+    """커밋한 배치의 요약. 지표는 커밋이 끝난 뒤 이 값으로만 센다."""
+
+    outcomes: Counter = field(default_factory=Counter)  # inserted, duplicate, account, dlq → 건수
+    inserted_times_us: list[int] = field(default_factory=list)  # 새로 저장한 게시물의 이벤트 시각
+    last_times_us: dict[int, int] = field(default_factory=dict)  # partition → 마지막 이벤트 시각
+    next_offsets: dict[tuple[str, int], int] = field(default_factory=dict)
+    lost_messages: int = 0
+
+
+def process_batch(conn: psycopg.Connection, records: list[Record], send_dlq) -> BatchResult:
+    """records를 한 트랜잭션으로 적재하고 요약을 돌려준다.
 
     send_dlq(list[dict])는 DLQ 메시지가 Kafka에 들어갈 때까지 기다렸다가 돌아와야 한다.
     COMMIT보다 먼저 부르는 이유: 커밋 뒤에 DLQ 전송이 실패하면 offset은 이미 넘어가
@@ -56,38 +67,50 @@ def process_batch(conn: psycopg.Connection, records: list[Record], send_dlq) -> 
     전송 뒤 커밋이 실패하면 DLQ에 같은 메시지가 두 번 갈 수 있지만, 버려지는 것보다 낫다.
     """
     added = Counter()  # (minute, operation) → 새로 들어간 행 수
-    next_offsets = {}  # (topic, partition) → 다음 offset
+    result = BatchResult()
     dead_letters = []
     with conn.transaction():
-        record_gaps(conn, records)
+        result.lost_messages = record_gaps(conn, records)
         for record in records:
-            next_offsets[(record.topic, record.partition)] = record.offset + 1
+            result.next_offsets[(record.topic, record.partition)] = record.offset + 1
             try:
                 # 메시지마다 savepoint를 둔다. 한 건이 제약을 어겨도 배치 전체가 취소되지 않는다.
                 with conn.transaction():
-                    inserted = apply_message(conn, json.loads(record.value))
+                    envelope = json.loads(record.value)
+                    inserted = apply_message(conn, envelope)
             except MESSAGE_ERRORS as exc:
                 dead_letters.append(dead_letter(record, exc))
+                result.outcomes["dlq"] += 1
                 continue
-            if inserted is not None:
+            result.last_times_us[record.partition] = envelope["source_time_us"]
+            if envelope["kind"] == "account":
+                result.outcomes["account"] += 1
+            elif inserted is None:
+                result.outcomes["duplicate"] += 1
+            else:
+                result.outcomes["inserted"] += 1
+                result.inserted_times_us.append(envelope["source_time_us"])
                 added[inserted] += 1
         for (minute, operation), count in added.items():
             conn.execute(ADD_ROLLUP, {"minute": minute, "operation": operation, "added": count})
         if dead_letters:
             send_dlq(dead_letters)
-        for (topic, partition), next_offset in next_offsets.items():
+        for (topic, partition), next_offset in result.next_offsets.items():
             conn.execute(
                 SAVE_OFFSET, {"topic": topic, "partition": partition, "next_offset": next_offset}
             )
+    return result
 
 
-def record_gaps(conn: psycopg.Connection, records: list[Record]) -> None:
+def record_gaps(conn: psycopg.Connection, records: list[Record]) -> int:
     """DB가 기억하는 다음 offset보다 뒤에서 시작한 파티션이 있으면 건너뛴 구간을 남긴다.
 
     consumer가 오래 멈추면 Kafka 보존 상한에 걸려 읽기 전 메시지가 지워지고, 클라이언트는 조용히
     남아 있는 가장 오래된 메시지로 건너뛴다(auto.offset.reset). 유실을 숨기지 않으려고 기록한다.
     offset 저장과 같은 트랜잭션이라, 같은 배치를 다시 처리해도 구간은 한 번만 남는다.
+    건너뛴 메시지 수를 돌려준다.
     """
+    lost = 0
     first_offsets = {}  # (topic, partition) → 이 배치의 첫 offset
     for record in records:
         first_offsets.setdefault((record.topic, record.partition), record.offset)
@@ -102,6 +125,8 @@ def record_gaps(conn: psycopg.Connection, records: list[Record]) -> None:
                 }
                 conn.execute(RECORD_GAP, gap)
                 log("consumer_gap", lost=first - expected, **gap)
+                lost += first - expected
+    return lost
 
 
 def apply_message(conn: psycopg.Connection, envelope: dict):

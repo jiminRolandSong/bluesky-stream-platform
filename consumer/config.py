@@ -19,6 +19,8 @@ BATCH_MAX_WAIT_S = 1.0
 DB_RETRY_WAIT_S = 2.0
 # DLQ 메시지가 Kafka에 들어갈 때까지 기다리는 최대 시간. 넘기면 배치를 커밋하지 않는다.
 DLQ_FLUSH_TIMEOUT_S = 30.0
+# lag를 재려고 브로커에 마지막 offset을 물을 때 기다리는 최대 시간
+WATERMARK_TIMEOUT_S = 3.0
 
 # --- Kafka에서 미리 받아 두는 양 ---
 # librdkafka는 처리하기 전 메시지를 이 크기까지 메모리에 쌓는다. 기본값은 64MB라,

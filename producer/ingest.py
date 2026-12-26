@@ -9,6 +9,7 @@ import json
 from datetime import UTC, datetime
 
 from common.jsonlog import log
+from producer import metrics
 from producer.config import BUFFER_FULL_WAIT_S, DLQ_TOPIC, EVENTS_TOPIC
 from producer.cursor import AckTracker
 from producer.envelope import build_envelope, event_type, unwrap, validate_event
@@ -26,6 +27,7 @@ class Ingestor:
         # 그 값을 알기 전까지 (우리가 가진 마지막 커서)를 여기에 들고 있는다.
         self.gap_from: int | None = None
         self.gaps: list[tuple[int, int]] = []  # 아직 DB에 기록하지 않은 (last_cursor, new_floor)
+        self.last_event_time_us: int | None = None  # 지표용. 마지막으로 받은 이벤트의 시각
 
     def handle(self, message: str | bytes) -> None:
         received_at = datetime.now(UTC)
@@ -48,6 +50,8 @@ class Ingestor:
         if errors:
             self._send_dlq(message, "invalid: " + ",".join(errors), seq, received_at)
             return
+        self.last_event_time_us = envelope["source_time_us"]
+        metrics.EVENTS.add(1, {"outcome": "event"})
         key = envelope["uri"] if envelope["kind"] == "commit" else envelope["did"]
         self._produce(EVENTS_TOPIC, key, json.dumps(envelope).encode(), seq)
 
@@ -65,10 +69,12 @@ class Ingestor:
         if self.gap_from is not None and isinstance(seq, int):
             self.gaps.append((self.gap_from, seq))
             log("jetstream_gap", last_cursor=self.gap_from, new_floor=seq)
+            metrics.GAPS.add(1)
             self.gap_from = None
 
     def _skip(self, seq) -> None:
         """저장하지 않는 이벤트. 보낼 것이 없으니 바로 끝난 것으로 친다."""
+        metrics.EVENTS.add(1, {"outcome": "skipped"})
         if isinstance(seq, int):
             self.tracker.sent(seq)
             self.tracker.acked(seq)
@@ -84,6 +90,7 @@ class Ingestor:
             "original_base64": base64.b64encode(original).decode(),
         }
         log("producer_dlq", reason=reason, source_seq=seq)
+        metrics.EVENTS.add(1, {"outcome": "dlq"})
         self._produce(DLQ_TOPIC, None, json.dumps(dlq_record).encode(), seq)
 
     def _produce(self, topic: str, key: str | None, value: bytes, seq) -> None:
@@ -97,19 +104,22 @@ class Ingestor:
             self.tracker.sent(seq)
         while True:
             try:
-                self.kafka.produce(topic, value=value, key=key, on_delivery=self._delivery(seq))
+                self.kafka.produce(
+                    topic, value=value, key=key, on_delivery=self._delivery(topic, seq)
+                )
                 return
             except BufferError:
                 # 보낼 버퍼가 찼다. Kafka 응답을 기다리는 동안 Jetstream 수신도 멈춘다
                 # (ADR-007 producer 5).
                 self.kafka.poll(BUFFER_FULL_WAIT_S)
 
-    def _delivery(self, seq):
+    def _delivery(self, topic: str, seq):
         def on_delivery(err, _msg):
             if err is not None:
                 # idempotent producer가 재시도를 다 하고도 실패했다. 이 seq는 ack되지 않으므로
                 # 커서가 여기서 멈춘다. 프로세스를 끝내 K8s가 재시작하면 커서부터 다시 받는다.
                 raise DeliveryFailed(f"seq={seq}: {err}")
+            metrics.KAFKA_ACKS.add(1, {"topic": topic})
             if isinstance(seq, int):
                 self.tracker.acked(seq)
 
