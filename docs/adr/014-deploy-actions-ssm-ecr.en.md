@@ -37,3 +37,10 @@
 ## Revisit when
 - There are two or more nodes, or free node memory grows to 1GB or more (reconsider Flux)
 - Deploys fail several times a week and debugging through SSM becomes the bottleneck
+
+## Corrections
+- **2026-12-26 (decided by Jimin):** one exception to "No long-lived token exists in the cluster" in rationale 2. Grafana Cloud does not accept metrics without a token, so the token used by the OTel Collector is kept in the Kubernetes Secret `grafana-otlp` on the node.
+  - The token has only the `metrics:write` permission. If it leaks, it cannot read Grafana data or reach AWS. It could be used to send fake metrics.
+  - A person enters it directly on the node. It never goes into the repository, GitHub Secrets, or the deploy bundle. The [runbook](../runbooks/grafana-token.en.md) covers entering and rotating it.
+  - Costs: anyone with admin access to the node can read the token, and it must be entered again if the data disk is recreated.
+  - AWS Parameter Store would keep the original in AWS, but it needs extra node permissions and fetching code, and a copy would still end up in the cluster, so it was not chosen. Revisit if there is more than one token.
