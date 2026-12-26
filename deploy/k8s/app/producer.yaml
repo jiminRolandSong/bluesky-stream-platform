@@ -31,6 +31,9 @@ spec:
                 secretKeyRef:
                   name: pg-app
                   key: uri
+            # 지표를 보낼 Collector (deploy/k8s/otel). 없으면 앱은 지표만 못 보내고 계속 돈다.
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector:4318
           # ADR-002: producer + consumer에 0.2GB. Phase 1에서 실측한다.
           resources:
             requests:

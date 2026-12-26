@@ -25,6 +25,9 @@ spec:
                 secretKeyRef:
                   name: pg-app
                   key: uri
+            # 지표를 보낼 Collector (deploy/k8s/otel). 없으면 앱은 지표만 못 보내고 계속 돈다.
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector:4318
           # 한도 128Mi에서는 밀린 메시지를 따라잡다 OOMKilled가 반복됐다(2026-12-20~23).
           # 미리 받는 양은 consumer/config.py의 PREFETCH_MAX_KBYTES로 묶고, 한도에는 여유를 둔다.
           resources:

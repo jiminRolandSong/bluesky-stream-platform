@@ -231,6 +231,14 @@ jobs:
           docker build -t bluesky-stream-app:local .
           kind load docker-image bluesky-stream-app:local --name bluesky
 
+      # CI에는 Grafana 토큰이 없다. 닿지 않는 주소를 넣어, 앱 → Collector 구간까지만 확인한다.
+      - name: OTel Collector 배포
+        run: |
+          kubectl -n bluesky create secret generic grafana-otlp \
+            --from-literal=endpoint=http://localhost:9 --from-literal=auth=ci
+          kubectl apply -k deploy/k8s/otel
+          kubectl -n bluesky rollout status deploy/otel-collector --timeout=180s
+
       # 테이블이 생긴 뒤(위의 마이그레이션 단계)에 띄운다. 실제 Jetstream(us-east)에 붙는다.
       - name: producer·consumer 배포
         run: |
@@ -240,6 +248,9 @@ jobs:
 
       - name: 통합 검증 (Jetstream → Kafka → PostgreSQL)
         run: bash deploy/k8s/app/verify.sh
+
+      - name: 지표 검증 (producer·consumer → Collector)
+        run: bash deploy/k8s/otel/verify.sh
 
       # CronJob을 기다리지 않고 같은 템플릿으로 한 번 돌린다. 이미지·Secret·권한이 맞는지 본다 (ADR-009).
       - name: 파티션 관리 CronJob 실행 확인
@@ -268,3 +279,4 @@ jobs:
           kubectl -n bluesky logs job/kafka-topics --tail=200 || true
           kubectl -n bluesky logs deploy/producer --tail=100 || true
           kubectl -n bluesky logs deploy/consumer --tail=100 || true
+          kubectl -n bluesky logs deploy/otel-collector --tail=50 || true
