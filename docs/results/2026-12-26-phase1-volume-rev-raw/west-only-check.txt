@@ -1,0 +1,9 @@
+RESULT 2026-12-26T13:20:00Z west_only 439 ops {'create': 425, 'update': 14} accounts 376 exist_now 135 control_exist 397 /400
+LATER east {('commit', 'delete'): 75, ('commit', 'update'): 38, ('identity', 'null'): 2}
+LATER west {('commit', 'create'): 113, ('commit', 'delete'): 75, ('commit', 'update'): 41, ('identity', 'null'): 2}
+RESULT 2026-12-26T03:00:00Z west_only 8 ops {'create': 8} accounts 6 exist_now 0 control_exist 357 /400
+LATER east {('account', '"deleted"'): 1, ('commit', 'delete'): 7}
+LATER west {('commit', 'create'): 8, ('account', '"deleted"'): 1, ('commit', 'delete'): 7}
+RESULT 2026-12-25T18:55:00Z west_only 6 ops {'create': 6} accounts 6 exist_now 0 control_exist 374 /400
+LATER east {('commit', 'delete'): 6}
+LATER west {('commit', 'create'): 6, ('commit', 'delete'): 6}

@@ -1,0 +1,6 @@
+{"ts": "2026-12-26T15:50:44.729869+00:00", "event": "rev_compare", "start": 1798299410.0, "window_s": 600, "matched": 78092, "cid_different": 0, "east_only": 1068, "west_only": 1068, "rev_different": 1068, "accounts_different": 1, "east_repeated": 1}
+{"ts": "2026-12-26T15:50:58.403175+00:00", "event": "rev_compare", "start": 1798297635.0, "window_s": 600, "matched": 89774, "cid_different": 0, "east_only": 0, "west_only": 0, "rev_different": 0, "accounts_different": 0, "east_repeated": 5}
+{"ts": "2026-12-26T15:51:09.956794+00:00", "event": "rev_compare", "start": 1798291200.0, "window_s": 600, "matched": 21783, "cid_different": 0, "east_only": 0, "west_only": 439, "rev_different": 0, "accounts_different": 0, "east_repeated": 0}
+{"ts": "2026-12-26T15:51:21.620165+00:00", "event": "rev_compare", "start": 1798254000.0, "window_s": 600, "matched": 25693, "cid_different": 0, "east_only": 0, "west_only": 8, "rev_different": 0, "accounts_different": 0, "east_repeated": 0}
+{"ts": "2026-12-26T15:51:31.721835+00:00", "event": "measure_retry", "attempt": 1, "error": "TimeoutError('timed out during opening handshake')"}
+{"ts": "2026-12-26T15:51:53.895924+00:00", "event": "rev_compare", "start": 1798224900.0, "window_s": 600, "matched": 40413, "cid_different": 0, "east_only": 0, "west_only": 6, "rev_different": 0, "accounts_different": 0, "east_repeated": 0}

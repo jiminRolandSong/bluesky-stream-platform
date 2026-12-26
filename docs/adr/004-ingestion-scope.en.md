@@ -2,7 +2,7 @@
 
 [한국어](004-ingestion-scope.md) · English
 
-- Status: Accepted (2026-12-13, PR #4). Whether to include likes is updated here after Phase 1 measurement
+- Status: Accepted (2026-12-13, PR #4). Likes excluded after the 2026-12-26 measurement (see Corrections)
 
 ## Decision
 - Ingest **create and delete** for the posts collection `app.bsky.feed.post`. If an update arrives, store it as an event on the same path (posts are rarely edited, but nothing is dropped).
@@ -30,6 +30,9 @@
 - The likes decision is deferred to Phase 1. The Phase 1 measurement is kept in `docs/results/`.
 - Daily post volume is still an estimate (millions per day). It is measured in Phase 1 to settle ADR-009's partition size and retention.
 
+## Corrections
+- 2026-12-26: **Likes are excluded.** Measured at about 22.2 to 23.6 million events and 14.5 to 15.4GB raw per day ([results](../results/2026-12-26-phase1-volume-rev.en.md)). Keeping raw likes for only 6 hours still takes about 4.2 to 4.4GB across the two PostgreSQL instances, before Kafka. The disk has 9.0GB free, and posts alone already exceeded the original 30GB plan. Instead of waiting two days, the past 34.5 hours were sampled by rewinding.
+
 ## Conditions for revisiting
-- When the Phase 1 likes/posts volume measurement is done (settles whether likes are included)
+- Room appears because the disk grows or post retention shrinks (reconsider likes)
 - Measured Phase 1 volume exceeds the disk plan (30GB with 3 days of raw retention)
