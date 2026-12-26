@@ -12,25 +12,20 @@ from meter.compare import RevComparison
 from meter.config import (
     COMPARE_EDGE_S,
     COMPARE_EXAMPLES,
-    COMPARE_SEEK_TOLERANCE_S,
     COMPARE_WINDOW_S,
     EAST_URL,
     POST,
     WEST_URL,
 )
-from meter.rewind import Rewinder, events, with_retry
+from meter.rewind import events, with_retry
 from producer.envelope import unwrap
 
 
 async def collect(region: str, url: str, start: float, comparison: RevComparison) -> None:
-    """구간 시작 조금 앞에서 읽기 시작해, 이벤트 시각이 구간 끝을 넘을 때까지 모은다."""
-    rewinder = Rewinder(url, [POST])
-    await rewinder.start()
-    # 목표를 허용 오차만큼 앞당겨, 오차가 나도 구간 시작을 놓치지 않게 한다.
-    seq = await rewinder.seek(start - COMPARE_SEEK_TOLERANCE_S, COMPARE_SEEK_TOLERANCE_S)
-    stream = events(url, [POST], seq)
+    """start부터 이벤트 시각이 구간 끝을 넘을 때까지 모은다."""
+    stream = events(url, [POST], start)
     try:
-        async for moment, _, raw, _ in stream:
+        async for moment, raw, _ in stream:
             if moment >= start + COMPARE_WINDOW_S:
                 break
             body = unwrap(raw)

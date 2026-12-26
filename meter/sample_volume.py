@@ -20,16 +20,16 @@ from meter.config import (
     SAMPLE_SPAN_S,
 )
 from meter.counts import VolumeCounter, classify
-from meter.rewind import Rewinder, events, with_retry
+from meter.rewind import events, with_retry
 
 
-async def count_from(seq: int) -> dict:
-    """seq부터 이벤트 시각으로 SAMPLE_LENGTH_S초를 읽고 센다."""
+async def count_from(start: float) -> dict:
+    """start부터 이벤트 시각으로 SAMPLE_LENGTH_S초를 읽고 센다."""
     counter = VolumeCounter()
     started = None
-    stream = events(EAST_URL, [POST, LIKE], seq)
+    stream = events(EAST_URL, [POST, LIKE], start)
     try:
-        async for moment, _, raw, nbytes in stream:
+        async for moment, raw, nbytes in stream:
             started = started or moment
             if moment >= started + SAMPLE_LENGTH_S:
                 break
@@ -58,13 +58,8 @@ def summarize(samples: list[dict]) -> dict:
     return summary
 
 
-async def measure(target: float, rewinder: Rewinder) -> dict:
-    return await count_from(await rewinder.seek(target))
-
-
 async def main() -> None:
-    rewinder = Rewinder(EAST_URL, [POST, LIKE])
-    now = await rewinder.start()
+    now = time.time()
     targets = [
         now - SAMPLE_SPAN_S + i * SAMPLE_EVERY_S for i in range(SAMPLE_SPAN_S // SAMPLE_EVERY_S)
     ]
@@ -72,12 +67,12 @@ async def main() -> None:
 
     async def one(target: float) -> dict:
         async with limit:
-            sample = await with_retry(lambda: measure(target, rewinder))
-        log("volume_sample", **sample)
+            sample = await with_retry(lambda: count_from(target))
+        log("volume_sample", target=target, **sample)
         return sample
 
     began = time.monotonic()
-    samples = await asyncio.gather(*(one(t) for t in reversed(targets)))
+    samples = await asyncio.gather(*(one(t) for t in targets))
     log(
         "volume_summary",
         samples=len(samples),
