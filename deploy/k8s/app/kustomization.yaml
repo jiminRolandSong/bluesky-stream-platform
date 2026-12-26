@@ -7,6 +7,7 @@ namespace: bluesky
 resources:
   - producer.yaml
   - consumer.yaml
+  - meter.yaml
   - partition-maintenance.yaml
 # 이미지 이름. CI(kind)는 로컬에서 빌드해 kind에 올린 이미지를 쓴다.
 # 운영은 배포 워크플로가 묶음 안에서만 ECR 이름과 커밋 태그로 바꾼다 (ADR-014, .github/workflows/deploy.yml).

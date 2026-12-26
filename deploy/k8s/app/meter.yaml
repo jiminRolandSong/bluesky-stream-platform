@@ -1,0 +1,58 @@
+# 측정 도구: likes·posts 양과 us-east·us-west rev 비교 (ADR-004, ADR-008).
+# 세기만 하고 Kafka·DB에는 쓰지 않는다. 48시간 측정이 끝나면 이 파일을 지운다.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: meter-results
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 16Mi # 결과는 1시간에 한 줄이라 이틀이면 수십 KB다
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meter
+spec:
+  replicas: 1
+  # 둘이 동시에 돌면 같은 결과 파일에 섞어 쓴다.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: meter
+  template:
+    metadata:
+      labels:
+        app: meter
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: meter
+          image: bluesky-stream-app
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "meter.main"]
+          env:
+            - name: METER_RESULTS_FILE
+              value: /results/results.jsonl
+            # Collector가 없으면 지표만 못 보내고 계속 돈다.
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector:4318
+          # CPU를 묶어 측정이 본래 파이프라인을 밀어내지 않게 한다.
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 128Mi
+          volumeMounts:
+            - name: results
+              mountPath: /results
+      volumes:
+        - name: results
+          persistentVolumeClaim:
+            claimName: meter-results

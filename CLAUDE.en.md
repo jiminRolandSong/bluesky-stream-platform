@@ -71,6 +71,7 @@ Add later ADRs (013 onward) to this list as each is accepted in its phase.
 ```
 producer/         Jetstream → Kafka
 consumer/         Kafka → PostgreSQL
+meter/            Jetstream volume and rev measurement (temporary, removed after the ADR-004 measurement)
 db/migrations/    hand-written SQL migrations (numbered files)
 deploy/k8s/       k3s/kind manifests (Kafka, CNPG Cluster, OTel Collector)
 infra/terraform/  AWS. bootstrap/ (state bucket), main/ (running resources)

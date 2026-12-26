@@ -237,6 +237,7 @@ jobs:
           kubectl apply -k deploy/k8s/app
           kubectl -n bluesky rollout status deploy/producer --timeout=180s
           kubectl -n bluesky rollout status deploy/consumer --timeout=180s
+          kubectl -n bluesky rollout status deploy/meter --timeout=180s
 
       - name: 통합 검증 (Jetstream → Kafka → PostgreSQL)
         run: bash deploy/k8s/app/verify.sh

@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY common/ common/
 COPY producer/ producer/
 COPY consumer/ consumer/
+COPY meter/ meter/
 
 # root로 돌지 않는다.
 USER 1000
