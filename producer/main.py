@@ -19,6 +19,7 @@ from producer.backoff import Backoff
 from producer.config import (
     COLLECTIONS,
     CURSOR_SAVE_INTERVAL_S,
+    CURSOR_SAVE_TIMEOUT_S,
     DATABASE_URL,
     JETSTREAM_URL,
     KAFKA_PRODUCER_CONFIG,
@@ -43,59 +44,69 @@ def jetstream_url(cursor: int | None) -> str:
 class CursorSaver:
     """1초마다 안전한 커서를 DB에 저장한다.
 
-    DB가 잠깐 죽어도 수집은 멈추지 않는다 (ADR-007 producer 4).
+    수신과 따로 도는 작업이라, DB가 죽거나 응답을 멈춰도 수집은 멈추지 않는다 (ADR-007 producer 4).
     """
 
     def __init__(self, url: str):
         self.url = url
-        self.conn: psycopg.Connection | None = None
+        self.conn: psycopg.AsyncConnection | None = None
         self.last_saved: int | None = None
-        self.last_attempt = 0.0
 
-    def load(self) -> int | None:
-        self.conn = store.connect(self.url)
-        return store.load_cursor(self.conn, SOURCE)
+    async def load(self) -> int | None:
+        self.conn = await store.connect(self.url)
+        return await store.load_cursor(self.conn, SOURCE)
 
-    def maybe_save(self, ingestor: Ingestor, force: bool = False) -> None:
-        now = time.monotonic()
-        if not force and now - self.last_attempt < CURSOR_SAVE_INTERVAL_S:
-            return
-        self.last_attempt = now
+    async def run(self, ingestor: Ingestor) -> None:
+        while True:
+            await asyncio.sleep(CURSOR_SAVE_INTERVAL_S)
+            await self.save(ingestor)
+
+    async def save(self, ingestor: Ingestor) -> None:
         try:
-            if self.conn is None or self.conn.closed:
-                self.conn = store.connect(self.url)
-            # 유실 구간을 먼저 남긴다. 커서만 저장되고 기록이 빠지면 유실이 숨겨진다.
-            while ingestor.gaps:
-                last_cursor, new_floor = ingestor.gaps[0]
-                store.record_gap(self.conn, SOURCE, last_cursor, new_floor)
-                ingestor.gaps.pop(0)
-            cursor = ingestor.tracker.safe_cursor()
-            if cursor is not None and cursor != self.last_saved:
-                store.save_cursor(self.conn, SOURCE, cursor)
-                self.last_saved = cursor
-        except psycopg.Error as exc:
+            async with asyncio.timeout(CURSOR_SAVE_TIMEOUT_S):
+                await self._write(ingestor)
+        except (psycopg.Error, OSError) as exc:  # TimeoutError도 OSError다
             # 저장을 못 하면 커서가 뒤처질 뿐이다. 재시작 때 재전송이 늘 뿐 유실은 없다.
-            log("producer_cursor_save_failed", error=str(exc))
+            log("producer_cursor_save_failed", error=repr(exc))
+            await self._drop_connection()
+
+    async def _write(self, ingestor: Ingestor) -> None:
+        if self.conn is None:
+            self.conn = await store.connect(self.url)
+        # 유실 구간을 먼저 남긴다. 커서만 저장되고 기록이 빠지면 유실이 숨겨진다.
+        while ingestor.gaps:
+            last_cursor, new_floor = ingestor.gaps[0]
+            await store.record_gap(self.conn, SOURCE, last_cursor, new_floor)
+            ingestor.gaps.pop(0)
+        # 위 while이 끝난 뒤 여기까지 await가 없다. 그 사이에 새 유실 구간이 끼어들 수 없다.
+        cursor = ingestor.tracker.safe_cursor()
+        if cursor is not None and cursor != self.last_saved:
+            await store.save_cursor(self.conn, SOURCE, cursor)
+            self.last_saved = cursor
+
+    async def _drop_connection(self) -> None:
+        if self.conn is not None:
+            await self.conn.close()
             self.conn = None
 
 
-async def receive(ws, ingestor: Ingestor, kafka: Producer, saver: CursorSaver) -> None:
+async def receive(ws, ingestor: Ingestor, kafka: Producer) -> None:
     """연결 하나가 끊길 때까지 받는다."""
     async for message in ws:
         ingestor.handle(message)
         # 전달 콜백(ack)은 poll() 안에서 불린다. 메시지마다 기다리지 않고(0초) 쌓인 것만 처리한다.
         kafka.poll(0)
-        saver.maybe_save(ingestor)
 
 
 async def run(stop: asyncio.Event) -> None:
     saver = CursorSaver(DATABASE_URL)
-    start_cursor = saver.load()
+    start_cursor = await saver.load()
     log("producer_start", source=SOURCE, cursor=start_cursor)
     kafka = Producer(KAFKA_PRODUCER_CONFIG)
     ingestor = Ingestor(kafka, start_cursor)
     metrics.observe_ingestor(ingestor)
     backoff = Backoff()
+    saving = asyncio.create_task(saver.run(ingestor))
 
     while not stop.is_set():
         url = jetstream_url(ingestor.tracker.safe_cursor())
@@ -104,10 +115,13 @@ async def run(stop: asyncio.Event) -> None:
             async with websockets.connect(url, subprotocols=["xrpc.v1.json"]) as ws:
                 metrics.CONNECTED.set(1)
                 log("jetstream_connected", url=url)
-                receiver = asyncio.create_task(receive(ws, ingestor, kafka, saver))
+                receiver = asyncio.create_task(receive(ws, ingestor, kafka))
                 stopper = asyncio.create_task(stop.wait())
-                await asyncio.wait({receiver, stopper}, return_when=asyncio.FIRST_COMPLETED)
+                await asyncio.wait({receiver, stopper, saving}, return_when=asyncio.FIRST_COMPLETED)
                 stopper.cancel()
+                if saving.done():
+                    # 예상 못 한 예외로 저장이 끝났다. 커서가 영영 멈추므로 프로세스를 끝낸다.
+                    saving.result()
                 if receiver.done():
                     receiver.result()  # 예외가 있으면 여기서 올라온다
                 else:
@@ -128,8 +142,11 @@ async def run(stop: asyncio.Event) -> None:
             pass
 
     # 종료 순서가 중요하다: 남은 메시지를 보내 ack를 받은 "뒤에" 마지막 커서를 저장한다.
+    # 주기 저장을 먼저 끝낸다. 같은 DB 연결을 둘이 동시에 쓰면 안 된다.
+    saving.cancel()
+    await asyncio.wait({saving})
     remaining = kafka.flush(SHUTDOWN_FLUSH_S)
-    saver.maybe_save(ingestor, force=True)
+    await saver.save(ingestor)
     log("producer_stop", unsent=remaining, cursor=saver.last_saved)
 
 
