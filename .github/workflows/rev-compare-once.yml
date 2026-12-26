@@ -16,4 +16,4 @@ jobs:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
       # 지난 35시간 표본 측정
-      - run: python -m meter.sample_volume
+      - run: python -m meter.rev_compare
