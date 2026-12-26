@@ -8,12 +8,12 @@ permissions:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
-      # 비교 창 600초가 끝난 뒤 SIGTERM으로 멈춰 양 집계도 남긴다.
-      - run: timeout --preserve-status -s TERM 630 python -m meter.main
+      # 지난 35시간 표본 측정
+      - run: python -m meter.sample_volume
