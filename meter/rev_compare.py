@@ -18,7 +18,7 @@ from meter.config import (
     POST,
     WEST_URL,
 )
-from meter.rewind import Rewinder, events
+from meter.rewind import Rewinder, events, with_retry
 from producer.envelope import unwrap
 
 
@@ -59,7 +59,8 @@ async def compare(start: float) -> None:
 
 async def main(starts: list[str]) -> None:
     for start in starts:
-        await compare(datetime.fromisoformat(start).timestamp())
+        moment = datetime.fromisoformat(start).timestamp()
+        await with_retry(lambda moment=moment: compare(moment))
 
 
 if __name__ == "__main__":

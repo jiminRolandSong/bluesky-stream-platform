@@ -9,8 +9,6 @@ import asyncio
 import time
 from statistics import median
 
-import websockets
-
 from common.jsonlog import log
 from meter.config import (
     EAST_URL,
@@ -18,13 +16,11 @@ from meter.config import (
     POST,
     SAMPLE_EVERY_S,
     SAMPLE_LENGTH_S,
-    SAMPLE_MAX_TRIES,
     SAMPLE_PARALLEL,
-    SAMPLE_RETRY_WAIT_S,
     SAMPLE_SPAN_S,
 )
 from meter.counts import VolumeCounter, classify
-from meter.rewind import Rewinder, events
+from meter.rewind import Rewinder, events, with_retry
 
 
 async def count_from(seq: int) -> dict:
@@ -41,16 +37,6 @@ async def count_from(seq: int) -> dict:
     finally:
         await stream.aclose()
     return {"started_at": started, "collections": counter.take()}
-
-
-async def take_sample(target: float, rewinder: Rewinder) -> dict:
-    for attempt in range(1, SAMPLE_MAX_TRIES + 1):
-        try:
-            return await count_from(await rewinder.seek(target))
-        except (OSError, websockets.exceptions.WebSocketException) as exc:  # TimeoutError 포함
-            log("volume_sample_retry", target=target, attempt=attempt, error=repr(exc))
-            await asyncio.sleep(SAMPLE_RETRY_WAIT_S * attempt)
-    raise RuntimeError(f"sample failed: target={target}")
 
 
 def summarize(samples: list[dict]) -> dict:
@@ -72,6 +58,10 @@ def summarize(samples: list[dict]) -> dict:
     return summary
 
 
+async def measure(target: float, rewinder: Rewinder) -> dict:
+    return await count_from(await rewinder.seek(target))
+
+
 async def main() -> None:
     rewinder = Rewinder(EAST_URL, [POST, LIKE])
     now = await rewinder.start()
@@ -82,7 +72,7 @@ async def main() -> None:
 
     async def one(target: float) -> dict:
         async with limit:
-            sample = await take_sample(target, rewinder)
+            sample = await with_retry(lambda: measure(target, rewinder))
         log("volume_sample", **sample)
         return sample
 

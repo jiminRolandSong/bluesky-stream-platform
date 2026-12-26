@@ -27,6 +27,6 @@ SEEK_TOLERANCE_S = 300  # 목표 시각에서 이만큼 안이면 그 자리에�
 SEEK_MAX_TRIES = 15
 SEEK_FIRST_STEP = 1_000_000  # 두 번째 기준점을 찾으러 현재에서 뒤로 가는 seq 수
 RECEIVE_TIMEOUT_S = 30
-# 연결이 실패하면 그 표본을 처음부터 다시 잰다. 이어서 재면 겹치거나 빠질 수 있다.
-SAMPLE_MAX_TRIES = 5
-SAMPLE_RETRY_WAIT_S = 10
+# 연결이 실패하면 그 표본이나 비교 구간을 처음부터 다시 잰다. 이어서 재면 겹치거나 빠질 수 있다.
+MEASURE_MAX_TRIES = 5
+MEASURE_RETRY_WAIT_S = 10

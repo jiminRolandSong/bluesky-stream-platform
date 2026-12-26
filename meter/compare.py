@@ -1,7 +1,8 @@
 """us-east와 us-west가 같은 게시물 이벤트를 같은 rev로 보내는지 비교한다 (ADR-008).
 
 ADR-008의 멱등 키 (uri, rev)는 "rev는 PDS가 발급하므로 어느 인스턴스에서 받아도 같다"에 기댄다.
-같은 uri가 rev만 바뀌어 여러 번 올 수 있으므로, uri별 첫 이벤트가 아니라 (uri, 동작, rev) 집합을 비교한다.
+같은 uri가 rev만 바뀌어 여러 번 올 수 있다. 그래서 uri별
+첫 이벤트가 아니라 (uri, 동작, rev) 집합을 비교한다.
 """
 
 from dataclasses import dataclass, field
@@ -32,11 +33,16 @@ class RevComparison:
     def result(self) -> dict[str, int]:
         east, west = self.regions["us-east"], self.regions["us-west"]
         both = east.keys() & west.keys()
+        east_only = self.only("us-east", "us-west")
+        west_pairs = {key[:2] for key in west}
         return {
             "matched": len(both),
             "cid_different": sum(1 for key in both if east[key][0] != west[key][0]),
-            "east_only": len(self.only("us-east", "us-west")),
+            "east_only": len(east_only),
             "west_only": len(self.only("us-west", "us-east")),
+            # east_only 중 us-west에 같은 (uri, 동작)이 다른 rev로 있는 수와, 그 계정 수
+            "rev_different": sum(1 for key in east_only if key[:2] in west_pairs),
+            "accounts_different": len({key[0].split("/")[2] for key in east_only}),
             # 같은 (uri, 동작)이 rev만 바뀌어 다시 온 수
             "east_repeated": len(east) - len({key[:2] for key in east}),
         }
