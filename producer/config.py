@@ -28,6 +28,8 @@ STABLE_CONNECTION_S = 60.0  # 이만큼 붙어 있었으면 다음 대기를 처
 
 # --- 커서 저장 주기 (ADR-007) ---
 CURSOR_SAVE_INTERVAL_S = 1.0
+# 저장 한 번에 DB를 기다리는 최대 시간. 넘기면 연결을 버리고 다음 주기에 새로 붙는다.
+CURSOR_SAVE_TIMEOUT_S = 3.0
 
 # --- Kafka producer (CLAUDE.md §4-3) ---
 KAFKA_PRODUCER_CONFIG = {
