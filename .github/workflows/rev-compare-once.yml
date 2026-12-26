@@ -1,0 +1,19 @@
+# 임시 브랜치에서 한 번만 돌리는 측정. main에는 넣지 않는다.
+name: rev-compare-once
+on:
+  push:
+    branches: [claude/phase1-rev-compare-run]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      # 비교 창 600초가 끝난 뒤 SIGTERM으로 멈춰 양 집계도 남긴다.
+      - run: timeout --preserve-status -s TERM 630 python -m meter.main
