@@ -29,6 +29,8 @@
 ## Corrections
 - 2026-12-23: removal changed from `DETACH ... CONCURRENTLY` + `DROP` to plain `DROP`. PostgreSQL 19 refuses `DETACH ... CONCURRENTLY` on a table that has a `DEFAULT` partition (`cannot detach partitions concurrently when a default partition exists`). `DROP` briefly locks the parent table, so it runs with a 5-second `lock_timeout` and retries the next hour if it can't get the lock.
 - 2026-12-23: automatic partition maintenance moved from Phase 4 to Phase 2. At the measured row size (about 1.1KB) and 34–60 events per second, a day takes about 6.5–11GB (primary + replica), so rationale 3's estimate (2–4GB) and a 30GB disk cannot hold 3 days. Retention stays at 3 days and the data disk grows to 60GB (ADR-010).
+- 2026-12-25: the `DEFAULT` partition alone is an exception and uses `DELETE`. Some PDSes build `rev` from a counter instead of a clock, so their events always get a `rev_time` of 1970-01-01. About 340,000 of them landed in `DEFAULT` on 12-24 (about 620,000 in total, from 9,161 accounts), and with no retention there the disk keeps filling. Since `rev_time` can't be trusted, the same 3 days are counted from the time we stored the row (`inserted_at`). Daily partitions still use `DROP`. "Any row in `DEFAULT` triggers an alert" would now always fire, so Phase 3 sets a new condition.
+- 2026-12-25: when one run both created and dropped partitions, it deadlocked with the consumer and the maintenance job failed 3 times in a row (00:07 UTC, succeeded the next hour). It now locks the parent table before creating or dropping, so it takes locks in the same order as the consumer (parent, then partition).
 
 ## Conditions for revisiting
 - One daily partition exceeds 2GB, or the main queries read ranges much shorter than a day (go hourly)

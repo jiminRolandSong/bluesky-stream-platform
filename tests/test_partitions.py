@@ -1,5 +1,7 @@
 """파티션 자동 관리 시험 (ADR-009, db/migrations/004_maintain_partitions.sql)."""
 
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import psycopg
@@ -72,3 +74,45 @@ def test_moves_rows_out_of_default_when_creating(db):
 def test_rejects_retention_below_one_day(db):
     with pytest.raises(psycopg.errors.RaiseException):
         db.execute("SELECT * FROM maintain_partitions(0)")
+
+
+def test_deletes_default_rows_by_insert_time(db):
+    """rev_time이 1970년인 행은 저장한 지 3일이 지나야 지운다. 롤업은 남는다."""
+    epoch = datetime(1970, 1, 1, tzinfo=UTC)
+    add_event(db, "expired", epoch)
+    add_event(db, "kept", epoch)
+    boundary = TODAY - timedelta(days=3)
+    set_inserted_at = "UPDATE post_events_default SET inserted_at = %s WHERE rev = %s"
+    db.execute(set_inserted_at, (boundary - timedelta(seconds=1), "expired"))
+    db.execute(set_inserted_at, (boundary, "kept"))
+    db.execute("INSERT INTO post_counts_minute VALUES (%s, 'delete', 2)", (epoch,))
+
+    rows = db.execute("SELECT * FROM maintain_partitions(3)").fetchall()
+
+    assert ("delete", "post_events_default") in rows
+    assert db.execute("SELECT rev FROM post_events").fetchall() == [("kept",)]
+    assert db.execute("SELECT sum(events) FROM post_counts_minute").fetchone()[0] == 2
+    assert db.execute("SELECT * FROM maintain_partitions(3)").fetchall() == []
+
+
+def test_does_not_deadlock_with_consumer(db, db_url):
+    """consumer가 부모 → 파티션 순서로 잠그는 도중에 관리 작업이 와도 둘 다 끝난다."""
+    add_partition(db, TODAY - timedelta(days=4))  # 지울 파티션
+    db.execute(f"DROP TABLE {name(TODAY + timedelta(days=3))}")  # 만들 파티션
+
+    def maintain():
+        with psycopg.connect(db_url, autocommit=True) as conn:
+            return conn.execute("SELECT * FROM maintain_partitions(3)").fetchall()
+
+    with psycopg.connect(db_url) as consumer, ThreadPoolExecutor(1) as pool:
+        add_event(consumer, "today", TODAY)
+        job = pool.submit(maintain)
+        # 관리 작업이 consumer의 잠금을 기다릴 때까지 기다린다. 그래야 순서가 매번 같다.
+        waiting = "SELECT count(*) FROM pg_locks WHERE NOT granted"
+        while db.execute(waiting).fetchone()[0] == 0:
+            time.sleep(0.01)
+        add_event(consumer, "epoch", datetime(1970, 1, 1, tzinfo=UTC))
+        consumer.commit()
+        actions = {action for action, _ in job.result(timeout=10)}
+
+    assert actions == {"create", "drop"}
