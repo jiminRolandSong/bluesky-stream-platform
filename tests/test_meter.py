@@ -1,5 +1,7 @@
 from meter.compare import RevComparison
+from meter.config import LIKE
 from meter.counts import OTHER, VolumeCounter, classify
+from meter.sample_volume import interpolate_seq, summarize
 
 
 def frame(collection="app.bsky.feed.like", operation="create"):
@@ -66,3 +68,20 @@ def test_rev_comparison_keeps_first_sighting():
     cmp.add("us-east", key, "rev-other", "cid1", 6)
     cmp.add("us-west", key, "rev1", "cid1", 5)
     assert cmp.result()["rev_equal"] == 1
+
+
+def test_interpolate_seq_inside_and_outside_known_points():
+    points = [(200.0, 3000), (100.0, 1000)]
+    assert interpolate_seq(points, 150.0) == 2000
+    assert interpolate_seq(points, 50.0) == 0
+    assert interpolate_seq(points, 250.0) == 4000
+
+
+def test_summarize_counts_missing_collection_as_zero():
+    samples = [
+        {"collections": {LIKE: {"events": 240, "bytes": 24000}}},
+        {"collections": {}},
+    ]
+    like = summarize(samples)[LIKE]
+    assert (like["per_s_mean"], like["per_s_min"], like["per_s_max"]) == (1.0, 0.0, 2.0)
+    assert like["events_per_day"] == 86400
