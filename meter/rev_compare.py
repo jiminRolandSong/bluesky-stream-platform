@@ -1,52 +1,66 @@
-"""us-east와 us-west를 10분 동안 함께 받아 같은 이벤트의 rev·cid를 비교한다 (ADR-008).
+"""us-east와 us-west를 같은 과거 구간으로 되감아 게시물 이벤트의 rev·cid를 비교한다 (ADR-008).
 
-python -m meter.rev_compare
+python -m meter.rev_compare 2026-12-26T15:37:00Z [시작 시각 ...]
 """
 
 import asyncio
-import json
-import time
-
-import websockets
+import sys
+from datetime import datetime
 
 from common.jsonlog import log
 from meter.compare import RevComparison
-from meter.config import COMPARE_EDGE_S, COMPARE_WINDOW_S, EAST_URL, POST, WEST_URL
-from producer.envelope import time_to_us, unwrap
+from meter.config import (
+    COMPARE_EDGE_S,
+    COMPARE_EXAMPLES,
+    COMPARE_SEEK_TOLERANCE_S,
+    COMPARE_WINDOW_S,
+    EAST_URL,
+    POST,
+    WEST_URL,
+)
+from meter.rewind import Rewinder, events
+from producer.envelope import unwrap
 
 
-async def collect(region: str, url: str, comparison: RevComparison) -> None:
-    """창이 닫힐 때까지 받는다. 끊기면 예외로 끝난다: 빠진 구간이 있으면 비교가 성립하지 않는다."""
-    async with websockets.connect(f"{url}?collections={POST}", subprotocols=["xrpc.v1.json"]) as ws:
-        log("compare_connected", region=region)
-        async for message in ws:
-            body = unwrap(json.loads(message))
-            if body.get("collection") != POST:
-                continue
-            key = (f"at://{body['did']}/{POST}/{body['rkey']}", body["operation"])
-            comparison.add(region, key, body.get("rev"), body.get("cid"), time_to_us(body["time"]))
-    raise ConnectionError(f"{region} closed before the window ended")
+async def collect(region: str, url: str, start: float, comparison: RevComparison) -> None:
+    """구간 시작 조금 앞에서 읽기 시작해, 이벤트 시각이 구간 끝을 넘을 때까지 모은다."""
+    rewinder = Rewinder(url, [POST])
+    await rewinder.start()
+    # 목표를 허용 오차만큼 앞당겨, 오차가 나도 구간 시작을 놓치지 않게 한다.
+    seq = await rewinder.seek(start - COMPARE_SEEK_TOLERANCE_S, COMPARE_SEEK_TOLERANCE_S)
+    stream = events(url, [POST], seq)
+    try:
+        async for moment, _, raw, _ in stream:
+            if moment >= start + COMPARE_WINDOW_S:
+                break
+            body = unwrap(raw)
+            if body.get("collection") == POST:
+                uri = f"at://{body['did']}/{POST}/{body['rkey']}"
+                comparison.add(
+                    region, uri, body["operation"], body.get("rev"), body.get("cid"), moment
+                )
+    finally:
+        await stream.aclose()
 
 
-async def main() -> None:
-    start_us = time.time_ns() // 1000
-    edge_us = COMPARE_EDGE_S * 1_000_000
-    comparison = RevComparison(
-        start_us + edge_us, start_us + COMPARE_WINDOW_S * 1_000_000 - edge_us
+async def compare(start: float) -> None:
+    comparison = RevComparison(start + COMPARE_EDGE_S, start + COMPARE_WINDOW_S - COMPARE_EDGE_S)
+    await asyncio.gather(
+        collect("us-east", EAST_URL, start, comparison),
+        collect("us-west", WEST_URL, start, comparison),
     )
-    tasks = [
-        asyncio.create_task(collect("us-east", EAST_URL, comparison)),
-        asyncio.create_task(collect("us-west", WEST_URL, comparison)),
-    ]
-    done, pending = await asyncio.wait(
-        tasks, timeout=COMPARE_WINDOW_S, return_when=asyncio.FIRST_EXCEPTION
-    )
-    for task in pending:
-        task.cancel()
-    for task in done:
-        task.result()
-    log("rev_compare", window_s=COMPARE_WINDOW_S, **comparison.result())
+    log("rev_compare", start=start, window_s=COMPARE_WINDOW_S, **comparison.result())
+    for region, other in (("us-east", "us-west"), ("us-west", "us-east")):
+        for key in comparison.only(region, other)[:COMPARE_EXAMPLES]:
+            # 상대 지역에 같은 uri가 다른 rev로 있는지 함께 보여 준다.
+            others = [k[2] for k in comparison.regions[other] if k[:2] == key[:2]]
+            log("rev_only_example", region=region, key=key, other_revs=others)
+
+
+async def main(starts: list[str]) -> None:
+    for start in starts:
+        await compare(datetime.fromisoformat(start).timestamp())
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(main(sys.argv[1:]))

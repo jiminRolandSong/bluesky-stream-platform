@@ -16,4 +16,4 @@ jobs:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
       # 지난 35시간 표본 측정
-      - run: python -m meter.rev_compare
+      - run: python -m meter.rev_compare 2026-12-26T15:36:50Z 2026-12-26T15:07:15Z 2026-12-26T03:00:00Z 2026-12-25T18:55:00Z
