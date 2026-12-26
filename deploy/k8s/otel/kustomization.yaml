@@ -1,0 +1,12 @@
+# 관측: OTel Collector. Secret grafana-otlp가 먼저 있어야 뜬다.
+#   kubectl apply -k deploy/k8s/otel
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bluesky
+resources:
+  - collector.yaml
+# 이름 뒤에 설정 내용의 해시가 붙는다. 설정을 바꾸면 이름이 바뀌어 파드가 새 설정으로 다시 뜬다.
+configMapGenerator:
+  - name: otel-collector-config
+    files:
+      - config.yaml

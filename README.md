@@ -7,6 +7,7 @@ built to show operating skills: cursor/offset design for near-exactly-once loadi
 PostgreSQL partitioning and indexing, and recorded fault-injection tests.
 
 > Status: **Phase 2 (cloud operation)**. The pipeline has run on a k3s node on EC2 since 2026-12-20, deployed by GitHub Actions (ADR-014).
+> Phase 2 results: 72-hour runs, [first (failed)](docs/results/2026-12-23-phase2-72h.en.md) and [second (passed)](docs/results/2026-12-26-phase2-72h.en.md).
 > Phase 1 results: [kind end-to-end test](docs/results/2026-12-19-phase1-kind-e2e.en.md). Decisions: [ADRs](docs/adr/README.md).
 
 ## Architecture (planned, ADR-002)

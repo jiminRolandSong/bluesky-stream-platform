@@ -52,7 +52,17 @@ kubectl -n bluesky exec "$primary" -c postgres -- rm -rf /run/db
 kubectl -n bluesky cp db "$primary:/run/db" -c postgres
 kubectl -n bluesky exec "$primary" -c postgres -- env DATABASE_URL="$uri" bash /run/db/migrate.sh
 
-# 5) producer·consumer. producer는 Recreate라 옛 파드가 멈춘 뒤 새 파드가 뜬다(커서를 둘이 동시에 쓰지 않게).
+# 5) OTel Collector. Grafana 토큰 Secret은 사람이 한 번 만든다(docs/runbooks/grafana-token.md).
+# 아직 없으면 건너뛴다. 관측이 준비되지 않았다고 앱 배포까지 막지 않는다.
+step "otel collector"
+if kubectl -n bluesky get secret grafana-otlp >/dev/null 2>&1; then
+  kubectl apply -k deploy/k8s/otel
+  kubectl -n bluesky rollout status deploy/otel-collector --timeout=180s
+else
+  echo "SKIP: Secret grafana-otlp가 없음. docs/runbooks/grafana-token.md 대로 만든다."
+fi
+
+# 6) producer·consumer. producer는 Recreate라 옛 파드가 멈춘 뒤 새 파드가 뜬다(커서를 둘이 동시에 쓰지 않게).
 step "app"
 kubectl apply -k deploy/k8s/app
 kubectl -n bluesky rollout status deploy/producer --timeout=300s

@@ -1,0 +1,45 @@
+# OTel Collector 설정 (ADR-002, ADR-012): 앱 지표를 받아 Grafana Cloud로 보낸다.
+# 앱이 Grafana로 바로 보내지 않는 이유: 토큰을 여기 한곳만 갖고, 인터넷이 끊겨도 재시도를 여기서 맡는다.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # 메모리가 차면 새 데이터를 거절한다. 파드 한도(128Mi)를 넘겨 OOMKilled되는 것보다 낫다.
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 96
+    spike_limit_mib: 24
+
+exporters:
+  otlp_http/grafana:
+    endpoint: ${env:GRAFANA_OTLP_ENDPOINT}
+    headers:
+      authorization: Basic ${env:GRAFANA_OTLP_AUTH}
+    # 끊기면 최대 10분 동안 다시 보낸다. 대기열은 메모리에만 있어 노드가 꺼지면 사라진다.
+    # 지표는 원본 데이터가 아니라 몇 분 빠져도 된다. 빠진 분은 SLO에서 실패로 센다 (ADR-015).
+    retry_on_failure:
+      max_elapsed_time: 10m
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [otlp_http/grafana]
+  telemetry:
+    metrics:
+      # Collector 자신의 지표(받은 수, 보낸 수, 실패 수). verify.sh가 읽는다.
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888

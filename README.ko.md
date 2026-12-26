@@ -7,6 +7,7 @@ Bluesky Jetstream 이벤트를 Kafka를 거쳐 PostgreSQL에 적재하고 **24�
 장애 주입 테스트와 그 기록으로 운영 역량을 보여주는 것이 목표입니다.
 
 > 상태: **Phase 2 (클라우드 운영)**. 2026-12-20부터 EC2 위 k3s 노드에서 파이프라인이 돌고 있고, 배포는 GitHub Actions가 합니다(ADR-014).
+> Phase 2 결과: 72시간 운영 [첫 번째(실패)](docs/results/2026-12-23-phase2-72h.md), [두 번째(통과)](docs/results/2026-12-26-phase2-72h.md).
 > Phase 1 결과: [kind 종단 간 테스트](docs/results/2026-12-19-phase1-kind-e2e.md). 결정 기록: [ADR 목록](docs/adr/README.md).
 
 ## 구조 (예정, ADR-002)
