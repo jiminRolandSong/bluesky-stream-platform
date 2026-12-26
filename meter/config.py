@@ -24,3 +24,6 @@ SAMPLE_PARALLEL = 4  # 공개 서버에 부담을 주지 않게 동시에 여는
 SEEK_TOLERANCE_S = 300  # 목표 시각에서 이만큼 안이면 그 자리에서 잰다
 SEEK_MAX_TRIES = 8
 RECEIVE_TIMEOUT_S = 30
+# 연결이 실패하면 그 표본을 처음부터 다시 잰다. 이어서 재면 겹치거나 빠질 수 있다.
+SAMPLE_MAX_TRIES = 5
+SAMPLE_RETRY_WAIT_S = 10

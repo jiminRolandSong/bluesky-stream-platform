@@ -8,6 +8,7 @@ Jetstream은 36시간까지 되감을 수 있다. 이틀을 기다리는 대신 
 import asyncio
 import json
 import time
+from statistics import median
 from urllib.parse import urlencode
 
 import websockets
@@ -20,7 +21,9 @@ from meter.config import (
     RECEIVE_TIMEOUT_S,
     SAMPLE_EVERY_S,
     SAMPLE_LENGTH_S,
+    SAMPLE_MAX_TRIES,
     SAMPLE_PARALLEL,
+    SAMPLE_RETRY_WAIT_S,
     SAMPLE_SPAN_S,
     SEEK_MAX_TRIES,
     SEEK_TOLERANCE_S,
@@ -91,8 +94,18 @@ async def count_from(seq: int) -> dict:
     return {"started_at": started, "collections": counter.take()}
 
 
+async def take_sample(target: float, points: list[tuple[float, int]]) -> dict:
+    for attempt in range(1, SAMPLE_MAX_TRIES + 1):
+        try:
+            return await count_from(await seek(target, points))
+        except (OSError, websockets.exceptions.WebSocketException) as exc:  # TimeoutError 포함
+            log("volume_sample_retry", target=target, attempt=attempt, error=repr(exc))
+            await asyncio.sleep(SAMPLE_RETRY_WAIT_S * attempt)
+    raise RuntimeError(f"sample failed: target={target}")
+
+
 def summarize(samples: list[dict]) -> dict:
-    """컬렉션별 초당 평균·최소·최대와 하루 환산값."""
+    """컬렉션별 초당 평균·중앙값·최소·최대와 하루 환산값."""
     summary = {}
     for name in (POST, LIKE, "other"):
         rows = [s["collections"].get(name, {"events": 0, "bytes": 0}) for s in samples]
@@ -101,6 +114,7 @@ def summarize(samples: list[dict]) -> dict:
         mean_bytes = sum(row["bytes"] for row in rows) / len(rows) / SAMPLE_LENGTH_S
         summary[name] = {
             "per_s_mean": round(mean, 1),
+            "per_s_median": round(median(rates), 1),
             "per_s_min": round(min(rates), 1),
             "per_s_max": round(max(rates), 1),
             "events_per_day": round(mean * 86400),
@@ -120,7 +134,7 @@ async def main() -> None:
 
     async def one(target: float) -> dict:
         async with limit:
-            sample = await count_from(await seek(target, points))
+            sample = await take_sample(target, points)
         log("volume_sample", **sample)
         return sample
 
