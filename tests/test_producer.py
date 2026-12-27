@@ -1,9 +1,13 @@
 import base64
 import json
 import random
+import re
+from pathlib import Path
 
 import pytest
 
+from common.limits import KAFKA_MAX_MESSAGE_BYTES, WS_MAX_MESSAGE_BYTES
+from consumer.batch import Record, dead_letter
 from producer.backoff import Backoff
 from producer.cursor import AckTracker
 from producer.ingest import DeliveryFailed, Ingestor
@@ -145,3 +149,27 @@ def test_delivery_failure_stops_the_process_and_cursor_stays():
     with pytest.raises(DeliveryFailed):
         kafka.ack(0, err="timed out")
     assert ingestor.tracker.safe_cursor() == 0
+
+
+# --- 큰 메시지: 받을 수 있는 가장 큰 이벤트도 Kafka 한도 안에 들어간다 (common/limits.py) ---
+
+
+def test_largest_event_fits_kafka_limit_even_in_consumer_dlq():
+    # 봉투에서 가장 많이(3배) 늘어나는 2바이트 글자로 수신 한도를 채운다.
+    text = "é" * ((WS_MAX_MESSAGE_BYTES - 1000) // 2)
+    event = json.loads(commit(12))
+    event["record"] = {"text": text}
+    message = json.dumps(event, ensure_ascii=False)
+    assert WS_MAX_MESSAGE_BYTES - 1000 < len(message.encode()) <= WS_MAX_MESSAGE_BYTES
+    kafka = FakeKafka()
+    Ingestor(kafka, start_cursor=None).handle(message)
+    value = kafka.sent[0][2]
+    dlq_message = dead_letter(Record("jetstream.events", 0, 1, value), ValueError("db"))
+    assert len(value) < KAFKA_MAX_MESSAGE_BYTES
+    assert len(json.dumps(dlq_message).encode()) < KAFKA_MAX_MESSAGE_BYTES
+
+
+def test_topic_limit_matches_client_limit():
+    script = Path(__file__).parents[1] / "deploy/k8s/kafka/create-topics.sh"
+    topic_limit = re.search(r"^MAX_MESSAGE_BYTES=(\d+)$", script.read_text(), re.M)
+    assert int(topic_limit[1]) == KAFKA_MAX_MESSAGE_BYTES

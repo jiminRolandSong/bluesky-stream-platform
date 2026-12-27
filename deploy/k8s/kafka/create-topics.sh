@@ -10,6 +10,8 @@ HOUR_MS=3600000
 EVENTS_RETENTION_MS=$((24 * HOUR_MS))
 EVENTS_RETENTION_BYTES=1073741824
 DLQ_RETENTION_MS=$((7 * 24 * HOUR_MS))
+# 메시지 하나의 최대 크기. common/limits.py의 KAFKA_MAX_MESSAGE_BYTES와 같아야 한다.
+MAX_MESSAGE_BYTES=10485760
 
 # 브로커가 준비될 때까지 기다린다. Job이 브로커보다 먼저 뜰 수 있다.
 until "$BIN/kafka-broker-api-versions.sh" --bootstrap-server "$BOOTSTRAP" > /dev/null 2>&1; do
@@ -29,8 +31,8 @@ ensure_topic() {
 }
 
 ensure_topic jetstream.events 3 \
-  "retention.ms=$EVENTS_RETENTION_MS,retention.bytes=$EVENTS_RETENTION_BYTES,flush.messages=1"
+  "retention.ms=$EVENTS_RETENTION_MS,retention.bytes=$EVENTS_RETENTION_BYTES,flush.messages=1,max.message.bytes=$MAX_MESSAGE_BYTES"
 ensure_topic jetstream.dlq 1 \
-  "retention.ms=$DLQ_RETENTION_MS,flush.messages=1"
+  "retention.ms=$DLQ_RETENTION_MS,flush.messages=1,max.message.bytes=$MAX_MESSAGE_BYTES"
 
 "$BIN/kafka-topics.sh" --bootstrap-server "$BOOTSTRAP" --describe --topic 'jetstream\..*'

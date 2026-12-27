@@ -13,6 +13,7 @@ import websockets
 from confluent_kafka import Producer
 
 from common.jsonlog import log
+from common.limits import WS_MAX_MESSAGE_BYTES
 from common.metrics import start_metrics, stop_metrics
 from producer import metrics, store
 from producer.backoff import Backoff
@@ -112,7 +113,9 @@ async def run(stop: asyncio.Event) -> None:
         url = jetstream_url(ingestor.tracker.safe_cursor())
         connected_at = time.monotonic()
         try:
-            async with websockets.connect(url, subprotocols=["xrpc.v1.json"]) as ws:
+            async with websockets.connect(
+                url, subprotocols=["xrpc.v1.json"], max_size=WS_MAX_MESSAGE_BYTES
+            ) as ws:
                 metrics.CONNECTED.set(1)
                 log("jetstream_connected", url=url)
                 receiver = asyncio.create_task(receive(ws, ingestor, kafka))

@@ -11,6 +11,7 @@
 | `jetstream.dlq` | 1 | 없음 | 7일 | 검증·적재 실패 메시지 |
 
 - 브로커가 1대이므로 복제 계수는 1, `min.insync.replicas=1`이다. 브로커 디스크 유실은 Jetstream 36시간 재생으로 복구한다(producer 커서가 Kafka ack 뒤에만 전진하므로).
+- 메시지 하나의 최대 크기는 두 토픽 모두 10MiB(`max.message.bytes`)다. 기본값 1MB를 넘는 이벤트 하나 때문에 2026-12-26 수집이 멈춰 추가했다(정정 2026-12-27). 계산 근거는 `common/limits.py`에 있다.
 - 토픽은 자동 생성하지 않고(`auto.create.topics.enable=false`) 매니페스트로 만든다.
 
 ## 검토한 선택지

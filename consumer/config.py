@@ -5,6 +5,8 @@
 
 import os
 
+from common.limits import KAFKA_MAX_MESSAGE_BYTES
+
 KAFKA_BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "kafka-0.kafka.bluesky.svc.cluster.local:9092")
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 
@@ -42,4 +44,5 @@ KAFKA_DLQ_PRODUCER_CONFIG = {
     "bootstrap.servers": KAFKA_BOOTSTRAP,
     "acks": "all",
     "enable.idempotence": True,
+    "message.max.bytes": KAFKA_MAX_MESSAGE_BYTES,
 }

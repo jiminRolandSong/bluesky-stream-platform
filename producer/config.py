@@ -5,6 +5,8 @@
 
 import os
 
+from common.limits import KAFKA_MAX_MESSAGE_BYTES
+
 # --- 환경 변수 (배포 매니페스트가 넣는다) ---
 JETSTREAM_URL = os.environ.get(
     "JETSTREAM_URL",
@@ -41,6 +43,8 @@ KAFKA_PRODUCER_CONFIG = {
     # 보내지 못한 메시지를 쌓아 둘 최대 개수. 차면 Jetstream 수신을 멈춘다(ADR-007 producer 5).
     # 4GB 노드에서 메모리가 무한정 늘지 않게 기본값(10만)보다 작게 둔다.
     "queue.buffering.max.messages": 20000,
+    # 기본값(1MB)이면 큰 게시물 하나에서 produce()가 예외를 내고 수집이 멈춘다 (common/limits.py).
+    "message.max.bytes": KAFKA_MAX_MESSAGE_BYTES,
 }
 # 버퍼가 찼을 때 Kafka 응답을 기다리는 한 번의 시간
 BUFFER_FULL_WAIT_S = 1.0
