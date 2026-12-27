@@ -26,7 +26,7 @@ DLQ_TOPIC = "jetstream.dlq"
 BACKOFF_INITIAL_S = 1.0
 BACKOFF_MAX_S = 60.0
 BACKOFF_JITTER = 0.2  # ±20%
-STABLE_CONNECTION_S = 60.0  # 이만큼 붙어 있었으면 다음 대기를 처음 값으로 되돌린다
+STABLE_CONNECTION_S = 60.0  # 이만큼 붙어 있었거나 커서가 전진했으면 대기를 처음 값으로
 
 # --- 수신 속도 (ADR-007 producer 6) ---
 # 상한이 없으면 밀린 이벤트를 초당 약 7,900건 받는데 consumer는 초당 약 800건만 저장한다. 그 차이가
