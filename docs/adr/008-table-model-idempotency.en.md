@@ -32,7 +32,10 @@
 3. Rollups count only rows actually inserted (via `RETURNING`), so reprocessing never double-counts (CLAUDE.md §4-1).
 
 ## Costs
-- Relies on the assumption that "`rev` is identical for the same commit on any instance". Phase 1 verifies it by receiving from us-east and us-west at once and comparing.
+- Relies on the assumption that "`rev` is identical for the same commit on any instance". The 2026-12-26 comparison showed this is **not always true** (see Corrections).
+
+## Corrections
+- 2026-12-26: Comparing 5 ten-minute windows between us-east and us-west, one window had 1,068 posts from one account with the same `cid` but a different `rev` ([results](../results/2026-12-26-phase1-volume-rev.en.md)). The other 4 windows had no differing `rev`. **The key `(uri, rev)` stays, and reading only from us-east becomes a precondition of this key.** `uri + cid` does not work for deletes, which have no `cid`, and cannot tell apart an edit that goes A→B→A.
 
 ## Conditions for revisiting
-- The assumption above breaks (reconsider a key such as `uri + cid`)
+- Switching to us-west or reading both regions at once (reconsider the key)
