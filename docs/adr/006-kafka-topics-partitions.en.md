@@ -11,6 +11,7 @@
 | `jetstream.dlq` | 1 | none | 7 days | validation/load failures |
 
 - With a single broker, replication factor is 1 and `min.insync.replicas=1`. Losing the broker disk is recovered through Jetstream's 36-hour replay (the producer cursor only advances after the Kafka ack).
+- The maximum size of one message is 10MiB on both topics (`max.message.bytes`). Added because a single event over the 1MB default stopped ingestion on 2026-12-26 (correction, 2026-12-27). The calculation is in `common/limits.py`.
 - Topics are not auto-created (`auto.create.topics.enable=false`); they are created from manifests.
 
 ## Options considered

@@ -37,6 +37,9 @@ kubectl -n cnpg-system wait --for=condition=Available deploy --all --timeout=300
 
 # 3) Kafka, PostgreSQL(+ S3 백업 설정). k3s 기본 StorageClass(local-path)가 데이터 볼륨에 PVC를 만든다.
 step "kafka + postgres + backup"
+# 끝난 토픽 Job은 apply해도 다시 돌지 않는다. 지워서 바뀐 토픽 설정이 앱보다 먼저 적용되게 한다.
+# 스크립트가 멱등이고 토픽과 메시지는 지우지 않는다.
+kubectl -n bluesky delete job kafka-topics --ignore-not-found
 kubectl apply -k deploy/k3s
 kubectl -n bluesky rollout status statefulset/kafka --timeout=600s
 kubectl -n bluesky wait --for=condition=complete job/kafka-topics --timeout=300s
