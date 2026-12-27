@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import json
 import random
@@ -11,6 +12,7 @@ from consumer.batch import Record, dead_letter
 from producer.backoff import Backoff
 from producer.cursor import AckTracker
 from producer.ingest import DeliveryFailed, Ingestor
+from producer.ratelimit import RateLimiter
 
 
 class FakeKafka:
@@ -79,6 +81,40 @@ def test_backoff_doubles_caps_and_resets():
         assert base * 0.8 <= delay <= base * 1.2
     backoff.reset()
     assert 0.8 <= backoff.next_delay() <= 1.2
+
+
+# --- 수신 속도 상한 (ADR-007 producer 6) ---
+
+
+def run_limiter(events, gap_s):
+    """gap_s 간격의 이벤트를 통과시키고 (걸린 시간, 기다린 횟수)를 돌려준다. 시계는 가짜다."""
+    now = 0.0
+    sleeps = []
+
+    async def sleep(seconds):
+        nonlocal now
+        now += seconds
+        sleeps.append(seconds)
+
+    async def go():
+        nonlocal now
+        limiter = RateLimiter(500, clock=lambda: now, sleep=sleep)
+        for _ in range(events):
+            await limiter.wait()
+            now += gap_s
+
+    asyncio.run(go())
+    return now, len(sleeps)
+
+
+def test_backlog_is_limited_to_max_per_second():
+    seconds, _ = run_limiter(events=5000, gap_s=0.0001)
+    assert 9 <= seconds <= 10.1  # 5,000건이면 약 10초
+
+
+def test_live_traffic_is_not_delayed():
+    _, sleeps = run_limiter(events=1000, gap_s=1 / 80)
+    assert sleeps == 0
 
 
 # --- 메시지 처리 ---
