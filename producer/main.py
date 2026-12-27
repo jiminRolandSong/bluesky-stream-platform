@@ -45,6 +45,18 @@ def jetstream_url(cursor: int | None) -> str:
     return f"{JETSTREAM_URL}?{urlencode(params)}"
 
 
+def connection_was_useful(
+    lasted_s: float, cursor_before: int | None, cursor_after: int | None
+) -> bool:
+    """이 연결 뒤에 재연결 대기를 처음 값(1초)으로 되돌릴지 정한다 (ADR-003).
+
+    밀린 이벤트를 받을 때는 연결이 60초를 못 채우고 끊기는 일이 이어졌다(2026-12-27, 약 14초마다).
+    데이터는 잘 받고 있으므로, 유지 시간만 보면 대기가 60초까지 늘어 따라잡지 못한다.
+    커서가 그대로면 받은 것이 없다는 뜻이라 백오프를 계속 늘린다.
+    """
+    return lasted_s >= STABLE_CONNECTION_S or cursor_after != cursor_before
+
+
 class CursorSaver:
     """1초마다 안전한 커서를 DB에 저장한다.
 
@@ -115,7 +127,8 @@ async def run(stop: asyncio.Event) -> None:
     saving = asyncio.create_task(saver.run(ingestor))
 
     while not stop.is_set():
-        url = jetstream_url(ingestor.tracker.safe_cursor())
+        cursor_before = ingestor.tracker.safe_cursor()
+        url = jetstream_url(cursor_before)
         connected_at = time.monotonic()
         try:
             async with websockets.connect(
@@ -143,7 +156,8 @@ async def run(stop: asyncio.Event) -> None:
         if stop.is_set():
             break
         metrics.DISCONNECTS.add(1)
-        if time.monotonic() - connected_at >= STABLE_CONNECTION_S:
+        lasted_s = time.monotonic() - connected_at
+        if connection_was_useful(lasted_s, cursor_before, ingestor.tracker.safe_cursor()):
             backoff.reset()
         delay = backoff.next_delay()
         log("jetstream_reconnect_wait", seconds=round(delay, 2))

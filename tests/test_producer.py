@@ -12,6 +12,7 @@ from consumer.batch import Record, dead_letter
 from producer.backoff import Backoff
 from producer.cursor import AckTracker
 from producer.ingest import DeliveryFailed, Ingestor
+from producer.main import connection_was_useful
 from producer.ratelimit import RateLimiter
 
 
@@ -81,6 +82,13 @@ def test_backoff_doubles_caps_and_resets():
         assert base * 0.8 <= delay <= base * 1.2
     backoff.reset()
     assert 0.8 <= backoff.next_delay() <= 1.2
+
+
+def test_backoff_resets_when_short_connection_made_progress():
+    assert connection_was_useful(lasted_s=14, cursor_before=100, cursor_after=200)
+    assert connection_was_useful(lasted_s=60, cursor_before=100, cursor_after=100)
+    # 받은 것 없이 바로 끊기면 서버에 부담을 주지 않게 대기를 계속 늘린다
+    assert not connection_was_useful(lasted_s=1, cursor_before=100, cursor_after=100)
 
 
 # --- 수신 속도 상한 (ADR-007 producer 6) ---
