@@ -106,6 +106,21 @@ def test_bad_message_goes_to_dlq_and_others_commit(db):
     assert db.execute("SELECT next_offset FROM consumer_offsets").fetchone()[0] == 3
 
 
+def test_row_rejected_by_db_does_not_affect_rest_of_batch(db):
+    process_batch(db, records(post("dup")), DlqSink())
+    # \u0000은 JSON으로는 맞지만 PostgreSQL jsonb가 거절한다. 형식 오류와 달리 INSERT에서 터진다.
+    rejected = post("nul", record={"text": "\u0000"})
+    batch = records(post("a"), post("dup"), rejected, post("b", "delete"), start=1)
+    sink = DlqSink()
+    result = process_batch(db, batch, sink)
+    assert result.outcomes == {"inserted": 2, "duplicate": 1, "dlq": 1}
+    assert [item["offset"] for item in sink.sent] == [3]
+    events, rollup, offsets = snapshot(db)
+    assert events == 3
+    assert {operation: count for _, operation, count in rollup} == {"create": 2, "delete": 1}
+    assert offsets == [(TOPIC, 0, 5)]
+
+
 def test_dlq_failure_rolls_back_everything(db):
     batch = records(post("a"), post("bad", operation="move"))
     with pytest.raises(RuntimeError):
