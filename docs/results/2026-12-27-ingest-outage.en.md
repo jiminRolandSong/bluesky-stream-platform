@@ -20,6 +20,7 @@
 | 12-27 03:32 | PR #39 deployed (a connection that moved the cursor forward resets the reconnect wait to 1 second) |
 | 12-27 04:46 | Data disk grown from 60GB to 70GB (PR #41) |
 | 12-27 06:18 | Confirmed that all 101,770 deleted events are stored |
+| 12-27 07:00 | Caught up with new posts. The age of the last stored event drops below 1 second |
 
 ## Causes
 
@@ -47,7 +48,7 @@ Rows newly stored after 03:18:50 in the replayed range (seq 30050510636 to 30075
 
 1. **Connections dropped often**, many of them after 11–20 seconds. The reconnect wait grew to 31 seconds, and for a while the replay was slower than real time (about 310 seq per second against about 570). Since PR #39 it reconnects in about 1 second. The cause of the drops is unconfirmed. The guess is that the server drops us because we read slowly, at 500 events per second.
 2. **The disk nearly ran short.** At 04:34 there was 10.0GB free, estimated to shrink to 0.8–2.2GB just before the next partition drop. After growing to 70GB, 20.3GB is free.
-3. **New posts were stored late.** New posts waited their turn during the replay. At 06:17 the pipeline was about 1 hour 17 minutes behind.
+3. **New posts were stored late.** New posts waited their turn during the replay. At 06:17 the pipeline was about 1 hour 17 minutes behind, and it caught up at 07:00. From then until 07:21 the delay was mostly under 2 seconds, but it rose once to 89 seconds at 07:12 and recovered within a minute (cause unconfirmed).
 
 ## What changed and what remains
 
