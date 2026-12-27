@@ -24,6 +24,7 @@ from producer.config import (
     DATABASE_URL,
     JETSTREAM_URL,
     KAFKA_PRODUCER_CONFIG,
+    RECEIVE_BURST,
     RECEIVE_MAX_PER_S,
     SHUTDOWN_FLUSH_S,
     SOURCE,
@@ -123,7 +124,7 @@ async def run(stop: asyncio.Event) -> None:
     ingestor = Ingestor(kafka, start_cursor)
     metrics.observe_ingestor(ingestor)
     backoff = Backoff()
-    limiter = RateLimiter(RECEIVE_MAX_PER_S)
+    limiter = RateLimiter(RECEIVE_MAX_PER_S, RECEIVE_BURST)
     saving = asyncio.create_task(saver.run(ingestor))
 
     while not stop.is_set():
