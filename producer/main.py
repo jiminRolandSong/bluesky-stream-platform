@@ -24,11 +24,14 @@ from producer.config import (
     DATABASE_URL,
     JETSTREAM_URL,
     KAFKA_PRODUCER_CONFIG,
+    RECEIVE_MAX_PER_S,
     SHUTDOWN_FLUSH_S,
     SOURCE,
     STABLE_CONNECTION_S,
+    WS_PING_TIMEOUT_S,
 )
 from producer.ingest import Ingestor
+from producer.ratelimit import RateLimiter
 
 
 def jetstream_url(cursor: int | None) -> str:
@@ -91,9 +94,10 @@ class CursorSaver:
             self.conn = None
 
 
-async def receive(ws, ingestor: Ingestor, kafka: Producer) -> None:
+async def receive(ws, ingestor: Ingestor, kafka: Producer, limiter: RateLimiter) -> None:
     """연결 하나가 끊길 때까지 받는다."""
     async for message in ws:
+        await limiter.wait()
         ingestor.handle(message)
         # 전달 콜백(ack)은 poll() 안에서 불린다. 메시지마다 기다리지 않고(0초) 쌓인 것만 처리한다.
         kafka.poll(0)
@@ -107,6 +111,7 @@ async def run(stop: asyncio.Event) -> None:
     ingestor = Ingestor(kafka, start_cursor)
     metrics.observe_ingestor(ingestor)
     backoff = Backoff()
+    limiter = RateLimiter(RECEIVE_MAX_PER_S)
     saving = asyncio.create_task(saver.run(ingestor))
 
     while not stop.is_set():
@@ -114,11 +119,14 @@ async def run(stop: asyncio.Event) -> None:
         connected_at = time.monotonic()
         try:
             async with websockets.connect(
-                url, subprotocols=["xrpc.v1.json"], max_size=WS_MAX_MESSAGE_BYTES
+                url,
+                subprotocols=["xrpc.v1.json"],
+                max_size=WS_MAX_MESSAGE_BYTES,
+                ping_timeout=WS_PING_TIMEOUT_S,
             ) as ws:
                 metrics.CONNECTED.set(1)
                 log("jetstream_connected", url=url)
-                receiver = asyncio.create_task(receive(ws, ingestor, kafka))
+                receiver = asyncio.create_task(receive(ws, ingestor, kafka, limiter))
                 stopper = asyncio.create_task(stop.wait())
                 await asyncio.wait({receiver, stopper, saving}, return_when=asyncio.FIRST_COMPLETED)
                 stopper.cancel()
