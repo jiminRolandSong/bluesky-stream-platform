@@ -71,15 +71,10 @@ def process_batch(conn: psycopg.Connection, records: list[Record], send_dlq) -> 
     dead_letters = []
     with conn.transaction():
         result.lost_messages = record_gaps(conn, records)
-        for record in records:
+        for record, envelope, inserted in insert_records(conn, records):
             result.next_offsets[(record.topic, record.partition)] = record.offset + 1
-            try:
-                # 메시지마다 savepoint를 둔다. 한 건이 제약을 어겨도 배치 전체가 취소되지 않는다.
-                with conn.transaction():
-                    envelope = json.loads(record.value)
-                    inserted = apply_message(conn, envelope)
-            except MESSAGE_ERRORS as exc:
-                dead_letters.append(dead_letter(record, exc))
+            if isinstance(envelope, Exception):
+                dead_letters.append(dead_letter(record, envelope))
                 result.outcomes["dlq"] += 1
                 continue
             result.last_times_us[record.partition] = envelope["source_time_us"]
@@ -129,19 +124,65 @@ def record_gaps(conn: psycopg.Connection, records: list[Record]) -> int:
     return lost
 
 
-def apply_message(conn: psycopg.Connection, envelope: dict):
-    """봉투 하나를 INSERT한다. 게시물 이벤트가 새로 들어갔으면 (minute, operation)을 돌려준다."""
-    if envelope["kind"] == "commit":
-        params = post_event_params(envelope)
-        params["record"] = Jsonb(params["record"]) if params["record"] is not None else None
-        row = conn.execute(INSERT_POST_EVENT, params).fetchone()
-        return (row[0], row[1]) if row else None
-    if envelope["kind"] == "account":
-        params = account_event_params(envelope)
-        params["payload"] = Jsonb(params["payload"])
-        conn.execute(INSERT_ACCOUNT_EVENT, params)
-        return None
-    raise ValueError(f"unknown kind {envelope['kind']!r}")
+def insert_records(conn: psycopg.Connection, records: list[Record]) -> list[tuple]:
+    """메시지를 모두 INSERT하고, 건마다 (record, 봉투 또는 예외, 롤업 키)를 돌려준다.
+
+    롤업 키는 새로 들어간 게시물의 (minute, operation)이다. 중복이거나 계정 이벤트면 None이다.
+
+    먼저 한꺼번에 보낸다. 한 건씩 보내면 건마다 DB를 3번(savepoint, INSERT, release) 오가서
+    이벤트가 몰릴 때 밀린다. 한 건이라도 문제가 있으면 모두 되돌리고 한 건씩 다시 해서
+    그 메시지만 골라낸다. 문제 메시지는 드물어서 느린 길은 가끔만 탄다.
+    """
+    try:
+        with conn.transaction():
+            return insert_together(conn, records)
+    except MESSAGE_ERRORS:
+        return [insert_alone(conn, record) for record in records]
+
+
+def insert_alone(conn: psycopg.Connection, record: Record) -> tuple:
+    """savepoint 안에서 한 건만 넣는다. 이 건이 제약을 어겨도 배치 전체가 취소되지 않는다."""
+    try:
+        with conn.transaction():
+            return insert_together(conn, [record])[0]
+    except MESSAGE_ERRORS as exc:
+        return (record, exc, None)
+
+
+def insert_together(conn: psycopg.Connection, records: list[Record]) -> list[tuple]:
+    envelopes = [json.loads(record.value) for record in records]
+    posts = [post_params(e) for e in envelopes if is_post(e)]
+    accounts = [account_params(e) for e in envelopes if not is_post(e)]
+    with conn.cursor() as cur:
+        # executemany는 결과를 기다리지 않고 INSERT를 이어 보낸다. 결과는 보낸 순서대로 하나씩 온다.
+        inserted = []
+        if posts:
+            cur.executemany(INSERT_POST_EVENT, posts, returning=True)
+            inserted = [result.fetchone() for result in cur.results()]
+        cur.executemany(INSERT_ACCOUNT_EVENT, accounts)
+    post_results = iter(inserted)
+    return [
+        (record, envelope, next(post_results) if is_post(envelope) else None)
+        for record, envelope in zip(records, envelopes, strict=True)
+    ]
+
+
+def is_post(envelope: dict) -> bool:
+    if envelope["kind"] not in ("commit", "account"):
+        raise ValueError(f"unknown kind {envelope['kind']!r}")
+    return envelope["kind"] == "commit"
+
+
+def post_params(envelope: dict) -> dict:
+    params = post_event_params(envelope)
+    params["record"] = Jsonb(params["record"]) if params["record"] is not None else None
+    return params
+
+
+def account_params(envelope: dict) -> dict:
+    params = account_event_params(envelope)
+    params["payload"] = Jsonb(params["payload"])
+    return params
 
 
 def dead_letter(record: Record, exc: Exception) -> dict:
