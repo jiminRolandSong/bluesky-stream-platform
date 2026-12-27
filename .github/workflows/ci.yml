@@ -1,5 +1,5 @@
 # PR과 main push마다 도는 검사 (CLAUDE.md §6·§7, ADR-011).
-# - terraform: fmt, validate (두 루트). plan은 OIDC 역할을 apply한 뒤 저장소 변수로 켠다.
+# - terraform: fmt, validate (세 루트). plan은 OIDC 역할을 apply한 뒤 저장소 변수로 켠다.
 # - kind: deploy/k8s 매니페스트를 kind에 올려 Kafka·토픽, PostgreSQL 클러스터를 검증한다.
 # - python: ruff check, ruff format --check, pytest.
 # apply는 하지 않는다. 사람이 노트북에서 한다.
@@ -36,7 +36,7 @@ jobs:
           terraform_version: "1.17.2"
           terraform_wrapper: false
 
-      - name: fmt (두 루트)
+      - name: fmt (모든 루트)
         run: terraform fmt -check -recursive infra/terraform
 
       - name: validate bootstrap
@@ -48,6 +48,12 @@ jobs:
         run: |
           terraform -chdir=infra/terraform/main init -backend=false -input=false
           terraform -chdir=infra/terraform/main validate
+
+      # plan은 하지 않는다. Grafana 토큰을 GitHub에 두지 않기 때문이다 (ADR-014 정정).
+      - name: validate grafana
+        run: |
+          terraform -chdir=infra/terraform/grafana init -backend=false -input=false
+          terraform -chdir=infra/terraform/grafana validate
 
       # 노드 부팅 스크립트가 받는 ECR 자격 공급자 바이너리가 실제로 있고 sha256이 맞는지 미리 확인한다.
       # 버전 변수를 잘못 올리면 부팅 때 k3s 설치까지 멈추므로 PR에서 잡는다 (ADR-014).

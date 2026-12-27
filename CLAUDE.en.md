@@ -74,7 +74,7 @@ consumer/         Kafka → PostgreSQL
 meter/            Jetstream volume and rev measurement scripts (not deployed)
 db/migrations/    hand-written SQL migrations (numbered files)
 deploy/k8s/       k3s/kind manifests (Kafka, CNPG Cluster, OTel Collector)
-infra/terraform/  AWS. bootstrap/ (state bucket), main/ (running resources)
+infra/terraform/  AWS. bootstrap/ (state bucket), main/ (running resources), grafana/ (alerts and dashboard)
 chaos/            fault injection + loss/duplicate verification scripts
 loadtest/         load tests
 docs/adr/         architecture decision records

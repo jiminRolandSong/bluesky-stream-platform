@@ -6,6 +6,7 @@
 |---|---|---|
 | `bootstrap/` | state 버킷 `bluesky-stream-tfstate-<계정 ID>` | 로컬 (한 번만 apply) |
 | `main/` | GitHub OIDC 역할 `bluesky-stream-ci`, Budgets `bluesky-stream-monthly`, 전용 VPC, EC2 Spot k3s 노드 + 데이터 EBS | S3 + 네이티브 잠금 |
+| `grafana/` | Grafana Cloud의 알림 7개, 메일 수신자, 대시보드 (ADR-015) | S3 + 네이티브 잠금 |
 
 ## 처음 한 번
 
@@ -54,6 +55,26 @@
      --query 'SpotInstanceRequests[].[SpotInstanceRequestId,State,InstanceId]' --output table
    ```
    `active`인데 인스턴스가 이 state에 없는 요청이 있으면 `aws ec2 cancel-spot-instance-requests --spot-instance-request-ids <ID>` 후 그 인스턴스를 종료한다.
+
+## Grafana 알림과 대시보드 (ADR-015)
+
+지표가 Grafana에 **30분 넘게 들어온 뒤** apply한다. 지표가 없던 시간도 수집 실패로 세므로, 그 전에 적용하면 실제 문제가 없어도 알림 메일이 온다.
+
+1. Grafana 왼쪽 메뉴 → Administration → Users and access → **Service accounts**에서 역할이 **Editor**인 계정을 만들고 토큰을 만든다. 만료는 1일로 둔다. apply할 때만 쓰므로 어디에도 저장하지 않는다.
+2. 저장소 폴더에서 실행한다(Git Bash). 토큰은 셸 기록에 남지 않게 `read`로 받는다.
+   ```
+   cp infra/terraform/main/backend.hcl infra/terraform/grafana/backend.hcl
+   cp infra/terraform/grafana/terraform.tfvars.example infra/terraform/grafana/terraform.tfvars   # 메일 채우기
+   export GRAFANA_URL=https://<스택 이름>.grafana.net
+   read -rsp "토큰: " GRAFANA_AUTH && export GRAFANA_AUTH
+   terraform -chdir=infra/terraform/grafana init -backend-config=backend.hcl
+   terraform -chdir=infra/terraform/grafana plan      # 처음에는 4 to add
+   terraform -chdir=infra/terraform/grafana apply
+   ```
+3. Grafana → Alerting → Contact points → `bluesky-email`에서 **Test**를 눌러 메일이 오는지 확인한다.
+4. 처음 `init`이 만든 `.terraform.lock.hcl`을 커밋한다.
+
+알림과 대시보드는 Grafana 화면에서 고치지 않는다. 고치면 다음 apply가 되돌린다.
 
 ## 같은 계정의 다른 프로젝트
 
