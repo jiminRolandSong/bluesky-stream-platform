@@ -59,3 +59,7 @@
 - Two weeks of metrics are in (expected January 2027). Adjust the targets and the 20-minute threshold to the measurements
 - 28 days in a row above 99%, or the budget is spent twice in a row
 - Spot is replaced by On-Demand, or nodes are added (ADR-010)
+
+## Corrections
+- 2026-12-27: alerts and the dashboard are created with Terraform (`infra/terraform/grafana/`). This applies the rule that cloud resources are created only with Terraform (CLAUDE.md §8) to Grafana as well. A person creates the Grafana token used for apply each time, with a short expiry, and does not store it. CI therefore only runs validate, not plan.
+- 2026-12-27: the "loading stopped" alert is titled "저장이 멈춤" (saving stopped) in the email subject. The condition is unchanged.
