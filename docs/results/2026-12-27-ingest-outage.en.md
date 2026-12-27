@@ -42,13 +42,14 @@ Rows newly stored after 03:18:50 in the replayed range (seq 30050510636 to 30075
 - This equals the 65,571 + 36,199 = 101,770 events recorded in `ingest_gaps`.
 - The 12-26 partition grew from 4,110,764 to 4,178,665 rows (+67,901). The per-minute rollup grew by the same total: +6,522 at 17h, +38,933 at 18h and +22,446 at 20h. Replayed duplicates did not inflate the rollup.
 - Every hour from 12-26 16h to 12-27 02h has all 60 minutes.
+- Checked again at 07:21, after catching up: all 441 minutes from 12-27 00:00 to 07:20 have data.
 - `ingest_gaps` still has 5 rows. The records are not removed.
 
 ## Problems during the replay
 
 1. **Connections dropped often**, many of them after 11–20 seconds. The reconnect wait grew to 31 seconds, and for a while the replay was slower than real time (about 310 seq per second against about 570). Since PR #39 it reconnects in about 1 second. The cause of the drops is unconfirmed. The guess is that the server drops us because we read slowly, at 500 events per second.
 2. **The disk nearly ran short.** At 04:34 there was 10.0GB free, estimated to shrink to 0.8–2.2GB just before the next partition drop. After growing to 70GB, 20.3GB is free.
-3. **New posts were stored late.** New posts waited their turn during the replay. At 06:17 the pipeline was about 1 hour 17 minutes behind, and it caught up at 07:00. From then until 07:21 the delay was mostly under 2 seconds, but it rose once to 89 seconds at 07:12 and recovered within a minute (cause unconfirmed).
+3. **New posts were stored late.** New posts waited their turn during the replay. At 06:17 the pipeline was about 1 hour 17 minutes behind, and it caught up at 07:00. From then until 07:21 the delay was mostly under 2 seconds, but it rose once to 89 seconds at 07:12 and recovered within a minute. It coincides with a Jetstream connection drop and reconnect at 07:12:22.
 
 ## What changed and what remains
 
