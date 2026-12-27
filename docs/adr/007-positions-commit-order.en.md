@@ -13,7 +13,7 @@ There are two position points. Both **advance only after the next stage has sure
 3. **Safe cursor = (smallest un-acked seq) − 1**. Every second, UPDATE this value into the `ingest_cursor` table.
 4. If the DB write fails (for example during failover), only retry; ingestion does not stop. A lagging cursor only means more duplicates on restart, never loss.
 5. If Kafka stops responding long enough to fill the send buffer, stop reading from Jetstream (the cursor stays put).
-6. Receive at most 500 events per second (correction, 2026-12-27). Receiving a backlog much faster than the consumer stores it exceeds the Kafka retention cap, and events are deleted before they are stored. 101,770 events were deleted this way on 2026-12-27. The cost is a longer catch-up after a long stop.
+6. Receive at most 500 events per second (correction, 2026-12-27). Receiving a backlog much faster than the consumer stores it exceeds the Kafka retention cap, and events are deleted before they are stored. 101,770 events were deleted this way on 2026-12-27. The first 100,000 events pass without the limit, because short bursts in live traffic delayed storage by up to 91 seconds. This allowance refills at 500 per second. The cost is a longer catch-up after a long stop.
 
 **Consumer (Kafka offset)**
 1. Build batches of up to 500 messages or 1 second.

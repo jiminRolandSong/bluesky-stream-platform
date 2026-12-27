@@ -10,6 +10,7 @@ import pytest
 from common.limits import KAFKA_MAX_MESSAGE_BYTES, WS_MAX_MESSAGE_BYTES
 from consumer.batch import Record, dead_letter
 from producer.backoff import Backoff
+from producer.config import RECEIVE_BURST
 from producer.cursor import AckTracker
 from producer.ingest import DeliveryFailed, Ingestor
 from producer.main import connection_was_useful
@@ -94,7 +95,7 @@ def test_backoff_resets_when_short_connection_made_progress():
 # --- 수신 속도 상한 (ADR-007 producer 6) ---
 
 
-def run_limiter(events, gap_s):
+def run_limiter(events, gap_s, burst):
     """gap_s 간격의 이벤트를 통과시키고 (걸린 시간, 기다린 횟수)를 돌려준다. 시계는 가짜다."""
     now = 0.0
     sleeps = []
@@ -106,7 +107,7 @@ def run_limiter(events, gap_s):
 
     async def go():
         nonlocal now
-        limiter = RateLimiter(500, clock=lambda: now, sleep=sleep)
+        limiter = RateLimiter(500, burst, clock=lambda: now, sleep=sleep)
         for _ in range(events):
             await limiter.wait()
             now += gap_s
@@ -115,13 +116,18 @@ def run_limiter(events, gap_s):
     return now, len(sleeps)
 
 
-def test_backlog_is_limited_to_max_per_second():
-    seconds, _ = run_limiter(events=5000, gap_s=0.0001)
-    assert 9 <= seconds <= 10.1  # 5,000건이면 약 10초
+def test_long_backlog_is_limited_after_burst():
+    seconds, _ = run_limiter(events=11_000, gap_s=0.0001, burst=1000)
+    assert 19 <= seconds <= 21  # 처음 1,000건은 바로, 나머지 10,000건은 초당 500건
+
+
+def test_short_burst_passes_without_waiting():
+    _, sleeps = run_limiter(events=40_000, gap_s=1 / 1000, burst=RECEIVE_BURST)
+    assert sleeps == 0
 
 
 def test_live_traffic_is_not_delayed():
-    _, sleeps = run_limiter(events=1000, gap_s=1 / 80)
+    _, sleeps = run_limiter(events=1000, gap_s=1 / 80, burst=10)
     assert sleeps == 0
 
 
