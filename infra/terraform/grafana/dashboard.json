@@ -1,6 +1,6 @@
 {
   "uid": "bluesky-pipeline",
-  "title": "Bluesky 파이프라인",
+  "title": "Bluesky Stream Platform",
   "tags": [
     "bluesky"
   ],
@@ -15,8 +15,8 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "신선도 (최근 7일)",
-      "description": "새 게시물 중 30초 안에 저장된 비율. 목표 97% (ADR-015)",
+      "title": "Freshness (last 7 days)",
+      "description": "Share of new posts stored in PostgreSQL within 30 seconds. Target 97% (ADR-015)",
       "datasource": {
         "type": "prometheus",
         "uid": "grafanacloud-prom"
@@ -74,8 +74,8 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "수집 (최근 7일)",
-      "description": "Kafka에 1건 이상 저장된 분의 비율. 지표가 없는 분은 실패로 세므로, 지표를 모은 지 7일이 안 됐으면 낮게 나온다. 목표 97% (ADR-015)",
+      "title": "Ingestion (last 7 days)",
+      "description": "Share of minutes with at least one message stored in Kafka. Minutes without metrics count as failures, so this reads low until 7 days of metrics exist. Target 97% (ADR-015)",
       "datasource": {
         "type": "prometheus",
         "uid": "grafanacloud-prom"
@@ -133,8 +133,8 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "유실 기록 (최근 7일)",
-      "description": "ingest_gaps에 남긴 유실의 수. 재시작 직후의 유실은 빠질 수 있어 정확한 값은 DB의 ingest_gaps에서 본다",
+      "title": "Data loss recorded (last 7 days)",
+      "description": "Losses written to the ingest_gaps table. Losses right after a restart can be missed here; the table has the exact record",
       "datasource": {
         "type": "prometheus",
         "uid": "grafanacloud-prom"
@@ -192,8 +192,8 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "마지막 저장 이벤트의 나이",
-      "description": "20분을 넘으면 '저장이 멈춤' 알림이 온다",
+      "title": "Age of last stored event",
+      "description": "Above 20 minutes, the 'loading stopped' alert fires",
       "datasource": {
         "type": "prometheus",
         "uid": "grafanacloud-prom"
@@ -255,8 +255,8 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "초당 이벤트",
-      "description": "Jetstream에서 받은 수, Kafka에 저장된 수, DB에 커밋한 수. 세 선이 벌어지면 그 사이가 밀리는 중이다",
+      "title": "Events per second",
+      "description": "Received from Jetstream, stored in Kafka, committed to PostgreSQL. If the lines spread apart, the step between them is falling behind",
       "datasource": {
         "type": "prometheus",
         "uid": "grafanacloud-prom"
@@ -298,7 +298,7 @@
             "uid": "grafanacloud-prom"
           },
           "expr": "sum(rate(jetstream_events_total[5m]))",
-          "legendFormat": "받음"
+          "legendFormat": "Received"
         },
         {
           "refId": "B",
@@ -307,7 +307,7 @@
             "uid": "grafanacloud-prom"
           },
           "expr": "sum(rate(jetstream_kafka_acks_total{topic=\"jetstream.events\"}[5m]))",
-          "legendFormat": "Kafka 저장"
+          "legendFormat": "Stored in Kafka"
         },
         {
           "refId": "C",
@@ -316,15 +316,15 @@
             "uid": "grafanacloud-prom"
           },
           "expr": "sum(rate(consumer_events_total[5m]))",
-          "legendFormat": "DB 커밋"
+          "legendFormat": "Committed to PostgreSQL"
         }
       ]
     },
     {
       "id": 6,
       "type": "timeseries",
-      "title": "게시물이 저장되기까지 걸린 시간",
-      "description": "점선은 SLO 기준 30초",
+      "title": "Time from post to PostgreSQL",
+      "description": "The dashed line is the 30-second SLO threshold",
       "datasource": {
         "type": "prometheus",
         "uid": "grafanacloud-prom"
@@ -407,8 +407,8 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "consumer lag",
-      "description": "Kafka에 있고 아직 커밋하지 않은 메시지 수",
+      "title": "Consumer lag",
+      "description": "Messages in Kafka not yet committed to PostgreSQL",
       "datasource": {
         "type": "prometheus",
         "uid": "grafanacloud-prom"
@@ -450,15 +450,15 @@
             "uid": "grafanacloud-prom"
           },
           "expr": "sum by (partition) (consumer_lag)",
-          "legendFormat": "파티션 {{partition}}"
+          "legendFormat": "Partition {{partition}}"
         }
       ]
     },
     {
       "id": 8,
       "type": "timeseries",
-      "title": "실시간보다 뒤처진 정도",
-      "description": "마지막 이벤트가 몇 초 전 것인지. 점선은 알림 기준 20분",
+      "title": "Delay behind real time",
+      "description": "Age of the latest event. The dashed line is the 20-minute alert threshold",
       "datasource": {
         "type": "prometheus",
         "uid": "grafanacloud-prom"
@@ -516,7 +516,7 @@
             "uid": "grafanacloud-prom"
           },
           "expr": "max(jetstream_last_event_age_seconds)",
-          "legendFormat": "받은 이벤트"
+          "legendFormat": "Last received"
         },
         {
           "refId": "B",
@@ -525,15 +525,15 @@
             "uid": "grafanacloud-prom"
           },
           "expr": "max(consumer_last_event_age_seconds)",
-          "legendFormat": "저장한 이벤트"
+          "legendFormat": "Last stored"
         }
       ]
     },
     {
       "id": 9,
       "type": "timeseries",
-      "title": "연결 끊김과 배치 실패 (5분 합)",
-      "description": "Jetstream 연결이 끊긴 횟수, 롤백하고 다시 읽은 배치 수",
+      "title": "Disconnects and failed batches (5 min)",
+      "description": "Jetstream disconnects, and batches rolled back and read again",
       "datasource": {
         "type": "prometheus",
         "uid": "grafanacloud-prom"
@@ -575,7 +575,7 @@
             "uid": "grafanacloud-prom"
           },
           "expr": "sum(increase(jetstream_disconnects_total[5m]))",
-          "legendFormat": "연결 끊김"
+          "legendFormat": "Disconnects"
         },
         {
           "refId": "B",
@@ -584,15 +584,15 @@
             "uid": "grafanacloud-prom"
           },
           "expr": "sum(increase(consumer_batch_failures_total[5m]))",
-          "legendFormat": "배치 실패"
+          "legendFormat": "Failed batches"
         }
       ]
     },
     {
       "id": 10,
       "type": "timeseries",
-      "title": "DLQ로 보낸 메시지 (5분 합)",
-      "description": "스키마 검증에 실패해 jetstream.dlq로 보낸 수",
+      "title": "Messages sent to DLQ (5 min)",
+      "description": "Messages that failed schema validation and went to jetstream.dlq",
       "datasource": {
         "type": "prometheus",
         "uid": "grafanacloud-prom"
@@ -650,8 +650,8 @@
     {
       "id": 11,
       "type": "timeseries",
-      "title": "배치 커밋 시간",
-      "description": "배치 하나를 DB에 커밋하는 데 걸린 시간",
+      "title": "Batch commit time",
+      "description": "Time to commit one batch to PostgreSQL",
       "datasource": {
         "type": "prometheus",
         "uid": "grafanacloud-prom"
