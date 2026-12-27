@@ -60,12 +60,13 @@
 
 지표가 Grafana에 **30분 넘게 들어온 뒤** apply한다. 지표가 없던 시간도 수집 실패로 세므로, 그 전에 적용하면 실제 문제가 없어도 알림 메일이 온다.
 
-1. Grafana 왼쪽 메뉴 → Administration → Users and access → **Service accounts**에서 역할이 **Editor**인 계정을 만들고 토큰을 만든다. 만료는 1일로 둔다. apply할 때만 쓰므로 어디에도 저장하지 않는다.
+1. Grafana 왼쪽 메뉴 → Administration → Users and access → **Service accounts**에서 역할이 **Admin**인 계정을 만들고 토큰을 만든다. Editor로는 Terraform이 만든 폴더를 다시 읽지 못하고 403이 났다(2026-12-27). 만료는 1일로 두고, 어디에도 저장하지 않으며, apply가 끝나면 서비스 계정을 지운다.
 2. 저장소 폴더에서 실행한다(Git Bash). 토큰은 셸 기록에 남지 않게 `read`로 받는다.
    ```
    cp infra/terraform/main/backend.hcl infra/terraform/grafana/backend.hcl
    cp infra/terraform/grafana/terraform.tfvars.example infra/terraform/grafana/terraform.tfvars   # 메일 채우기
    export GRAFANA_URL=https://<스택 이름>.grafana.net
+   export GRAFANA_STACK_ID=<스택 번호>   # grafana.com 스택 화면의 Instance ID. 없으면 메일 수신자에서 403
    read -rsp "토큰: " GRAFANA_AUTH && export GRAFANA_AUTH
    terraform -chdir=infra/terraform/grafana init -backend-config=backend.hcl
    terraform -chdir=infra/terraform/grafana plan      # 처음에는 4 to add
