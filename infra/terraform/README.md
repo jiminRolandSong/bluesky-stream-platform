@@ -6,7 +6,7 @@
 |---|---|---|
 | `bootstrap/` | state 버킷 `bluesky-stream-tfstate-<계정 ID>` | 로컬 (한 번만 apply) |
 | `main/` | GitHub OIDC 역할 `bluesky-stream-ci`, Budgets `bluesky-stream-monthly`, 전용 VPC, EC2 Spot k3s 노드 + 데이터 EBS | S3 + 네이티브 잠금 |
-| `grafana/` | Grafana Cloud의 알림 8개, 메일 수신자, 대시보드 (ADR-015) | S3 + 네이티브 잠금 |
+| `grafana/` | Grafana Cloud의 알림 8개, 메일 수신자, 대시보드와 공개 링크 (ADR-015) | S3 + 네이티브 잠금 |
 
 ## 처음 한 번
 
@@ -69,11 +69,13 @@
    export GRAFANA_STACK_ID=<스택 번호>   # grafana.com 스택 화면의 Instance ID. 없으면 메일 수신자에서 403
    read -rsp "토큰: " GRAFANA_AUTH && export GRAFANA_AUTH
    terraform -chdir=infra/terraform/grafana init -backend-config=backend.hcl
-   terraform -chdir=infra/terraform/grafana plan      # 처음에는 4 to add
+   terraform -chdir=infra/terraform/grafana plan      # 처음에는 5 to add
    terraform -chdir=infra/terraform/grafana apply
    ```
 3. Grafana → Alerting → Contact points → `bluesky-email`에서 **Test**를 눌러 메일이 오는지 확인한다.
 4. 처음 `init`이 만든 `.terraform.lock.hcl`을 커밋한다.
+
+apply가 끝나면 `demo_path`가 나온다. `GRAFANA_URL` 뒤에 붙이면 로그인 없이 볼 수 있는 대시보드 주소다. 보는 사람은 읽기만 할 수 있다. 공개를 멈추려면 `main.tf`의 `is_enabled`를 `false`로 바꿔 apply한다.
 
 알림과 대시보드는 Grafana 화면에서 고치지 않는다. 고치면 다음 apply가 되돌린다.
 
