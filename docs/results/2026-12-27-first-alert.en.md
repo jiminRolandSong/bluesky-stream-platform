@@ -12,13 +12,14 @@
 | 11:33 | The alert condition starts being met (alerts not yet turned on) |
 | 11:37 | The 7 alert rules applied with Terraform |
 | 11:38:10 | First evaluation: "freshness budget burning slowly" fires. The other 6 are normal |
-| 11:39:02 | Grafana attempts to send the email. No delivery error |
+| 11:39:04 | The firing email (`[FIRING:1]`) reaches the inbox |
 | 11:41 | Last minute in which the condition is met |
+| 11:44:04 | The resolved email (`[RESOLVED]`) arrives |
 | 11:53 | PR #45 merged (the consumer writes in bulk) |
 | 12:06 | All 7 rules confirmed normal |
 
 - Condition: more than 18% of new posts took over 30 seconds to be stored, in both the last 6 hours and the last 30 minutes. From 11:33 to 11:41 the 30-minute value was 19.0 to 20.1%.
-- Whether the email reached the inbox is **not confirmed yet.**
+- The email arrived within about a minute of the rule firing. Both emails were found in the inbox, not in spam.
 
 ## Cause
 1. **6-hour value:** until 07:00 that day the pipeline was catching up after the [ingestion outage](2026-12-27-ingest-outage.en.md). The value was 55.8% at 11:38.
