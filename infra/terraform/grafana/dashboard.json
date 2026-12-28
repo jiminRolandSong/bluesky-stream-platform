@@ -75,7 +75,7 @@
       "id": 2,
       "type": "stat",
       "title": "Ingestion (last 7 days)",
-      "description": "Share of minutes with at least one message stored in Kafka. Minutes without metrics count as failures, so this reads low until 7 days of metrics exist. Target 97% (ADR-015)",
+      "description": "Share of minutes with at least one message stored in Kafka. Minutes without metrics count as failures, starting from the first metrics on 2026-12-27. Target 97% (ADR-015)",
       "datasource": {
         "type": "prometheus",
         "uid": "grafanacloud-prom"
@@ -123,7 +123,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "expr": "avg_over_time(((sum(increase(jetstream_kafka_acks_total{topic=\"jetstream.events\"}[2m])) or vector(0)) > bool 0)[7d:1m])",
+          "expr": "sum_over_time(((sum(increase(jetstream_kafka_acks_total{topic=\"jetstream.events\"}[2m])) or vector(0)) > bool 0)[7d:1m]) / clamp_max((vector(time()) - 1798341840) / 60, 7 * 24 * 60)",
           "legendFormat": "",
           "instant": true,
           "range": false
@@ -703,6 +703,72 @@
           },
           "expr": "histogram_quantile(0.95, sum by (le) (rate(consumer_batch_duration_seconds_bucket[5m])))",
           "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Disk used",
+      "description": "Node disks. Data holds PostgreSQL and Kafka and drops once a day when the oldest partition is deleted. The dashed line is the alert threshold",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "grafanacloud-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.88
+              }
+            ]
+          },
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "grafanacloud-prom"
+          },
+          "expr": "max by (mountpoint) (1 - system_filesystem_usage_bytes{state=\"free\"} / ignoring(state) sum without (state) (system_filesystem_usage_bytes))",
+          "legendFormat": "{{mountpoint}}"
         }
       ]
     }

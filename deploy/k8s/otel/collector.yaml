@@ -58,6 +58,12 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /etc/otel
+            - name: disk-data
+              mountPath: /disk/data
+              readOnly: true
+            - name: disk-root
+              mountPath: /disk/root
+              readOnly: true
           resources:
             requests:
               cpu: 20m
@@ -68,3 +74,13 @@ spec:
         - name: config
           configMap:
             name: otel-collector-config
+        # 빈 폴더지만 그 폴더가 있는 디스크 전체의 사용량을 알려 준다.
+        # /var/lib/rancher를 그대로 마운트하면 k3s 인증서와 DB 파일까지 보이므로 하지 않는다.
+        - name: disk-data
+          hostPath:
+            path: /var/lib/rancher/disk-probe
+            type: DirectoryOrCreate
+        - name: disk-root
+          hostPath:
+            path: /var/lib/disk-probe
+            type: DirectoryOrCreate

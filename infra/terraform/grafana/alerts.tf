@@ -31,8 +31,8 @@ locals {
       title = "지표가 끊김"
       # 적재한 적이 없는 consumer는 last_event_age를 내보내지 않는다. 그래서 저장이 멈춘 채
       # consumer가 재시작해 위의 "저장 멈춤"이 못 보는 경우도 여기서 잡힌다.
-      expr    = "absent_over_time(jetstream_connected[20m]) or absent_over_time(consumer_last_event_age_seconds[20m])"
-      summary = "producer나 consumer의 지표가 20분 동안 없다. 노드가 꺼졌거나, 프로그램이 반복해서 죽거나, Collector가 멈췄다."
+      expr    = "absent_over_time(jetstream_connected[20m]) or absent_over_time(consumer_last_event_age_seconds[20m]) or absent_over_time(system_filesystem_usage_bytes[20m])"
+      summary = "producer, consumer, 디스크 중 하나의 지표가 20분 동안 없다. 노드가 꺼졌거나, 프로그램이 반복해서 죽거나, Collector가 멈췄다."
       check   = "EC2에서 노드가 켜져 있는지 먼저 본다. 켜져 있으면 kubectl -n bluesky get pods 로 어느 파드가 문제인지 본다."
     }
     data-loss = {
@@ -48,6 +48,14 @@ locals {
       EOT
       summary = "되돌릴 수 없는 유실이 ingest_gaps에 기록됐다."
       check   = "ingest_gaps의 새 행에서 구간과 사유를 보고, docs/results/에 원인을 남긴다."
+    }
+    disk-low = {
+      title = "디스크 부족"
+      # 파티션 삭제 직전의 가장 낮은 여유(약 11GB, 16%)보다 낮게 잡아 평소에는 울리지 않는다.
+      # 삭제가 실패하면 하루 9~13GB씩 차므로, 울린 뒤 다 찰 때까지 대략 반나절이 남는다.
+      expr    = "max by (mountpoint) (1 - system_filesystem_usage_bytes{state=\"free\"} / ignoring(state) sum without (state) (system_filesystem_usage_bytes)) > 0.88"
+      summary = "노드 디스크가 88% 넘게 찼다. mountpoint가 /disk/data면 DB와 Kafka, /disk/root면 OS 디스크다."
+      check   = "kubectl -n bluesky get jobs 에서 파티션 정리가 실패했는지 먼저 본다. 성공했으면 데이터가 평소보다 빨리 늘어난 것이다."
     }
     freshness-fast = {
       title   = "신선도 예산을 빠르게 씀"
