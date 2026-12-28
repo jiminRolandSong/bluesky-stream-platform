@@ -6,7 +6,8 @@ A real-time pipeline that ingests Bluesky Jetstream events through Kafka into Po
 built to show operating skills: cursor/offset design for near-exactly-once loading, SLOs and alerts,
 PostgreSQL partitioning and indexing, and recorded fault-injection tests.
 
-> Status: **Phase 2 (cloud operation)**. The pipeline has run on a k3s node on EC2 since 2026-12-20, deployed by GitHub Actions (ADR-014).
+> Status: **Phase 3 (observability and SLOs)**. The pipeline has run on a k3s node on EC2 since 2026-12-20, deployed by GitHub Actions (ADR-014).
+> Phase 3: [SLOs](docs/adr/015-slo-error-budget.en.md), [the first real burn-rate alert](docs/results/2026-12-27-first-alert.en.md), [alert runbook](docs/runbooks/alerts.en.md).
 > Phase 2 results: 72-hour runs, [first (failed)](docs/results/2026-12-23-phase2-72h.en.md) and [second (passed)](docs/results/2026-12-26-phase2-72h.en.md). Afterwards, a [9h 38m ingestion outage and its recovery](docs/results/2026-12-27-ingest-outage.en.md).
 > Phase 1 results: [kind end-to-end test](docs/results/2026-12-19-phase1-kind-e2e.en.md), [likes volume and rev across regions](docs/results/2026-12-26-phase1-volume-rev.en.md). Decisions: [ADRs](docs/adr/README.md).
 
