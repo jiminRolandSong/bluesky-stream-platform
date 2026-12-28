@@ -63,3 +63,4 @@
 ## Corrections
 - 2026-12-27: alerts and the dashboard are created with Terraform (`infra/terraform/grafana/`). This applies the rule that cloud resources are created only with Terraform (CLAUDE.md §8) to Grafana as well. A person creates the Grafana token used for apply each time, with a short expiry, and does not store it. CI therefore only runs validate, not plan.
 - 2026-12-27: the "loading stopped" alert is titled "저장이 멈춤" (saving stopped) in the email subject. The condition is unchanged.
+- 2026-12-28: added a **disk low** alert, which fires when a node disk (data or OS) is more than 88% full. The SLO metrics only get worse after a full disk has already stopped storage, so they give no early warning. 88% is above the highest usage expected just before a partition is dropped (estimated at about 84%) and will be adjusted to measurements.

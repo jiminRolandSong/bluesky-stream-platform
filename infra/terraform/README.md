@@ -6,7 +6,7 @@
 |---|---|---|
 | `bootstrap/` | state 버킷 `bluesky-stream-tfstate-<계정 ID>` | 로컬 (한 번만 apply) |
 | `main/` | GitHub OIDC 역할 `bluesky-stream-ci`, Budgets `bluesky-stream-monthly`, 전용 VPC, EC2 Spot k3s 노드 + 데이터 EBS | S3 + 네이티브 잠금 |
-| `grafana/` | Grafana Cloud의 알림 7개, 메일 수신자, 대시보드 (ADR-015) | S3 + 네이티브 잠금 |
+| `grafana/` | Grafana Cloud의 알림 8개, 메일 수신자, 대시보드 (ADR-015) | S3 + 네이티브 잠금 |
 
 ## 처음 한 번
 

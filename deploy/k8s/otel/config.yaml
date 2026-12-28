@@ -5,6 +5,20 @@ receivers:
     protocols:
       http:
         endpoint: 0.0.0.0:4318
+  # 노드 디스크의 남은 공간. 파티션 삭제가 한 번만 실패해도 데이터 디스크가 하루 이틀 안에 찬다.
+  # 디스크마다 빈 폴더 하나를 마운트해 읽는다 (collector.yaml). 디스크 안의 파일은 보이지 않는다.
+  host_metrics:
+    collection_interval: 1m
+    scrapers:
+      filesystem:
+        # 컨테이너 안에서는 마운트한 폴더가 가상 파일시스템으로 분류돼, 켜지 않으면 아무 값도 안 나온다.
+        include_virtual_filesystems: true
+        include_mount_points:
+          match_type: strict
+          mount_points: [/disk/data, /disk/root]
+        metrics:
+          system.filesystem.inodes.usage:
+            enabled: false
 
 processors:
   # 메모리가 차면 새 데이터를 거절한다. 파드 한도(128Mi)를 넘겨 OOMKilled되는 것보다 낫다.
@@ -31,7 +45,7 @@ service:
   extensions: [health_check]
   pipelines:
     metrics:
-      receivers: [otlp]
+      receivers: [otlp, host_metrics]
       processors: [memory_limiter]
       exporters: [otlp_http/grafana]
   telemetry:
