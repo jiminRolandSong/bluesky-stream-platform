@@ -7,6 +7,7 @@
 결과는 JSON 한 줄이다. 파이프라인 이벤트가 빠졌거나 롤업이 틀리면 1로 끝난다.
 """
 
+import asyncio
 import json
 import os
 import sys
@@ -29,24 +30,12 @@ KAFKA_CONFIG = {
 STOP_FILE = Path("/tmp/stop")  # failover.sh가 이 파일을 만들면 쓰기를 끝내고 검사로 넘어간다
 
 WRITE_INTERVAL_S = 0.2
-RETRY_WAIT_S = 0.2
 CATCH_UP_TIMEOUT_S = 300.0
 KAFKA_TIMEOUT_S = 30.0
 CHECK_BATCH = 500
-# 답이 없는 연결을 2초 만에 포기한다. 길게 두면 DB가 아니라 탐침의 대기 시간을 재게 된다.
-CONNECT_OPTIONS = {"connect_timeout": 2, "tcp_user_timeout": 2000, "autocommit": True}
-
-
-def connect() -> psycopg.Connection:
-    return psycopg.connect(DATABASE_URL, **CONNECT_OPTIONS)
-
-
-def connect_with_retry() -> psycopg.Connection:
-    while True:
-        try:
-            return connect()
-        except psycopg.OperationalError:
-            time.sleep(RETRY_WAIT_S)
+# 답이 없으면 2초 만에 포기하고 새로 붙는다. 길게 두면 DB가 아니라 탐침의 대기 시간을 재게 된다.
+# 서버가 얼어붙으면 커널은 계속 ack를 보내서 TCP 시간 제한으로는 알 수 없다. 여기서 직접 잰다.
+WRITE_TIMEOUT_S = 2.0
 
 
 def longest_gap(times: list[float]) -> tuple[float, float]:
@@ -56,25 +45,30 @@ def longest_gap(times: list[float]) -> tuple[float, float]:
     return start, length
 
 
-def write_until_stopped() -> tuple[dict[int, float], list[str]]:
+async def write_until_stopped() -> tuple[dict[int, float], list[str]]:
     """멈추라고 할 때까지 쓴다. (커밋 답을 받은 번호 → 시각, 만난 오류 종류)를 돌려준다."""
     acked: dict[int, float] = {}
     errors: list[str] = []
-    conn = connect_with_retry()
+    conn = None
     n = 0
     while not STOP_FILE.exists():
         # 실패한 번호는 다시 쓰지 않는다. 답만 못 받고 커밋됐을 수 있어 유실로도 세지 않는다.
         n += 1
         try:
-            conn.execute("INSERT INTO chaos_probe (n) VALUES (%s)", [n])
+            async with asyncio.timeout(WRITE_TIMEOUT_S):
+                if conn is None:
+                    conn = await psycopg.AsyncConnection.connect(DATABASE_URL, autocommit=True)
+                await conn.execute("INSERT INTO chaos_probe (n) VALUES (%s)", [n])
             acked[n] = time.time()
-        except psycopg.Error as exc:
+        except (psycopg.Error, TimeoutError) as exc:
             if type(exc).__name__ not in errors:
                 errors.append(type(exc).__name__)
-            conn.close()
-            conn = connect_with_retry()
-        time.sleep(WRITE_INTERVAL_S)
-    conn.close()
+            if conn is not None:
+                await conn.close()
+                conn = None
+        await asyncio.sleep(WRITE_INTERVAL_S)
+    if conn is not None:
+        await conn.close()
     return acked, errors
 
 
@@ -165,21 +159,21 @@ def rollup_difference(conn: psycopg.Connection, since: datetime) -> int:
 
 def main() -> int:
     since = datetime.now(UTC).replace(second=0, microsecond=0) - timedelta(minutes=1)
-    with connect() as conn:
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
         conn.execute("DROP TABLE IF EXISTS chaos_probe")
         conn.execute("CREATE TABLE chaos_probe (n bigint PRIMARY KEY)")
         starts = db_offsets(conn)
         gaps_before = conn.execute("SELECT count(*) FROM ingest_gaps").fetchone()[0]
     print("probe_ready", flush=True)
 
-    acked, errors = write_until_stopped()
+    acked, errors = asyncio.run(write_until_stopped())
 
     kafka = Consumer(KAFKA_CONFIG)
     ends = {
         p: kafka.get_watermark_offsets(TopicPartition(TOPIC, p), timeout=KAFKA_TIMEOUT_S)[1]
         for p in starts
     }
-    with connect_with_retry() as conn:
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
         catch_up_s = wait_until_stored(conn, ends)
         stored = {n for (n,) in conn.execute("SELECT n FROM chaos_probe").fetchall()}
         checked, missing = compare_kafka_with_db(conn, kafka, starts, ends)

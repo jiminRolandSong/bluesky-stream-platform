@@ -279,8 +279,11 @@ jobs:
       - name: primary 전환 (계획된 전환)
         run: bash chaos/failover.sh switchover
 
-      - name: primary 강제 삭제 (자동 failover)
-        run: bash chaos/failover.sh kill
+      - name: primary 파드 삭제 (자동 failover)
+        run: bash chaos/failover.sh delete
+
+      - name: primary 얼림 (응답 없는 DB)
+        run: bash chaos/failover.sh freeze
 
       - name: 전환 뒤 통합 검증
         run: |
