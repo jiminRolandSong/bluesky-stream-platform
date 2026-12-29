@@ -2,10 +2,9 @@
 
 from datetime import timedelta
 
-from test_consumer_batch import NOW, post, records
-
 from chaos.probe import event_key, longest_gap, missing_keys, rollup_difference
 from consumer.batch import process_batch
+from tests.test_consumer_batch import NOW, post, records
 
 SINCE = NOW - timedelta(minutes=2)
 

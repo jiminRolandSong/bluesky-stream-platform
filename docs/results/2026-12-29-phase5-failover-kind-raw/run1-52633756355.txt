@@ -1,0 +1,34 @@
+mode: switchover, primary: pg-1, replica: pg-2
+configmap/chaos-probe created
+pod/chaos-probe created
+pod/chaos-probe condition met
+start: 2026-12-29T23:15:18Z
+cluster.postgresql.cnpg.io/pg patched
++4s 새 primary: pg-2
++9s pg-1 이 replica로 복제 시작
+probe_ready
+probe_report {"write_outage_start": "2026-12-29T23:15:18.978895+00:00", "write_outage_s": 4.1, "probe_errors": ["AdminShutdown"], "probe_acked": 179, "probe_acked_but_lost": 0, "events_checked": 2168, "events_missing": 0, "events_missing_sample": [], "rollup_minutes_wrong": 0, "new_ingest_gaps": 0, "catch_up_after_stop_s": 1.0}
+== 앱 재시작 횟수 (누적) ==
+consumer-747776585d-w2djr 0
+producer-56dcb4c88b-7fp5w 0
+== consumer 로그 (DB 오류) ==
+{"ts": "2026-12-29T23:15:19.147877+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 51}
+{"ts": "2026-12-29T23:15:21.149434+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.133.74\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+OK
+mode: kill, primary: pg-2, replica: pg-1
+configmap/chaos-probe created
+pod/chaos-probe created
+pod/chaos-probe condition met
+start: 2026-12-29T23:16:04Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-2" force deleted from bluesky namespace
++3s 새 primary: pg-1
++8s pg-2 이 replica로 복제 시작
+probe_ready
+probe_report {"write_outage_start": "2026-12-29T23:16:04.414731+00:00", "write_outage_s": 3.6, "probe_errors": ["AdminShutdown"], "probe_acked": 175, "probe_acked_but_lost": 0, "events_checked": 1964, "events_missing": 0, "events_missing_sample": [], "rollup_minutes_wrong": 0, "new_ingest_gaps": 0, "catch_up_after_stop_s": 1.0}
+== 앱 재시작 횟수 (누적) ==
+consumer-747776585d-w2djr 0
+producer-56dcb4c88b-7fp5w 0
+== consumer 로그 (DB 오류) ==
+{"ts": "2026-12-29T23:16:06.437394+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.133.74\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+OK
