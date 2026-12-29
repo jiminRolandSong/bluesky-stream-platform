@@ -1,0 +1,3 @@
+# backend.hcl로 복사해서 계정 ID를 채운다. backend.hcl은 git에 올리지 않는다.
+# 값은 bootstrap의 output state_bucket_name.
+bucket = "bluesky-stream-tfstate-<계정 ID>"

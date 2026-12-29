@@ -49,6 +49,12 @@ jobs:
           terraform -chdir=infra/terraform/main init -backend=false -input=false
           terraform -chdir=infra/terraform/main validate
 
+      # plan은 하지 않는다. 리허설 때만 잠깐 만드는 서버라 평소에는 "만들 것 있음"이 정상이다.
+      - name: validate restore
+        run: |
+          terraform -chdir=infra/terraform/restore init -backend=false -input=false
+          terraform -chdir=infra/terraform/restore validate
+
       # plan은 하지 않는다. Grafana 토큰을 GitHub에 두지 않기 때문이다 (ADR-014 정정).
       - name: validate grafana
         run: |
@@ -176,6 +182,12 @@ jobs:
 
       - name: PostgreSQL 검증
         run: bash deploy/k8s/postgres/verify.sh
+
+      # 복구 매니페스트는 S3가 없어 실제로 돌리지 못한다. 오퍼레이터의 검사를 통과하는지만 본다 (Phase 5).
+      - name: 복구 매니페스트 검사 (deploy/restore)
+        run: |
+          sed 's/TARGET_TIME/2026-12-29T00:00:00Z/' deploy/restore/cluster.yaml \
+            | awk '/^---$/{f=1; next} f' | kubectl apply --dry-run=server -f -
 
       # 마이그레이션 파일을 primary 파드의 /run(쓰기 가능한 임시 볼륨. 루트 파일시스템은 읽기 전용)에
       # 복사해 그 안의 psql(19)로 실행한다.

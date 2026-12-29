@@ -75,7 +75,7 @@ consumer/         Kafka → PostgreSQL
 meter/            Jetstream 양·rev 측정 스크립트 (배포하지 않음)
 db/migrations/    손으로 쓴 SQL 마이그레이션 (순번 파일)
 deploy/k8s/       k3s·kind 매니페스트 (Kafka, CNPG Cluster, OTel Collector)
-infra/terraform/  AWS. bootstrap/(state 버킷), main/(운영 리소스), grafana/(알림·대시보드)
+infra/terraform/  AWS. bootstrap/(state 버킷), main/(운영 리소스), grafana/(알림·대시보드), restore/(PITR 리허설용 임시 서버)
 chaos/            장애 주입 + 유실·중복 검증 스크립트
 loadtest/         부하 테스트
 docs/adr/         설계 결정 기록
