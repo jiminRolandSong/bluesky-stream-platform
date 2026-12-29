@@ -1,0 +1,50 @@
+없음	1시간 인기 해시태그	42.3 ms
+없음	1시간 언어별 글 수	42.0 ms
+없음	5분 글 수	8.1 ms
+없음	계정의 최근 글 50개 (did)	140.4 ms
+없음	계정의 최근 글 50개 (uri 범위)	0.3 ms
+없음	해시태그 하나의 글	150.7 ms
+없음	인덱스 크기	0.0 MB
+없음	10만 행 저장	0.62 s, WAL 94 MB
+없음	10만 행 저장	0.56 s, WAL 94 MB
+없음	10만 행 저장	0.54 s, WAL 94 MB
+B-tree (rev_time)	1시간 인기 해시태그	42.2 ms
+B-tree (rev_time)	1시간 언어별 글 수	41.4 ms
+B-tree (rev_time)	5분 글 수	0.8 ms
+B-tree (rev_time)	계정의 최근 글 50개 (did)	133.5 ms
+B-tree (rev_time)	계정의 최근 글 50개 (uri 범위)	0.3 ms
+B-tree (rev_time)	해시태그 하나의 글	146.7 ms
+B-tree (rev_time)	인덱스 크기	25.9 MB
+B-tree (rev_time)	10만 행 저장	0.68 s, WAL 99 MB
+B-tree (rev_time)	10만 행 저장	0.66 s, WAL 100 MB
+B-tree (rev_time)	10만 행 저장	0.62 s, WAL 100 MB
+BRIN (rev_time)	1시간 인기 해시태그	45.0 ms
+BRIN (rev_time)	1시간 언어별 글 수	42.8 ms
+BRIN (rev_time)	5분 글 수	8.7 ms
+BRIN (rev_time)	계정의 최근 글 50개 (did)	132.3 ms
+BRIN (rev_time)	계정의 최근 글 50개 (uri 범위)	0.4 ms
+BRIN (rev_time)	해시태그 하나의 글	149.7 ms
+BRIN (rev_time)	인덱스 크기	0.3 MB
+BRIN (rev_time)	10만 행 저장	0.60 s, WAL 94 MB
+BRIN (rev_time)	10만 행 저장	0.58 s, WAL 94 MB
+BRIN (rev_time)	10만 행 저장	0.57 s, WAL 94 MB
+B-tree (did, rev_time)	1시간 인기 해시태그	43.0 ms
+B-tree (did, rev_time)	1시간 언어별 글 수	42.4 ms
+B-tree (did, rev_time)	5분 글 수	3.9 ms
+B-tree (did, rev_time)	계정의 최근 글 50개 (did)	0.2 ms
+B-tree (did, rev_time)	계정의 최근 글 50개 (uri 범위)	0.4 ms
+B-tree (did, rev_time)	해시태그 하나의 글	167.8 ms
+B-tree (did, rev_time)	인덱스 크기	77.8 MB
+B-tree (did, rev_time)	10만 행 저장	0.97 s, WAL 109 MB
+B-tree (did, rev_time)	10만 행 저장	0.79 s, WAL 108 MB
+B-tree (did, rev_time)	10만 행 저장	0.75 s, WAL 108 MB
+GIN (hashtags)	1시간 인기 해시태그	42.5 ms
+GIN (hashtags)	1시간 언어별 글 수	41.5 ms
+GIN (hashtags)	5분 글 수	8.4 ms
+GIN (hashtags)	계정의 최근 글 50개 (did)	134.5 ms
+GIN (hashtags)	계정의 최근 글 50개 (uri 범위)	0.4 ms
+GIN (hashtags)	해시태그 하나의 글	0.3 ms
+GIN (hashtags)	인덱스 크기	11.5 MB
+GIN (hashtags)	10만 행 저장	0.68 s, WAL 109 MB
+GIN (hashtags)	10만 행 저장	0.62 s, WAL 110 MB
+GIN (hashtags)	10만 행 저장	0.67 s, WAL 111 MB
