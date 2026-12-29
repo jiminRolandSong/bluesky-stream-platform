@@ -54,6 +54,7 @@ Runtime: single-node k3s on one EC2 t4g.medium Spot instance (us-east-1)
 - Kafka = official `apache/kafka:4.4.0` image run directly as one StatefulSet (KRaft combined mode), no operator, topics via an idempotent Job, `flush.messages=1` so acks come after fsync (ADR-013)
 - Deploy = on push to main, image built on an arm64 runner goes to ECR; an OIDC deploy role (main only) applies to k3s through an SSM command. The node pulls from ECR with its instance role; no long-lived secrets, except one write-only Grafana token (ADR-014)
 - SLOs (28 days) = 97% of new posts stored within 30 seconds, ingestion in 97% of all minutes, zero loss. Burn-rate email alerts, values recorded weekly in `docs/results/` (ADR-015)
+- Indexes = primary key only on `post_events`. Time queries use partition pruning, account lookups use a `uri` range (ADR-016)
 
 Add later ADRs (013 onward) to this list as each is accepted in its phase.
 
