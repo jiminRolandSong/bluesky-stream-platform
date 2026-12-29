@@ -19,7 +19,7 @@
 | pg_partman | 검증된 도구 | CNPG 기본 이미지에 없을 수 있고, 손으로 쓴 함수보다 설명할 게 많음. Phase 4에서 비교 대상으로 둠 |
 
 ## 근거
-1. `DROP`은 메타데이터만 바꾸므로 bloat과 WAL이 거의 없다. Phase 4에서 `DELETE`와 숫자로 비교한다(GH Archive처럼 한 가지만 바꿔 측정).
+1. `DROP`은 메타데이터만 바꾸므로 bloat과 WAL이 거의 없다. 하루치 20만 행을 지울 때 WAL이 `DROP`은 2.5MB, `DELETE` + `VACUUM`은 367~418MB였다([비교 결과](../results/2026-12-29-phase4-drop-delete-repack.md)).
 2. `rev_time`은 서버가 발급한 시각이라 클라이언트가 넣는 `createdAt`보다 범위 밖 값이 드물다.
 3. 3일 보존과 30GB 디스크는 하루 볼륨 추정치(primary + replica 합쳐 2~4GB)에 맞춘 값이다.
 

@@ -19,7 +19,7 @@
 | pg_partman | Proven tool | May be missing from the default CNPG image, and has more to explain than a hand-written function. Kept as a Phase 4 comparison |
 
 ## Rationale
-1. `DROP` only changes metadata, so bloat and WAL are near zero. Phase 4 compares it with `DELETE` in numbers (changing one thing at a time, as in GH Archive).
+1. `DROP` only changes metadata, so bloat and WAL are near zero. Removing one day of 200,000 rows wrote 2.5MB of WAL with `DROP` and 367–418MB with `DELETE` + `VACUUM` ([comparison](../results/2026-12-29-phase4-drop-delete-repack.en.md)).
 2. `rev_time` is issued by the server, so out-of-range values are rarer than with the client-supplied `createdAt`.
 3. 3-day retention and a 30GB disk match the daily volume estimate (2–4GB for primary + replica together).
 
