@@ -1,4 +1,4 @@
-# 1시간마다 파티션을 만들고, 3일이 지난 파티션을 지운다 (ADR-009, db/migrations/004).
+# 1시간마다 앞으로 쓸 1시간 파티션을 만들고, 3일이 지난 파티션을 지운다 (ADR-009, db/migrations/006).
 # 멈추면 디스크가 찬다. 마지막 성공 시각: kubectl -n bluesky get cronjob partition-maintenance
 apiVersion: batch/v1
 kind: CronJob
