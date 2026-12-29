@@ -274,6 +274,19 @@ jobs:
           kubectl -n bluesky logs deploy/producer --tail=20
           kubectl -n bluesky logs deploy/consumer --tail=5
 
+      # 메모리를 잰 뒤에 한다. 파드가 새로 뜨면 메모리 값이 낮아진다.
+      # 끝날 때마다 두 인스턴스가 다시 복제 중이므로 이어서 돌릴 수 있다 (Phase 5).
+      - name: primary 전환 (계획된 전환)
+        run: bash chaos/failover.sh switchover
+
+      - name: primary 강제 삭제 (자동 failover)
+        run: bash chaos/failover.sh kill
+
+      - name: 전환 뒤 통합 검증
+        run: |
+          bash deploy/k8s/postgres/verify.sh
+          bash deploy/k8s/app/verify.sh
+
       - name: 실패 시 상태 출력
         if: failure()
         run: |
