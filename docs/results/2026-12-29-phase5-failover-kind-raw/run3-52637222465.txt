@@ -1,0 +1,72 @@
+mode: switchover, primary: pg-1, replica: pg-2
+configmap/chaos-probe created
+pod/chaos-probe created
+pod/chaos-probe condition met
+start: 2026-12-29T23:37:36Z
+cluster.postgresql.cnpg.io/pg patched
++3s 새 primary: pg-2
++7s consumer 저장 재개: yes
++9s pg-1 이 replica로 복제 시작
+probe_ready
+probe_report {"write_outage_start": "2026-12-29T23:37:36.335375+00:00", "write_outage_s": 4.3, "probe_errors": ["AdminShutdown", "OperationalError"], "probe_acked": 180, "probe_acked_but_lost": 0, "events_checked": 1902, "events_missing": 0, "events_missing_sample": [], "rollup_minutes_wrong": 0, "new_ingest_gaps": 0, "catch_up_after_stop_s": 1.0}
+== 앱 재시작 횟수 (누적) ==
+consumer-747776585d-4jswv 0
+producer-56dcb4c88b-8zmgg 0
+== consumer 로그 (DB 오류) ==
+{"ts": "2026-12-29T23:37:37.283694+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 50}
+{"ts": "2026-12-29T23:37:39.288367+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+OK
+mode: delete, primary: pg-2, replica: pg-1
+configmap/chaos-probe created
+pod/chaos-probe created
+pod/chaos-probe condition met
+start: 2026-12-29T23:38:22Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-2" force deleted from bluesky namespace
++18s 새 primary: pg-1
++19s consumer 저장 재개: yes
++22s pg-2 이 replica로 복제 시작
+probe_ready
+probe_report {"write_outage_start": "2026-12-29T23:38:22.355952+00:00", "write_outage_s": 18.0, "probe_errors": ["AdminShutdown", "OperationalError", "TimeoutError"], "probe_acked": 174, "probe_acked_but_lost": 0, "events_checked": 2451, "events_missing": 0, "events_missing_sample": [], "rollup_minutes_wrong": 0, "new_ingest_gaps": 0, "catch_up_after_stop_s": 1.0}
+== 앱 재시작 횟수 (누적) ==
+consumer-747776585d-4jswv 0
+producer-56dcb4c88b-8zmgg 0
+== consumer 로그 (DB 오류) ==
+{"ts": "2026-12-29T23:38:22.670801+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 26}
+{"ts": "2026-12-29T23:38:24.672512+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:38:26.674184+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:38:28.675699+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:38:30.677071+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:38:32.678572+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:38:34.680102+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:38:36.681534+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:38:38.683020+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+OK
+mode: freeze, primary: pg-1, replica: pg-2
+configmap/chaos-probe created
+pod/chaos-probe created
+pod/chaos-probe condition met
+start: 2026-12-29T23:39:21Z
++51s 새 primary: pg-2
++52s consumer 저장 재개: yes
++52s pg-1 을 녹인다
+ctr: no running task found: task 7b658b0bf7286f8c55acd59078bb2398fcc93b6f997451dab894a97655622882 not found
+이미 없어진 컨테이너: 7b658b0bf7286f8c55acd59078bb2398fcc93b6f997451dab894a97655622882
++57s pg-1 이 replica로 복제 시작
+probe_ready
+query cancellation failed: cancellation timeout expired
+query not terminated after cancellation: closing connection
+probe_report {"write_outage_start": "2026-12-29T23:39:21.400768+00:00", "write_outage_s": 51.4, "probe_errors": ["TimeoutError", "OperationalError"], "probe_acked": 183, "probe_acked_but_lost": 0, "events_checked": 4133, "events_missing": 0, "events_missing_sample": [], "rollup_minutes_wrong": 0, "new_ingest_gaps": 0, "catch_up_after_stop_s": 1.0}
+== 앱 재시작 횟수 (누적) ==
+consumer-747776585d-4jswv 0
+producer-56dcb4c88b-8zmgg 0
+== consumer 로그 (DB 오류) ==
+{"ts": "2026-12-29T23:39:57.168687+00:00", "event": "consumer_batch_failed", "error": "consuming input failed: server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\nserver closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.", "size": 35}
+{"ts": "2026-12-29T23:39:59.170264+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:40:01.171880+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:40:03.173305+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:40:05.174735+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:40:07.176297+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:40:09.178300+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-29T23:40:11.179845+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.191.175\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+OK
