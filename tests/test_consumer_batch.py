@@ -5,6 +5,7 @@
 
 import base64
 import json
+import random
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -92,6 +93,43 @@ def test_rollup_counts_only_new_rows(db):
     process_batch(db, records(post("b"), post("c"), start=2), DlqSink())  # b는 중복
     rollup = db.execute("SELECT operation, events FROM post_counts_minute").fetchall()
     assert rollup == [("create", 3)]
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_replays_in_any_batches_keep_rollup_exact(db, seed):
+    """장애 뒤처럼 앞 위치에서, 다른 크기의 배치로 다시 읽어도 롤업은 한 번 처리한 것과 같다."""
+    rng = random.Random(seed)
+    moments = [NOW - timedelta(minutes=rng.randrange(3)) for _ in range(60)]
+    events = records(
+        *(
+            post(f"r{i}", rng.choice(["create", "update", "delete"]), rev=tid(moment, i))
+            for i, moment in enumerate(moments)
+        )
+    )
+    process_batch(db, events, DlqSink())
+    expected = db.execute("SELECT * FROM post_counts_minute ORDER BY 1, 2").fetchall()
+    db.execute("TRUNCATE post_events, post_counts_minute, consumer_offsets")
+
+    position = 0
+    while position < len(events):
+        batch = events[position : position + rng.randint(1, 20)]
+        if rng.random() < 0.3:
+            # 커밋 직전에 실패한 배치. 아무것도 남지 않아야 하고, 같은 위치에서 다시 읽는다.
+            broken = Record(TOPIC, 0, batch[-1].offset + 1, b"not json")
+            with pytest.raises(RuntimeError):
+                process_batch(db, [*batch, broken], DlqSink(fail=True))
+            continue
+        process_batch(db, batch, DlqSink())
+        position += len(batch)
+        if rng.random() < 0.3:
+            position = rng.randrange(position)  # 저장된 위치보다 앞에서 다시 시작
+    # 운에 맡기지 않고, 마지막에 앞쪽부터 한 번은 꼭 다시 읽는다.
+    process_batch(db, events[rng.randrange(30) :], DlqSink())
+
+    assert db.execute("SELECT * FROM post_counts_minute ORDER BY 1, 2").fetchall() == expected
+    # 롤업은 이벤트 로그를 직접 센 값과도 같다.
+    counted = "SELECT date_trunc('minute', rev_time), operation, count(*) FROM post_events"
+    assert db.execute(f"{counted} GROUP BY 1, 2 ORDER BY 1, 2").fetchall() == expected
 
 
 def test_bad_message_goes_to_dlq_and_others_commit(db):
