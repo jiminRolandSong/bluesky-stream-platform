@@ -22,3 +22,4 @@ The Korean files are the source; the `.en.md` files are English translations.
 | ADR-013 | Kafka on K8s = official `apache/kafka` 4.4.0 image as a StatefulSet, no operator, fsync before ack | Accepted | [English](013-kafka-on-k8s-official-image.en.md) | [한국어](013-kafka-on-k8s-official-image.md) |
 | ADR-014 | App deploy = GitHub Actions → OIDC deploy role → SSM command applies to k3s; images in ECR via instance role | Accepted | [English](014-deploy-actions-ssm-ecr.en.md) | [한국어](014-deploy-actions-ssm-ecr.md) |
 | ADR-015 | SLOs = 97% freshness (30s), 97% ingestion, zero loss over 28 days; burn-rate email alerts | Accepted | [English](015-slo-error-budget.en.md) | [한국어](015-slo-error-budget.md) |
+| ADR-016 | Indexes on `post_events` = primary key only; partition pruning and `uri` ranges cover the main queries | Accepted | [English](016-post-events-indexes.en.md) | [한국어](016-post-events-indexes.md) |

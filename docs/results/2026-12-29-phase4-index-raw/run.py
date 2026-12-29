@@ -12,7 +12,8 @@ URL = os.environ["DATABASE_URL"]
 INDEXES = {
     "없음": None,
     "B-tree (rev_time)": "CREATE INDEX extra ON posts (rev_time)",
-    "BRIN (rev_time)": "CREATE INDEX extra ON posts USING brin (rev_time) WITH (pages_per_range = 32)",
+    "BRIN (rev_time)": "CREATE INDEX extra ON posts USING brin (rev_time)"
+    " WITH (pages_per_range = 32)",
     "B-tree (did, rev_time)": "CREATE INDEX extra ON posts (did, rev_time)",
     "GIN (hashtags)": "CREATE INDEX extra ON posts USING gin (hashtags)",
 }
@@ -20,7 +21,8 @@ HOUR = "rev_time >= '2026-12-01 05:00+00' AND rev_time < '2026-12-01 06:00+00'"
 QUERIES = {
     "1시간 인기 해시태그": f"SELECT tag, count(*) FROM posts, unnest(hashtags) tag WHERE {HOUR}"
     " GROUP BY tag ORDER BY 2 DESC LIMIT 10",
-    "1시간 언어별 글 수": f"SELECT lang, count(*) FROM posts, unnest(langs) lang WHERE {HOUR} GROUP BY lang",
+    "1시간 언어별 글 수": f"SELECT lang, count(*) FROM posts, unnest(langs) lang WHERE {HOUR}"
+    " GROUP BY lang",
     "5분 글 수": "SELECT count(*) FROM posts"
     " WHERE rev_time >= '2026-12-01 05:30+00' AND rev_time < '2026-12-01 05:35+00'",
     "계정의 최근 글 50개 (did)": "SELECT uri, record FROM posts WHERE did = '{did}'"
