@@ -1,0 +1,23 @@
+== run 1 / 1 ==
+scenario: postgres
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T08:50:12Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-1" force deleted from bluesky namespace
+storing again: 2026-12-30T08:50:19Z
+proof: primary pg-1 → pg-2
+shadow_ready
+shadow_report {"shadow_events": 64576, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 8.9, "max_delay_s": 12.9, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+OK
+failed: 0 / 1

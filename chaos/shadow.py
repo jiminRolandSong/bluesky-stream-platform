@@ -205,6 +205,7 @@ def main() -> int:
         "lost": len(lost),
         "lost_sample": [[seq, *shadow[seq]] for seq in lost[:5]],
         "in_dlq": len(in_dlq),
+        "kafka_events": len(in_kafka),
         # Kafka에 두 번 들어간 이벤트. 0보다 커도 정상이다. DB가 걸러 냈는지는 롤업으로 본다.
         "kafka_redelivered": len(in_kafka) - len(set(in_kafka)),
         **result,
