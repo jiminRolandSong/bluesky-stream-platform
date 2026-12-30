@@ -55,6 +55,7 @@ Runtime: single-node k3s on one EC2 t4g.medium Spot instance (us-east-1)
 - Deploy = on push to main, image built on an arm64 runner goes to ECR; an OIDC deploy role (main only) applies to k3s through an SSM command. The node pulls from ECR with its instance role; no long-lived secrets, except one write-only Grafana token (ADR-014)
 - SLOs (28 days) = 97% of new posts stored within 30 seconds, ingestion in 97% of all minutes, zero loss. Burn-rate email alerts, values recorded weekly in `docs/results/` (ADR-015)
 - Indexes = primary key only on `post_events`. Time queries use partition pruning, account lookups use a `uri` range (ADR-016)
+- Fault verification = event-by-event comparison with a separate shadow recorder, 10 CI runs + 1 production run per fault (a person approves each production run) (ADR-017)
 
 Add later ADRs (013 onward) to this list as each is accepted in its phase.
 

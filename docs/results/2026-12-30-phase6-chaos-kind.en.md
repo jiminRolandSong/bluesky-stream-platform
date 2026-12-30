@@ -35,7 +35,7 @@ This is a first run, once per scenario. It was measured on a kind cluster in Git
 - Events were arriving in a burst during the runs: about 65,000 in under a minute. Four separate clusters received similar numbers in the same period, so this is not a recorder error.
 
 ## What this does not prove
-- One success does not mean "always zero loss". The runs will be repeated once the number of repetitions is decided.
+- One success does not mean "always zero loss". Each fault will be run 10 times in CI and once in production ([ADR-017](../adr/017-chaos-verification.en.md)).
 - Posts whose `rev` carries a wrong time (such as 1970) are left out of the reference check. They are included in the loss check.
 - Times at production data size and on a `t4g.medium` were not measured.
 
