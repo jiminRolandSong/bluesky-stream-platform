@@ -1,0 +1,54 @@
+# S3 백업에서 새 클러스터를 특정 시각으로 복구한다 (Phase 5). 임시 서버에서만 쓴다.
+# ACCOUNT_ID와 TARGET_TIME은 chaos/pitr-restore.sh가 채운다.
+# 이 클러스터에는 WAL 아카이브를 켜지 않는다. 운영 백업 경로에 쓰면 백업이 망가진다.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: s3-backup
+  namespace: bluesky
+spec:
+  configuration:
+    destinationPath: s3://bluesky-stream-backup-ACCOUNT_ID/pg
+    s3Credentials:
+      inheritFromIAMRole: true
+    wal:
+      compression: gzip
+      # 하루치 WAL이 약 1,500개다. 하나씩 받으면 재생보다 받는 시간이 길어진다.
+      maxParallel: 8
+    data:
+      compression: gzip
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-restore
+  namespace: bluesky
+spec:
+  instances: 1
+  # 아래 값들은 운영(deploy/k8s/postgres/cluster.yaml)과 같아야 한다. max_connections가 더 작으면 재생이 멈춘다.
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 512Mi
+  postgresql:
+    parameters:
+      shared_buffers: 128MB
+      max_connections: "50"
+  storage:
+    size: 5Gi
+  bootstrap:
+    recovery:
+      source: production
+      # 오퍼레이터가 이 시각 전의 가장 가까운 베이스 백업을 고르고, 여기까지 WAL을 재생한다.
+      recoveryTarget:
+        targetTime: "TARGET_TIME"
+  externalClusters:
+    - name: production
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: s3-backup
+          serverName: pg
