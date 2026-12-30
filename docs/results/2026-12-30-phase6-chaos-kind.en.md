@@ -4,7 +4,7 @@
 
 **Result: five faults, one run each, with no lost events and no double counting.** The run did expose a problem: when the consumer is killed, storing stops for about 45 seconds. That is over the 30-second freshness SLO (ADR-015).
 
-This is a first run, once per scenario. It was measured on a kind cluster in GitHub Actions, not on the production server.
+The table below is a first run, once per scenario. Two more runs from the same day are under [Runs 2 and 3](#runs-2-and-3). They exposed one more problem: storing stopped for 139 seconds after the DB primary was deleted. It was measured on a kind cluster in GitHub Actions, not on the production server.
 
 ## Method
 - A shadow recorder (`chaos/shadow.py`) reads the same Jetstream separately from the pipeline and writes down the seq and key of every event. The key of a post is `(uri, rev)`.
@@ -33,6 +33,26 @@ This is a first run, once per scenario. It was measured on a kind cluster in Git
 - **When the producer dies, some events enter Kafka again.** The cursor is saved once a second, so everything after the last save is received again. 3,737 events went in twice, but the DB and the rollup counted them once.
 - **After the block was lifted, storing took about 40 seconds to resume.** The reconnect wait had grown in the meantime (ADR-003, 60 seconds at most).
 - Events were arriving in a burst during the runs: about 65,000 in under a minute. Four separate clusters received similar numbers in the same period, so this is not a recorder error.
+
+## Runs 2 and 3
+Run twice more on the same day, with no change to the app code. Lost events and wrong rollup minutes were all 0.
+
+| Run | Fault | Events compared | Lost | Wrong rollup minutes | Events that entered Kafka twice | Storing stopped for | Slowest store |
+|---|---|---|---|---|---|---|---|
+| 2 | producer `kill -9` | 1,792 | 0 | 0 | 29 | 2.0 s | 3.2 s |
+| 3 | producer `kill -9` | 1,786 | 0 | 0 | 3 | 2.0 s | 2.7 s |
+| 2 | consumer `kill -9` | 3,391 | 0 | 0 | 0 | 45.0 s | 45.2 s |
+| 3 | consumer `kill -9` | 97,206 | 0 | 0 | 0 | 46.0 s | 46.4 s |
+| 2 | Kafka pod force-deleted | 1,985 | 0 | 0 | 0 | 8.0 s | 8.1 s |
+| 3 | Kafka pod force-deleted | 1,782 | 0 | 0 | 0 | 6.0 s | 7.0 s |
+| 2 | Jetstream connection blocked for 5 minutes | 66,594 | 0 | 0 | 1 | 318.3 s | 319.5 s |
+| 3 | Jetstream connection blocked for 5 minutes | 206,638 | 0 | 0 | 684 | 343.9 s | 344.1 s |
+| 2 | DB primary pod force-deleted | 7,090 | 0 | 0 | 0 | **139.1** s | 139.5 s |
+| 3 | DB primary pod force-deleted | 1,707 | 0 | 0 | 0 | 6.0 s | 6.4 s |
+
+- Killing the consumer stopped storing for 45 to 46 seconds in all three runs.
+- **In run 2, deleting the DB primary stopped storing for 139 seconds.** We believe the consumer tried to reconnect to the address of the pod that was gone and waited out the default connect timeout (130 seconds in psycopg). In the work environment, connecting to an address that never answers gave up after 130.2 seconds. The consumer log from that run was not kept, so this is not directly confirmed. It happened in one of three runs, so it probably depends on timing at the moment of the disconnect.
+- Runs: [2](https://github.com/jiminRolandSong/bluesky-stream-platform/actions/runs/52716596793), [3](https://github.com/jiminRolandSong/bluesky-stream-platform/actions/runs/52717474889). The output is in the raw folder.
 
 ## What this does not prove
 - One success does not mean "always zero loss". Each fault will be run 10 times in CI and once in production ([ADR-017](../adr/017-chaos-verification.en.md)).

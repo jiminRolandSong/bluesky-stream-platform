@@ -1,0 +1,22 @@
+== run 1 / 1 ==
+scenario: jetstream
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T09:07:52Z
+storing again: 2026-12-30T09:13:37Z
+proof: {"ts": "2026-12-30T09:12:24.914632+00:00", "event": "jetstream_disconnected", "error": "TimeoutError('timed out during opening handshake')"}
+shadow_ready
+shadow_report {"shadow_events": 206638, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 207961, "kafka_redelivered": 684, "not_in_shadow": 0, "longest_store_gap_s": 343.9, "max_delay_s": 344.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+OK
+failed: 0 / 1
