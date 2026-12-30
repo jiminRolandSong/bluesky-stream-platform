@@ -23,3 +23,4 @@ The Korean files are the source; the `.en.md` files are English translations.
 | ADR-014 | App deploy = GitHub Actions → OIDC deploy role → SSM command applies to k3s; images in ECR via instance role | Accepted | [English](014-deploy-actions-ssm-ecr.en.md) | [한국어](014-deploy-actions-ssm-ecr.md) |
 | ADR-015 | SLOs = 97% freshness (30s), 97% ingestion, zero loss over 28 days; burn-rate email alerts | Accepted | [English](015-slo-error-budget.en.md) | [한국어](015-slo-error-budget.md) |
 | ADR-016 | Indexes on `post_events` = primary key only; partition pruning and `uri` ranges cover the main queries | Accepted | [English](016-post-events-indexes.en.md) | [한국어](016-post-events-indexes.md) |
+| ADR-017 | Fault verification = shadow recorder compared event by event; 10 CI runs + 1 production run per fault | Accepted | [English](017-chaos-verification.en.md) | [한국어](017-chaos-verification.md) |

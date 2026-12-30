@@ -1,0 +1,69 @@
+# 장애 주입 실험 (CLAUDE.md §10 Phase 6). 시나리오마다 새 kind 클러스터에서 따로 돈다.
+# - PR: 파이프라인이나 실험 코드가 바뀌면 시나리오마다 한 번.
+# - 수동 실행: 반복 횟수를 정한다. 한 번이라도 실패하면 잡이 실패하고, 나머지 회차는 계속 돈다.
+
+name: chaos
+
+on:
+  pull_request:
+    paths: ["chaos/**", "producer/**", "consumer/**", "common/**", "db/**", ".github/workflows/chaos.yml"]
+  workflow_dispatch:
+    inputs:
+      repeat:
+        description: 시나리오마다 반복할 횟수
+        default: "10"
+
+permissions:
+  contents: read
+
+jobs:
+  inject:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [producer, consumer, kafka, jetstream, postgres]
+    env:
+      KIND_VERSION: v0.33.0
+      SCENARIO: ${{ matrix.scenario }}
+      REPEAT: ${{ inputs.repeat || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: kind 설치
+        run: |
+          curl -fsSLo kind "https://github.com/kubernetes-sigs/kind/releases/download/${KIND_VERSION}/kind-linux-amd64"
+          chmod +x kind && sudo mv kind /usr/local/bin/kind
+      - name: 클러스터와 앱 띄우기
+        run: bash chaos/kind-up.sh
+
+      # 실패한 회차도 로그에 남기고 다음 회차로 간다 (CLAUDE.md §4-6).
+      - name: 장애 주입
+        run: |
+          for i in $(seq "$REPEAT"); do
+            echo "== run $i / $REPEAT =="
+            bash chaos/inject.sh "$SCENARIO" || echo "FAILED RUN $i"
+          done 2>&1 | tee chaos.log
+          failed=$(grep -c '^FAILED RUN' chaos.log || true)
+          echo "failed: $failed / $REPEAT"
+          [ "$failed" = 0 ]
+
+      - name: 결과 요약
+        if: always()
+        run: |
+          { echo "### $SCENARIO"; echo '```'; grep -E '^(== run|fault|storing|proof|shadow_report|FAIL|OK)' chaos.log; echo '```'; } \
+            >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chaos-${{ matrix.scenario }}
+          path: chaos.log
+
+      - name: 실패 시 상태 출력
+        if: failure()
+        run: |
+          kubectl -n bluesky get pods -o wide || true
+          kubectl -n bluesky logs deploy/producer --tail=100 || true
+          kubectl -n bluesky logs deploy/consumer --tail=100 || true
+          kubectl -n bluesky logs kafka-0 --tail=100 || true
