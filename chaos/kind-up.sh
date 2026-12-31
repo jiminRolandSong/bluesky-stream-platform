@@ -7,7 +7,7 @@ NS=bluesky
 kind create cluster --name bluesky --wait 120s
 if [ "${SCENARIO:-}" = disk-full ]; then
   # 운영처럼 DB와 Kafka가 크기가 정해진 디스크 하나를 함께 쓰게 한다. 제한이 없으면 러너의 디스크를 채우게 된다.
-  docker exec bluesky-control-plane mount -t tmpfs -o size=4g tmpfs /var/local-path-provisioner
+  docker exec bluesky-control-plane mount --mkdir -t tmpfs -o size=4g tmpfs /var/local-path-provisioner
 fi
 bash deploy/k8s/install-operators.sh
 kubectl apply -k deploy/k8s
