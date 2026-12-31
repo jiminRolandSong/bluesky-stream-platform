@@ -207,7 +207,7 @@ done
 k logs chaos-shadow
 echo "== 앱 로그 (끊김과 재시도) =="
 for app in producer consumer; do
-  k logs "deploy/$app" | grep -E 'disconnected|failed|error|assigned|Traceback' | tail -20 || true
+  k logs "deploy/$app" | grep -E '^\{.*(disconnected|failed|error|assigned)|^Traceback' | tail -20 || true
 done
 if [ "$SCENARIO" = replica-lag-bug ]; then
   # 여기서 유실을 못 잡으면 replica-lag의 "유실 0"도 믿을 수 없다.
