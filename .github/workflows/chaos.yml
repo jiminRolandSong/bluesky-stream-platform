@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [producer, consumer, kafka, jetstream, postgres]
+        scenario: [producer, consumer, kafka, jetstream, postgres, replica-lag, replica-lag-bug]
     env:
       KIND_VERSION: v0.33.0
       SCENARIO: ${{ matrix.scenario }}
