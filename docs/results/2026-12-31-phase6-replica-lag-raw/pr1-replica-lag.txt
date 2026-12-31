@@ -1,0 +1,34 @@
+== run 1 / 1 ==
+scenario: replica-lag
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T08:08:45Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-1" force deleted from bluesky namespace
+storing again: 2026-12-31T08:09:10Z
+proof: primary pg-1 → pg-2, replica가 못 받은 메시지 709건 이상
+shadow_ready
+shadow_report {"shadow_events": 2180, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2281, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 23.3, "max_delay_s": 24.5, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T08:09:07.243294+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-31T08:09:08.248014+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.42.241\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 0.91s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.80s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 3.74s.
+{"ts": "2026-12-31T08:07:41.295557+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.00s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.66s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 3.87s.
+{"ts": "2026-12-31T08:09:06.833435+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 32}
+OK
+failed: 0 / 1

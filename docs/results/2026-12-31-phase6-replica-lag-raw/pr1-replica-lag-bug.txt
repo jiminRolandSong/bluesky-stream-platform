@@ -1,0 +1,35 @@
+== run 1 / 1 ==
+scenario: replica-lag-bug
+cluster.postgresql.cnpg.io/pg condition met
+configmap/chaos-consumer created
+deployment.apps/consumer patched
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T08:07:54Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-1" force deleted from bluesky namespace
+storing again: 2026-12-31T08:08:19Z
+proof: primary pg-1 → pg-2, replica가 못 받은 메시지 685건 이상
+shadow_ready
+shadow_report {"shadow_events": 2179, "shadow_reconnects": 0, "lost": 685, "lost_sample": [[30293211761, "post", "at://did:plc:2keyficu7dow4lmxi7bboveu/app.bsky.feed.post/3n5xa4nskzc2h", "3n5xa4o75kw2o"], [30293211774, "post", "at://did:plc:qk7joopihs36m5mh2vjcd3v7/app.bsky.feed.post/3n5xa4o47mc2a", "3n5xa4ob3hr2s"], [30293211781, "post", "at://did:plc:zesbffpg6gtr5trvtykr2b2a/app.bsky.feed.post/3n5xa4o5tek2s", "3n5xa4ofwtg2i"], [30293211790, "post", "at://did:plc:wwzea32lbtqrveduk7owcnwk/app.bsky.feed.post/3n5sscz5ipc2d", "3n5xa4ohmtz2y"], [30293211795, "post", "at://did:plc:mczpuohjhowtlcwadhqk5p3h/app.bsky.feed.post/3n5xa4nj2dc26", "3n5xa4nqfcv2w"]], "in_dlq": 0, "kafka_events": 2235, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 24.1, "max_delay_s": 4.2, "rollup_minutes_wrong": 0, "new_ingest_gaps": 3}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T08:08:16.254222+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-31T08:08:17.257424+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.24.186\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.11s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.83s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 4.33s.
+{"ts": "2026-12-31T08:08:16.060801+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 28}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.09s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 2.10s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 4.36s.
+OK
+failed: 0 / 1

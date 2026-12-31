@@ -5,14 +5,17 @@
 #   bash chaos/inject.sh kafka           브로커 파드를 유예 없이 삭제
 #   bash chaos/inject.sh jetstream 300   producer와 Jetstream 사이를 300초 동안 끊는다
 #   bash chaos/inject.sh postgres        primary 파드를 유예 없이 삭제 (자동 failover)
+#   bash chaos/inject.sh replica-lag     복제를 끊어 replica를 뒤처지게 한 뒤 primary를 삭제한다. 커밋이 사라진다
+#   bash chaos/inject.sh replica-lag-bug 같은 장애를 일부러 틀린 consumer로 낸다. 유실이 나와야 성공이다
 # kind 전용이다. 노드(도커 컨테이너)에 직접 명령을 보낸다.
 # 장애가 실제로 나지 않았거나, 유실이나 틀린 롤업이 있으면 0이 아닌 코드로 끝난다.
 set -euo pipefail
 
-SCENARIO=${1:?producer, consumer, kafka, jetstream, postgres 중 하나}
+SCENARIO=${1:?producer, consumer, kafka, jetstream, postgres, replica-lag, replica-lag-bug 중 하나}
 BLOCK_S=${2:-300}
 NS=bluesky
 NODE=bluesky-control-plane
+LAG_S=20             # primary를 지우기 전에 복제를 끊어 두는 시간
 SETTLE_S=20          # 장애 전과 회복 뒤에 정상 상태로 받는 시간
 RESUME_TIMEOUT_S=300 # 장애가 끝난 뒤 DB 저장이 다시 시작될 때까지
 
@@ -23,11 +26,14 @@ pod() { k get pod -l "$1" -o jsonpath="{.items[0].$2}"; }
 
 # 데이터와 같은 트랜잭션에서 저장하는 값이라, 커지면 저장이 되고 있다는 뜻이다 (ADR-007).
 # primary가 바뀌는 중이면 빈 값이 나온다.
+offsets_on() {
+  k exec "$1" -c postgres -- psql -U postgres -d bluesky -tAc \
+    "SELECT sum(next_offset) FROM consumer_offsets" 2> /dev/null
+}
 offsets() {
   local primary
   primary=$(pod "cnpg.io/cluster=pg,cnpg.io/instanceRole=primary" metadata.name 2> /dev/null) || return 0
-  k exec "$primary" -c postgres -- psql -U postgres -d bluesky -tAc \
-    "SELECT sum(next_offset) FROM consumer_offsets" 2> /dev/null || true
+  offsets_on "$primary" || true
 }
 wait_storing() {
   local before="" now deadline=$((SECONDS + RESUME_TIMEOUT_S))
@@ -40,15 +46,21 @@ wait_storing() {
   done
 }
 
-# 나가는 쪽과 들어오는 쪽을 모두 버린다. 거절(RST)이 아니라 응답이 없는 상태라 더 늦게 알아챈다.
-blocked_ip=""
-firewall() {
-  docker exec "$NODE" iptables "$1" FORWARD -s "$blocked_ip" -p tcp --dport 443 -j DROP
-  docker exec "$NODE" iptables "$1" FORWARD -d "$blocked_ip" -p tcp --sport 443 -j DROP
+# 노드에서 패킷을 버린다. 거절(RST)이 아니라 응답이 없는 상태라 더 늦게 알아챈다.
+# 규칙마다 나가는 쪽과 들어오는 쪽을 따로 넣는다. 한쪽만 막으면 이미 보낸 데이터가 계속 들어온다.
+blocked=()
+block() {
+  # shellcheck disable=SC2086  # 규칙 문자열을 낱말로 나눠야 한다
+  docker exec "$NODE" iptables -I FORWARD -p tcp $1 -j DROP
+  blocked+=("$1")
 }
 unblock() {
-  [ -z "$blocked_ip" ] || firewall -D
-  blocked_ip=""
+  local rule
+  for rule in "${blocked[@]}"; do
+    # shellcheck disable=SC2086
+    docker exec "$NODE" iptables -D FORWARD -p tcp $rule -j DROP
+  done
+  blocked=()
 }
 cleanup() {
   unblock
@@ -64,8 +76,27 @@ kill_container() {
   docker exec "$NODE" ctr -n k8s.io task kill --signal SIGKILL "${id#containerd://}"
 }
 
+# primary 파드를 유예 없이 지우고 새 primary가 정해질 때까지 기다린다. old와 new에 이름을 남긴다.
+lose_primary() {
+  local deadline=$((SECONDS + RESUME_TIMEOUT_S))
+  old=$(k get cluster pg -o jsonpath='{.status.currentPrimary}')
+  k delete pod "$old" --grace-period=0 --force
+  until new=$(k get cluster pg -o jsonpath='{.status.currentPrimary}') && [ "$new" != "$old" ]; do
+    [ "$SECONDS" -lt "$deadline" ] || fail "새 primary가 생기지 않음"
+    sleep 1
+  done
+}
+
 echo "scenario: $SCENARIO"
 k wait --for=condition=Ready cluster/pg --timeout=300s
+if [ "$SCENARIO" = replica-lag-bug ]; then
+  # 되돌리지 않는다. 이 시나리오의 클러스터는 다른 시나리오와 나눠 쓰지 않는다.
+  k create configmap chaos-consumer --from-file=kafka_offset_consumer.py --dry-run=client -o yaml | k apply -f -
+  k patch deploy consumer -p '{"spec": {"template": {"spec": {
+    "containers": [{"name": "consumer", "command": ["python", "-m", "chaos.kafka_offset_consumer"],
+                    "volumeMounts": [{"name": "chaos", "mountPath": "/app/chaos"}]}],
+    "volumes": [{"name": "chaos", "configMap": {"name": "chaos-consumer"}}]}}}}'
+fi
 # 파드를 새로 만들어 시작한다. 같은 파드를 거듭 죽이면 K8s가 재시작을 점점 늦춰 회차마다 조건이 달라진다.
 k rollout restart deploy/producer deploy/consumer
 k rollout status deploy/producer --timeout=180s
@@ -134,23 +165,33 @@ case "$SCENARIO" in
     proof="새 파드 $new"
     ;;
   jetstream)
-    blocked_ip=$(pod app=producer status.podIP)
-    firewall -I
+    ip=$(pod app=producer status.podIP)
+    block "-s $ip --dport 443"
+    block "-d $ip --sport 443"
     sleep "$BLOCK_S"
     unblock
     wait_storing
     proof=$(k logs deploy/producer | grep jetstream_disconnected | tail -1) || fail "producer의 연결이 끊기지 않음"
     ;;
   postgres)
-    old=$(k get cluster pg -o jsonpath='{.status.currentPrimary}')
-    k delete pod "$old" --grace-period=0 --force
-    deadline=$((SECONDS + RESUME_TIMEOUT_S))
-    until new=$(k get cluster pg -o jsonpath='{.status.currentPrimary}') && [ "$new" != "$old" ]; do
-      [ "$SECONDS" -lt "$deadline" ] || fail "새 primary가 생기지 않음"
-      sleep 1
-    done
+    lose_primary
     wait_storing
     proof="primary $old → $new"
+    ;;
+  replica-lag | replica-lag-bug)
+    old=$(k get cluster pg -o jsonpath='{.status.currentPrimary}')
+    replica=$(pod "cnpg.io/cluster=pg,cnpg.io/instanceRole=replica" metadata.name)
+    primary_ip=$(k get pod "$old" -o jsonpath='{.status.podIP}')
+    replica_ip=$(k get pod "$replica" -o jsonpath='{.status.podIP}')
+    block "-s $replica_ip -d $primary_ip --dport 5432"
+    block "-s $primary_ip -d $replica_ip --sport 5432"
+    sleep "$LAG_S"
+    behind=$(($(offsets_on "$old") - $(offsets_on "$replica")))
+    [ "$behind" -gt 0 ] || fail "replica가 뒤처지지 않음"
+    lose_primary
+    unblock
+    wait_storing
+    proof="primary $old → $new, replica가 못 받은 메시지 ${behind}건 이상"
     ;;
   *) fail "모르는 시나리오: $SCENARIO" ;;
 esac
@@ -166,7 +207,13 @@ done
 k logs chaos-shadow
 echo "== 앱 로그 (끊김과 재시도) =="
 for app in producer consumer; do
-  k logs "deploy/$app" | grep -E 'disconnected|failed|error|assigned|Traceback' | tail -20 || true
+  k logs "deploy/$app" | grep -E '^\{.*(disconnected|failed|error|assigned)|^Traceback' | tail -20 || true
 done
+if [ "$SCENARIO" = replica-lag-bug ]; then
+  # 여기서 유실을 못 잡으면 replica-lag의 "유실 0"도 믿을 수 없다.
+  k logs chaos-shadow | grep shadow_report | grep -v '"lost": 0,' > /dev/null || fail "유실이 재현되지 않음"
+  echo OK
+  exit 0
+fi
 [ "$phase" = Succeeded ] || fail "검증 실패 (위 shadow_report 참고)"
 echo OK

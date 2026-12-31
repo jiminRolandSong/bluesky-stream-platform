@@ -1,6 +1,6 @@
 # 장애 주입 실험 (CLAUDE.md §10 Phase 6). 시나리오마다 새 kind 클러스터에서 따로 돈다.
 # - PR: 파이프라인이나 실험 코드가 바뀌면 시나리오마다 한 번.
-# - 수동 실행: 반복 횟수를 정한다. 한 번이라도 실패하면 잡이 실패하고, 나머지 회차는 계속 돈다.
+# - 수동 실행: 반복 횟수와 시나리오를 정한다. 한 번이라도 실패하면 잡이 실패하고, 나머지 회차는 계속 돈다.
 
 name: chaos
 
@@ -12,6 +12,9 @@ on:
       repeat:
         description: 시나리오마다 반복할 횟수
         default: "10"
+      scenarios:
+        description: 돌릴 시나리오(JSON 배열). 비우면 전부
+        default: ""
 
 permissions:
   contents: read
@@ -23,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [producer, consumer, kafka, jetstream, postgres]
+        scenario: ${{ fromJSON(inputs.scenarios || '["producer", "consumer", "kafka", "jetstream", "postgres", "replica-lag", "replica-lag-bug"]') }}
     env:
       KIND_VERSION: v0.33.0
       SCENARIO: ${{ matrix.scenario }}

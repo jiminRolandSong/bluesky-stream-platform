@@ -7,9 +7,17 @@ set -euo pipefail
 CNPG_CHART_VERSION=0.30.0
 
 # 다시 실행해도 같은 결과가 되도록 install 대신 upgrade --install을 쓴다.
-# --wait: 오퍼레이터와 웹훅이 준비될 때까지 기다린다. 웹훅이 없으면 Cluster 적용이 거부된다.
+# --wait: 오퍼레이터 파드가 준비될 때까지 기다린다.
 helm upgrade --install cnpg cloudnative-pg \
   --repo https://cloudnative-pg.github.io/charts \
   --version "$CNPG_CHART_VERSION" \
   --namespace cnpg-system --create-namespace \
   --wait --timeout 5m
+
+# 파드가 준비돼도 Service 주소가 노드에 퍼지기 전에는 웹훅 연결이 거절돼 Cluster 적용이 실패한다.
+# 만들지는 않고 웹훅까지만 거치는 적용(dry-run)이 될 때까지 다시 해 본다.
+deadline=$((SECONDS + 60))
+until error=$(kubectl apply --dry-run=server -n default -f deploy/k8s/postgres/cluster.yaml 2>&1); do
+  [ "$SECONDS" -lt "$deadline" ] || { echo "FAIL: CNPG 웹훅이 응답하지 않음: $error" >&2; exit 1; }
+  sleep 2
+done

@@ -1,0 +1,306 @@
+== run 1 / 10 ==
+scenario: replica-lag-bug
+cluster.postgresql.cnpg.io/pg condition met
+configmap/chaos-consumer created
+deployment.apps/consumer patched
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T08:19:24Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-1" force deleted from bluesky namespace
+storing again: 2026-12-31T08:19:49Z
+proof: primary pg-1 → pg-2, replica가 못 받은 메시지 685건 이상
+shadow_ready
+shadow_report {"shadow_events": 2233, "shadow_reconnects": 0, "lost": 685, "lost_sample": [[30293556222, "post", "at://did:plc:hpjkvb3tymclz7jjzzsnr2ge/app.bsky.feed.post/3n5xar5mkrk2w", "3n5xar6wgtg2o"], [30293556224, "post", "at://did:plc:jcukywq46rwrziyuhgbuuiea/app.bsky.feed.post/3n5xar7qfoc2r", "3n5xara3e7c2e"], [30293556227, "post", "at://did:plc:sstef5pnvqpklnghavfkemms/app.bsky.feed.post/3n5xaqkmvhk2i", "3n5xar7hjko2b"], [30293556231, "account", "did:plc:zbnka3v3cy5msvjis3usk6ry", 1798705164751203], [30293556236, "post", "at://did:plc:baidjhs2fwrmuf7grn5uuehw/app.bsky.feed.post/3n5xara6pok2u", "3n5xara4vll2x"]], "in_dlq": 0, "kafka_events": 2292, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 24.1, "max_delay_s": 4.0, "rollup_minutes_wrong": 0, "new_ingest_gaps": 3}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T08:19:46.085605+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-31T08:19:47.088157+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:19:45.901090+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 29}
+OK
+== run 2 / 10 ==
+scenario: replica-lag-bug
+cluster.postgresql.cnpg.io/pg condition met
+configmap/chaos-consumer unchanged
+deployment.apps/consumer patched (no change)
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T08:20:44Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-2" force deleted from bluesky namespace
+storing again: 2026-12-31T08:21:09Z
+proof: primary pg-2 → pg-1, replica가 못 받은 메시지 721건 이상
+shadow_ready
+shadow_report {"shadow_events": 2321, "shadow_reconnects": 0, "lost": 721, "lost_sample": [[30293579498, "post", "at://did:plc:5iskt7aqd4utl6l2agltjzfr/app.bsky.feed.post/3n5xatiaitn2a", "3n5xatmaqeh2w"], [30293579507, "post", "at://did:plc:fdnsnknu5i6af4ccf32r5qf7/app.bsky.feed.post/3n5xatm3ap22e", "3n5xatm3khk2e"], [30293579508, "post", "at://did:plc:3ls2ei5dm7e5gymlwny2dygw/app.bsky.feed.post/3n5xatkzqck2p", "3n5xatlw5we2i"], [30293579509, "post", "at://did:plc:fpmreyuy6p35miv4acfsc2zx/app.bsky.feed.post/3n5xatlvbcv2i", "3n5xatlvf7v2i"], [30293579510, "post", "at://did:plc:nijuuryf6zkqsopr2xulqpfs/app.bsky.feed.post/3n5xatmlcja2j", "3n5xatmlfgy2j"]], "in_dlq": 0, "kafka_events": 2385, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 24.1, "max_delay_s": 4.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 3}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T08:21:06.115949+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-31T08:21:07.118526+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:21:06.086898+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 37}
+OK
+== run 3 / 10 ==
+scenario: replica-lag-bug
+cluster.postgresql.cnpg.io/pg condition met
+configmap/chaos-consumer unchanged
+deployment.apps/consumer patched (no change)
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T08:22:05Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-1" force deleted from bluesky namespace
+storing again: 2026-12-31T08:22:29Z
+proof: primary pg-1 → pg-2, replica가 못 받은 메시지 677건 이상
+shadow_ready
+shadow_report {"shadow_events": 2212, "shadow_reconnects": 0, "lost": 677, "lost_sample": [[30293604825, "post", "at://did:plc:uqaxb7ahk2a6xnpcbcm5cpat/app.bsky.feed.post/3n5xavxn3o225", "3n5xavysqy425"], [30293604828, "post", "at://did:plc:b3ethzamzumrezs4y7pibj6b/app.bsky.feed.post/3n5xav3x44222", "3n5xavzhflr2n"], [30293604829, "post", "at://did:plc:aongbchwsnnnnu345ouwpevo/app.bsky.feed.post/3n5xavyrjok2j", "3n5xavywe5t2p"], [30293604842, "post", "at://did:plc:sqcjvw7cod4muqwsictr7d2k/app.bsky.feed.post/3n5xavyfvmc2y", "3n5xavzgd6a23"], [30293604860, "post", "at://did:plc:hv6gemegulgtsafdufucy4x5/app.bsky.feed.post/3n5xavzntwk2n", "3n5xavzkd3i25"]], "in_dlq": 0, "kafka_events": 2262, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 24.1, "max_delay_s": 4.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 3}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T08:22:26.559998+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-31T08:22:27.564365+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:22:26.484650+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 36}
+OK
+== run 4 / 10 ==
+scenario: replica-lag-bug
+cluster.postgresql.cnpg.io/pg condition met
+configmap/chaos-consumer unchanged
+deployment.apps/consumer patched (no change)
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T08:23:23Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-2" force deleted from bluesky namespace
+storing again: 2026-12-31T08:23:47Z
+proof: primary pg-2 → pg-1, replica가 못 받은 메시지 2703건 이상
+shadow_ready
+shadow_report {"shadow_events": 4309, "shadow_reconnects": 0, "lost": 2703, "lost_sample": [[30293628815, "post", "at://did:plc:es6vtbnckuoqotfzl2xtlgqy/app.bsky.feed.post/3n5xay4dq4c2d", "3n5xaydgcjp2k"], [30293628820, "post", "at://did:plc:g2ztilfogidvoywjrpb42nqn/app.bsky.feed.post/3n5xaybrdrk25", "3n5xayd4gxa2d"], [30293628824, "post", "at://did:plc:3kb5u6hbitc4old6ebhii3k6/app.bsky.feed.post/3n5xaydpf4s2d", "3n5xaydzpjv25"], [30293628831, "post", "at://did:plc:aa3uc6qmouunzbzhcsroj4dt/app.bsky.feed.post/3n5xayd3mcs25", "3n5xaydylyz2a"], [30293628837, "post", "at://did:plc:cv4v5427jqwjkd4yt26bppuw/app.bsky.feed.post/3n5xaybzemc2s", "3n5xaye2k6v2s"]], "in_dlq": 0, "kafka_events": 4363, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 24.2, "max_delay_s": 4.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 3}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T08:23:44.807193+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-31T08:23:45.810964+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:23:44.725624+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 37}
+OK
+== run 5 / 10 ==
+scenario: replica-lag-bug
+cluster.postgresql.cnpg.io/pg condition met
+configmap/chaos-consumer unchanged
+deployment.apps/consumer patched (no change)
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T08:24:43Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-1" force deleted from bluesky namespace
+storing again: 2026-12-31T08:25:09Z
+proof: primary pg-1 → pg-2, replica가 못 받은 메시지 4427건 이상
+shadow_ready
+shadow_report {"shadow_events": 7483, "shadow_reconnects": 0, "lost": 4427, "lost_sample": [[30293653822, "post", "at://did:plc:cfjqmmgtsw3fx4qp4z5np7lp/app.bsky.feed.post/3n5xb2pdkir2n", "3n5xb2pdofr2n"], [30293653833, "post", "at://did:plc:hyey4exgvvlib2fcuu2a3mcs/app.bsky.feed.post/3n5xb2nzmnc2r", "3n5xb2prmdp26"], [30293653840, "post", "at://did:plc:btkdtdjsqqkeoh4crc2i4bkj/app.bsky.feed.post/3n5xb2pjjts2h", "3n5xb2pukko22"], [30293653841, "post", "at://did:plc:v25t45mgew3m3ddsa74krxdd/app.bsky.feed.post/3n5xb2pbtgw2d", "3n5xb2pbzcg2d"], [30293653863, "post", "at://did:plc:sxuj4reev7pwsbrzfrrdyeye/app.bsky.feed.post/3n5xb2nxkac2y", "3n5xb2poug62g"]], "in_dlq": 0, "kafka_events": 7547, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 24.9, "max_delay_s": 4.2, "rollup_minutes_wrong": 0, "new_ingest_gaps": 3}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T08:25:05.076895+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-31T08:25:06.080078+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:25:04.876122+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 32}
+OK
+== run 6 / 10 ==
+scenario: replica-lag-bug
+cluster.postgresql.cnpg.io/pg condition met
+configmap/chaos-consumer unchanged
+deployment.apps/consumer patched (no change)
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T08:26:04Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-2" force deleted from bluesky namespace
+storing again: 2026-12-31T08:26:30Z
+proof: primary pg-2 → pg-1, replica가 못 받은 메시지 672건 이상
+shadow_ready
+shadow_report {"shadow_events": 2626, "shadow_reconnects": 0, "lost": 672, "lost_sample": [[30293717466, "post", "at://did:plc:a3ul5q5rkrk4im4sesowx4b3/app.bsky.feed.post/3n5xb55ycje2t", "3n5xb55ygge2t"], [30293717478, "post", "at://did:plc:t23i3gnkrhpkwbeyw4my5c32/app.bsky.feed.post/3n5xb55sqtk27", "3n5xb562hnd2i"], [30293717483, "post", "at://did:plc:4vi6my6h7ad2diulixs35xdq/app.bsky.feed.post/3n5xb55e52s2g", "3n5xb55yw2h2t"], [30293717484, "post", "at://did:plc:yjaz3z6mvsdqspkq3zio3i4o/app.bsky.feed.post/3n5xb4xulus22", "3n5xb55jof525"], [30293717486, "post", "at://did:plc:kespysjccoy6t2tll6q43bi4/app.bsky.feed.post/3n5xb56l35s2x", "3n5xb55ud2t2f"]], "in_dlq": 0, "kafka_events": 2682, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 24.1, "max_delay_s": 4.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 3}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T08:26:26.246608+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-31T08:26:27.249445+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:26:26.181175+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 34}
+OK
+== run 7 / 10 ==
+scenario: replica-lag-bug
+cluster.postgresql.cnpg.io/pg condition met
+configmap/chaos-consumer unchanged
+deployment.apps/consumer patched (no change)
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T08:27:26Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-1" force deleted from bluesky namespace
+storing again: 2026-12-31T08:27:51Z
+proof: primary pg-1 → pg-2, replica가 못 받은 메시지 777건 이상
+shadow_ready
+shadow_report {"shadow_events": 2437, "shadow_reconnects": 0, "lost": 777, "lost_sample": [[30293741478, "post", "at://did:plc:7s6b7gd2cnkl7ipvnfpklwqw/app.bsky.feed.post/3n5xb7l44cc2p", "3n5xb7limuk2j"], [30293741479, "post", "at://did:plc:deswrtbj4f3fdpwobnk72uwi/app.bsky.feed.post/3n5xb7juyds27", "3n5xb7lhvqc2c"], [30293741488, "post", "at://did:plc:s3nydlddw47esvg34ikn2gtu/app.bsky.feed.post/3n5xb7lbm3c2p", "3n5xb7lhpdy2c"], [30293741489, "post", "at://did:plc:anrqgknjfpyuknjnkv7nszwr/app.bsky.feed.post/3n5xb7kljzk2x", "3n5xb7ldkae2v"], [30293741492, "post", "at://did:plc:udvn6pmlkoqqukcbnh6z36yz/app.bsky.feed.post/3n5xb7kdzs22y", "3n5xb7kw6l324"]], "in_dlq": 0, "kafka_events": 2479, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 24.1, "max_delay_s": 4.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 3}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T08:27:47.441165+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-31T08:27:48.443802+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:27:47.346032+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 41}
+OK
+== run 8 / 10 ==
+scenario: replica-lag-bug
+cluster.postgresql.cnpg.io/pg condition met
+configmap/chaos-consumer unchanged
+deployment.apps/consumer patched (no change)
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T08:28:47Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-2" force deleted from bluesky namespace
+storing again: 2026-12-31T08:29:13Z
+proof: primary pg-2 → pg-1, replica가 못 받은 메시지 727건 이상
+shadow_ready
+shadow_report {"shadow_events": 2321, "shadow_reconnects": 0, "lost": 727, "lost_sample": [[30293765433, "post", "at://did:plc:p4qkrfgpzreavj2l2u4pq3sn/app.bsky.feed.post/3n5xbbxb3p22y", "3n5xbbyyxex2w"], [30293765438, "post", "at://did:plc:3dtpj37cgwhm34ry7jsgh6pr/app.bsky.feed.post/3n5ajfpf7c22o", "3n5xbbz3rmf2c"], [30293765443, "post", "at://did:plc:slowlfz4ufytcopaslqf7ncf/app.bsky.feed.post/3n5xbbywdsc22", "3n5xbbyzcga2e"], [30293765447, "post", "at://did:plc:otkqnwcvaobfw7kblagqt5io/app.bsky.feed.post/3n5xbbwo5as22", "3n5xbbyak3727"], [30293765449, "post", "at://did:plc:22b2y5pvelwdvrdwfxo7gisn/app.bsky.feed.post/3n5xbbyakjs2z", "3n5xbbz44zx2h"]], "in_dlq": 0, "kafka_events": 2371, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 26.1, "max_delay_s": 6.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 3}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T08:29:08.757890+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-31T08:29:09.760437+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:29:10.762830+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:29:08.731969+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 42}
+{"ts": "2026-12-31T08:29:10.733543+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+OK
+== run 9 / 10 ==
+scenario: replica-lag-bug
+cluster.postgresql.cnpg.io/pg condition met
+configmap/chaos-consumer unchanged
+deployment.apps/consumer patched (no change)
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T08:30:13Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-1" force deleted from bluesky namespace
+storing again: 2026-12-31T08:30:53Z
+proof: primary pg-1 → pg-2, replica가 못 받은 메시지 63872건 이상
+shadow_ready
+shadow_report {"shadow_events": 66661, "shadow_reconnects": 0, "lost": 63909, "lost_sample": [[30293844776, "post", "at://did:plc:4scfd3myzbunjktzasa5mt2u/app.bsky.feed.post/3n5xbehe2ds2p", "3n5xbek3ofx2i"], [30293844780, "post", "at://did:plc:6rkuecep4mtmvdzirrit3ac4/app.bsky.feed.post/3n5xbejukjc2v", "3n5xbekmjup22"], [30293844795, "post", "at://did:plc:4fjlxgdpuqxfqnzvvbj56q5f/app.bsky.feed.post/3n5xbekiuzm2n", "3n5xbekixxe2n"], [30293844808, "post", "at://did:plc:pwckuogkqpwa2iyxx4mpe23s/app.bsky.feed.post/3n5xbekhfzs23", "3n5xbekk3mt2m"], [30293844815, "post", "at://did:plc:w2e4cpz7my3ythy43gdmutis/app.bsky.feed.post/3n5xbejvis22f", "3n5xbeksd3s26"]], "in_dlq": 0, "kafka_events": 112886, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 39.9, "max_delay_s": 20.2, "rollup_minutes_wrong": 0, "new_ingest_gaps": 3}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T08:30:34.726614+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-31T08:30:35.728905+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:36.731190+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:37.734312+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:38.736387+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:39.738353+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:40.740875+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:41.742602+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:42.744848+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:43.748589+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:44.750961+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:45.754075+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:46.756785+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:47.759037+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:48.762561+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:49.765887+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:50.768427+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:30:35.079358+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 36}
+{"ts": "2026-12-31T08:30:37.080929+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-31T08:30:39.082352+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-31T08:30:41.083728+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-31T08:30:43.085126+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-31T08:30:45.086420+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-31T08:30:47.087972+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-31T08:30:49.089400+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2026-12-31T08:30:51.091544+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+OK
+== run 10 / 10 ==
+scenario: replica-lag-bug
+cluster.postgresql.cnpg.io/pg condition met
+configmap/chaos-consumer unchanged
+deployment.apps/consumer patched (no change)
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T08:31:48Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-2" force deleted from bluesky namespace
+storing again: 2026-12-31T08:32:13Z
+proof: primary pg-2 → pg-1, replica가 못 받은 메시지 706건 이상
+shadow_ready
+shadow_report {"shadow_events": 2324, "shadow_reconnects": 0, "lost": 706, "lost_sample": [[30293941461, "post", "at://did:plc:ipdivj5lm4sm63vm4ytgyqsf/app.bsky.feed.post/3n5xbhfkvwk2u", "3n5xbhfphgj2n"], [30293941471, "post", "at://did:plc:g2axwy4rz6it47zubrrhvpb7/app.bsky.feed.post/3n5xbhebqkc2o", "3n5xbhewmdw2k"], [30293941480, "post", "at://did:plc:e755nl5nu6gtl5uhenxhcs4v/app.bsky.feed.post/3n5xbhfts4c2y", "3n5xbhfvtko2k"], [30293941500, "post", "at://did:plc:ddehq6ce3b73mdr3pr3ligr6/app.bsky.feed.post/3n5xbhceuck23", "3n5xbhf2w432m"], [30293941517, "post", "at://did:plc:jmx6yx2x3cns2moyesplxlt3/app.bsky.feed.post/3n5xbhfu7ii2t", "3n5xbhfucga2t"]], "in_dlq": 0, "kafka_events": 2439, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 24.1, "max_delay_s": 4.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 3}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T08:32:10.163868+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-31T08:32:11.166808+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.234.105\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-31T08:32:09.984488+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 43}
+OK
+failed: 0 / 10
