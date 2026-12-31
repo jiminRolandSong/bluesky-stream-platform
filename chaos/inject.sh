@@ -267,7 +267,9 @@ case "$SCENARIO" in
     sql "$primary" -c BEGIN -c "SELECT 1 FROM post_events LIMIT 1" -c "SELECT pg_sleep($HOLD_S)" -c COMMIT > /dev/null &
     long_tx=$!
     sleep 5
-    partition=post_events_$(date -u +%Y%m%d%H)
+    # 지금 쓰는 파티션. 새로 만든 DB의 처음 며칠은 1시간이 아니라 하루 단위다 (db/migrations/006).
+    partition=$(sql "$primary" -c "SELECT coalesce(to_regclass('post_events_$(date -u +%Y%m%d%H)'),
+                                                   to_regclass('post_events_$(date -u +%Y%m%d)'))")
     if [ "$SCENARIO" = long-tx ]; then
       result=$(sql "$primary" -c "SET ROLE app" -c "SELECT * FROM maintain_partitions(3)" 2>&1 || true)
       grep "lock timeout" <<< "$result" > /dev/null || fail "파티션 관리가 잠금을 기다리지 않음: $result"
