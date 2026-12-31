@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: ${{ fromJSON(inputs.scenarios || '["producer", "consumer", "kafka", "jetstream", "postgres", "replica-lag", "replica-lag-bug"]') }}
+        scenario: ${{ fromJSON(inputs.scenarios || '["producer", "consumer", "kafka", "jetstream", "postgres", "replica-lag", "replica-lag-bug", "replica-down", "disk-full", "long-tx", "long-tx-nolimit"]') }}
     env:
       KIND_VERSION: v0.33.0
       SCENARIO: ${{ matrix.scenario }}
