@@ -1,0 +1,274 @@
+== run 1 / 10 ==
+scenario: kafka
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T22:57:14Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+pod/kafka-0 condition met
+storing again: 2026-12-30T22:57:23Z
+proof: 새 파드 0459d8a9-4eb1-47f3-8063-6df3e6dcc1da
+shadow_ready
+shadow_report {"shadow_events": 2242, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2339, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 7.0, "max_delay_s": 7.6, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T22:56:05.839077+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+{"ts": "2026-12-30T22:56:08.855922+00:00", "event": "consumer_assigned", "offsets": {"0": 47, "1": 49, "2": 62}}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.17s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.75s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 4.08s.
+%3|1798671435.998|FAIL|rdkafka#consumer-1| [thrd:kafka-0.kafka.bluesky.svc.cluster.local:9092/bootstrap]: kafka-0.kafka.bluesky.svc.cluster.local:9092/bootstrap: Failed to resolve 'kafka-0.kafka.bluesky.svc.cluster.local:9092': Name or service not known (after 5ms in state CONNECT, 1 identical error(s) suppressed)
+OK
+== run 2 / 10 ==
+scenario: kafka
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T22:58:19Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+pod/kafka-0 condition met
+storing again: 2026-12-30T22:58:27Z
+proof: 새 파드 c2ef2a8a-62d8-4899-8b09-7438858cea60
+shadow_ready
+shadow_report {"shadow_events": 2215, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2292, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 6.0, "max_delay_s": 7.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T22:57:54.734460+00:00", "event": "consumer_assigned", "offsets": {"0": 1537, "1": 1634, "2": 1661}}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.02s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 2.01s.
+OK
+== run 3 / 10 ==
+scenario: kafka
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T22:59:22Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+pod/kafka-0 condition met
+storing again: 2026-12-30T22:59:30Z
+proof: 새 파드 b0cb24ae-9279-4c95-8896-03e07acf2ed8
+shadow_ready
+shadow_report {"shadow_events": 2251, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2375, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 7.0, "max_delay_s": 7.3, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T22:58:58.347547+00:00", "event": "consumer_assigned", "offsets": {"0": 2533, "1": 2565, "2": 2648}}
+%4|1798671562.926|METADATA|rdkafka#consumer-1| [thrd:main]: kafka-0.kafka.bluesky.svc.cluster.local:9092/1: Metadata request failed: broker down: Local: Host resolution failure (0ms): Permanent
+OK
+== run 4 / 10 ==
+scenario: kafka
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:00:24Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+pod/kafka-0 condition met
+storing again: 2026-12-30T23:00:32Z
+proof: 새 파드 b93990da-ff9c-486e-9343-b7d97a4bca0e
+shadow_ready
+shadow_report {"shadow_events": 3746, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 3858, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 6.8, "max_delay_s": 7.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:00:00.413470+00:00", "event": "consumer_assigned", "offsets": {"0": 3516, "1": 3606, "2": 3599}}
+%3|1798671626.020|FAIL|rdkafka#consumer-1| [thrd:kafka-0.kafka.bluesky.svc.cluster.local:9092/bootstrap]: kafka-0.kafka.bluesky.svc.cluster.local:9092/bootstrap: Failed to resolve 'kafka-0.kafka.bluesky.svc.cluster.local:9092': Name or service not known (after 6ms in state CONNECT, 1 identical error(s) suppressed)
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.19s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.78s.
+OK
+== run 5 / 10 ==
+scenario: kafka
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:01:27Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+pod/kafka-0 condition met
+storing again: 2026-12-30T23:01:35Z
+proof: 새 파드 b8a3a6b6-7ae4-4d65-89f1-2ca617f5ab1a
+shadow_ready
+shadow_report {"shadow_events": 2599, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2697, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 7.1, "max_delay_s": 7.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:01:03.430302+00:00", "event": "consumer_assigned", "offsets": {"0": 5111, "1": 5150, "2": 5126}}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 0.91s.
+OK
+== run 6 / 10 ==
+scenario: kafka
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:02:31Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+pod/kafka-0 condition met
+storing again: 2026-12-30T23:02:38Z
+proof: 새 파드 458fea8d-6ce5-4bb0-b971-0a39851a2c21
+shadow_ready
+shadow_report {"shadow_events": 25699, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 25796, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 6.2, "max_delay_s": 7.2, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:02:06.832385+00:00", "event": "consumer_assigned", "offsets": {"0": 6251, "1": 6333, "2": 6273}}
+%3|1798671752.624|FAIL|rdkafka#consumer-1| [thrd:kafka-0.kafka.bluesky.svc.cluster.local:9092/bootstrap]: kafka-0.kafka.bluesky.svc.cluster.local:9092/bootstrap: Failed to resolve 'kafka-0.kafka.bluesky.svc.cluster.local:9092': Name or service not known (after 5ms in state CONNECT, 1 identical error(s) suppressed)
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.01s.
+OK
+== run 7 / 10 ==
+scenario: kafka
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:03:34Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+pod/kafka-0 condition met
+storing again: 2026-12-30T23:03:43Z
+proof: 새 파드 6e025968-cfa8-4e55-9316-47247812b461
+shadow_ready
+shadow_report {"shadow_events": 2382, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2502, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 7.0, "max_delay_s": 8.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:03:09.849697+00:00", "event": "consumer_assigned", "offsets": {"0": 14977, "1": 15295, "2": 15115}}
+%4|1798671814.667|METADATA|rdkafka#consumer-1| [thrd:main]: kafka-0.kafka.bluesky.svc.cluster.local:9092/1: Metadata request failed: broker down: Local: Host resolution failure (0ms): Permanent
+%3|1798671815.772|FAIL|rdkafka#consumer-1| [thrd:kafka-0.kafka.bluesky.svc.cluster.local:9092/bootstrap]: kafka-0.kafka.bluesky.svc.cluster.local:9092/bootstrap: Failed to resolve 'kafka-0.kafka.bluesky.svc.cluster.local:9092': Name or service not known (after 3ms in state CONNECT, 1 identical error(s) suppressed)
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.11s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.88s.
+OK
+== run 8 / 10 ==
+scenario: kafka
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:04:38Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+pod/kafka-0 condition met
+storing again: 2026-12-30T23:04:46Z
+proof: 새 파드 1c7f16cd-24a0-41c7-b96e-ba27d5f9cafd
+shadow_ready
+shadow_report {"shadow_events": 2614, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2704, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 6.0, "max_delay_s": 7.2, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:04:13.955669+00:00", "event": "consumer_assigned", "offsets": {"0": 16024, "1": 16348, "2": 16231}}
+%3|1798671880.185|FAIL|rdkafka#consumer-1| [thrd:kafka-0.kafka.bluesky.svc.cluster.local:9092/bootstrap]: kafka-0.kafka.bluesky.svc.cluster.local:9092/bootstrap: Failed to resolve 'kafka-0.kafka.bluesky.svc.cluster.local:9092': Name or service not known (after 2ms in state CONNECT, 1 identical error(s) suppressed)
+OK
+== run 9 / 10 ==
+scenario: kafka
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:05:39Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+pod/kafka-0 condition met
+storing again: 2026-12-30T23:05:47Z
+proof: 새 파드 0ddd51cb-9f0b-4412-bd4a-f9e1bdbf9314
+shadow_ready
+shadow_report {"shadow_events": 2537, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2983, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 7.0, "max_delay_s": 7.2, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:05:15.215757+00:00", "event": "consumer_assigned", "offsets": {"0": 17098, "1": 17464, "2": 17344}}
+%4|1798671939.687|METADATA|rdkafka#consumer-1| [thrd:main]: kafka-0.kafka.bluesky.svc.cluster.local:9092/1: Metadata request failed: broker down: Local: Host resolution failure (0ms): Permanent
+{"ts": "2026-12-30T23:05:40.674970+00:00", "event": "consumer_kafka_error", "error": "KafkaError{code=_RESOLVE,val=-193,str=\"FindCoordinator response error: Local: Host resolution failure\"}"}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.15s.
+OK
+== run 10 / 10 ==
+scenario: kafka
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:06:42Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+pod/kafka-0 condition met
+storing again: 2026-12-30T23:06:50Z
+proof: 새 파드 6c0428fa-faed-413e-87eb-a87bd7d4a971
+shadow_ready
+shadow_report {"shadow_events": 2315, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2422, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 7.0, "max_delay_s": 7.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:06:18.252413+00:00", "event": "consumer_assigned", "offsets": {"0": 18318, "1": 18671, "2": 18579}}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.17s.
+OK
+failed: 0 / 10

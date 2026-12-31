@@ -1,0 +1,49 @@
+== run 1 / 1 ==
+scenario: jetstream
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T22:57:05Z
+storing again: 2026-12-30T23:02:33Z
+proof: {"ts": "2026-12-30T23:01:41.643067+00:00", "event": "jetstream_disconnected", "error": "TimeoutError('timed out during opening handshake')"}
+shadow_ready
+shadow_report {"shadow_events": 42894, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 42989, "kafka_redelivered": 6, "not_in_shadow": 0, "longest_store_gap_s": 327.0, "max_delay_s": 327.8, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 3.93s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.13s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.79s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 4.17s.
+{"ts": "2026-12-30T22:59:32.340748+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, Close(code=<CloseCode.INTERNAL_ERROR: 1011>, reason='keepalive ping timeout'), None)"}
+{"ts": "2026-12-30T22:59:43.185698+00:00", "event": "jetstream_disconnected", "error": "TimeoutError('timed out during opening handshake')"}
+{"ts": "2026-12-30T22:59:55.375075+00:00", "event": "jetstream_disconnected", "error": "TimeoutError('timed out during opening handshake')"}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.00s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.95s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 4.77s.
+{"ts": "2026-12-30T23:00:09.022019+00:00", "event": "jetstream_disconnected", "error": "TimeoutError('timed out during opening handshake')"}
+{"ts": "2026-12-30T23:00:26.499046+00:00", "event": "jetstream_disconnected", "error": "TimeoutError('timed out during opening handshake')"}
+{"ts": "2026-12-30T23:00:55.034954+00:00", "event": "jetstream_disconnected", "error": "TimeoutError('timed out during opening handshake')"}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.00s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 2.12s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 4.54s.
+{"ts": "2026-12-30T23:01:41.643067+00:00", "event": "jetstream_disconnected", "error": "TimeoutError('timed out during opening handshake')"}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.01s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.93s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 3.52s.
+{"ts": "2026-12-30T22:55:57.086493+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+{"ts": "2026-12-30T22:56:00.096824+00:00", "event": "consumer_assigned", "offsets": {"2": 59}}
+{"ts": "2026-12-30T22:56:03.103230+00:00", "event": "consumer_assigned", "offsets": {"0": 56, "1": 60, "2": 110}}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.01s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.62s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 3.79s.
+Traceback (most recent call last):
+OK
+failed: 0 / 1

@@ -1,0 +1,33 @@
+== run 1 / 1 ==
+scenario: postgres
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T22:56:47Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-1" force deleted from bluesky namespace
+storing again: 2026-12-30T22:56:51Z
+proof: primary pg-1 → pg-2
+shadow_ready
+shadow_report {"shadow_events": 2065, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2175, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 4.0, "max_delay_s": 4.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T22:56:48.088511+00:00", "event": "producer_cursor_save_failed", "error": "AdminShutdown('terminating connection due to administrator command')"}
+{"ts": "2026-12-30T22:56:49.091169+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.75.4\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2026-12-30T22:56:53.094000+00:00", "event": "producer_cursor_save_failed", "error": "TimeoutError()"}
+{"ts": "2026-12-30T22:55:38.930661+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+{"ts": "2026-12-30T22:55:41.941127+00:00", "event": "consumer_assigned", "offsets": {"0": 51, "1": 56, "2": 62}}
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.15s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 2.21s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 4.72s.
+{"ts": "2026-12-30T22:56:48.648423+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 50}
+OK
+failed: 0 / 1
