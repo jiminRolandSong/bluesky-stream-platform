@@ -1,0 +1,222 @@
+== run 1 / 10 ==
+scenario: producer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T22:56:16Z
+storing again: 2026-12-30T22:56:20Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2136, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2287, "kafka_redelivered": 45, "not_in_shadow": 0, "longest_store_gap_s": 2.0, "max_delay_s": 2.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T22:55:48.567042+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+{"ts": "2026-12-30T22:55:51.587495+00:00", "event": "consumer_assigned", "offsets": {"0": 4, "1": 2, "2": 1}}
+OK
+== run 2 / 10 ==
+scenario: producer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T22:57:15Z
+storing again: 2026-12-30T22:57:20Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2037, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2139, "kafka_redelivered": 39, "not_in_shadow": 0, "longest_store_gap_s": 2.0, "max_delay_s": 2.2, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T22:56:50.939652+00:00", "event": "consumer_assigned", "offsets": {"0": 936, "1": 967, "2": 957}}
+OK
+== run 3 / 10 ==
+scenario: producer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T22:58:16Z
+storing again: 2026-12-30T22:58:20Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2064, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2205, "kafka_redelivered": 48, "not_in_shadow": 0, "longest_store_gap_s": 2.0, "max_delay_s": 2.3, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T22:57:50.939611+00:00", "event": "consumer_assigned", "offsets": {"0": 1795, "1": 1900, "2": 1896}}
+OK
+== run 4 / 10 ==
+scenario: producer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T22:59:15Z
+storing again: 2026-12-30T22:59:20Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2077, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2175, "kafka_redelivered": 29, "not_in_shadow": 0, "longest_store_gap_s": 2.0, "max_delay_s": 2.2, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T22:58:51.642750+00:00", "event": "consumer_assigned", "offsets": {"0": 2761, "1": 2800, "2": 2851}}
+OK
+== run 5 / 10 ==
+scenario: producer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:00:12Z
+storing again: 2026-12-30T23:00:17Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 3521, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 3663, "kafka_redelivered": 36, "not_in_shadow": 0, "longest_store_gap_s": 2.0, "max_delay_s": 2.6, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T22:59:48.924396+00:00", "event": "consumer_assigned", "offsets": {"0": 3652, "1": 3717, "2": 3722}}
+OK
+== run 6 / 10 ==
+scenario: producer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:01:11Z
+storing again: 2026-12-30T23:01:15Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2547, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2700, "kafka_redelivered": 59, "not_in_shadow": 0, "longest_store_gap_s": 2.0, "max_delay_s": 2.4, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:00:46.691725+00:00", "event": "consumer_assigned", "offsets": {"0": 5132, "1": 5137, "2": 5129}}
+OK
+== run 7 / 10 ==
+scenario: producer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:02:08Z
+storing again: 2026-12-30T23:02:13Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 25626, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 25746, "kafka_redelivered": 33, "not_in_shadow": 0, "longest_store_gap_s": 2.0, "max_delay_s": 3.9, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:01:44.889849+00:00", "event": "consumer_assigned", "offsets": {"0": 6259, "1": 6294, "2": 6257}}
+OK
+== run 8 / 10 ==
+scenario: producer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:03:08Z
+storing again: 2026-12-30T23:03:12Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2291, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2423, "kafka_redelivered": 44, "not_in_shadow": 0, "longest_store_gap_s": 2.0, "max_delay_s": 2.2, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:02:44.290078+00:00", "event": "consumer_assigned", "offsets": {"0": 14924, "1": 15261, "2": 15021}}
+OK
+== run 9 / 10 ==
+scenario: producer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:04:06Z
+storing again: 2026-12-30T23:04:11Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2374, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2562, "kafka_redelivered": 52, "not_in_shadow": 0, "longest_store_gap_s": 2.0, "max_delay_s": 3.0, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:03:41.748705+00:00", "event": "consumer_assigned", "offsets": {"0": 15907, "1": 16215, "2": 16034}}
+OK
+== run 10 / 10 ==
+scenario: producer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:05:07Z
+storing again: 2026-12-30T23:05:12Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2586, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2719, "kafka_redelivered": 48, "not_in_shadow": 0, "longest_store_gap_s": 1.1, "max_delay_s": 2.4, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:04:43.606673+00:00", "event": "consumer_assigned", "offsets": {"0": 16940, "1": 17312, "2": 17130}}
+OK
+failed: 0 / 10

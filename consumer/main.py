@@ -19,6 +19,7 @@ from consumer.config import (
     BATCH_MAX_MESSAGES,
     BATCH_MAX_WAIT_S,
     DATABASE_URL,
+    DB_CONNECT_TIMEOUT_S,
     DB_RETRY_WAIT_S,
     DLQ_FLUSH_TIMEOUT_S,
     DLQ_TOPIC,
@@ -36,9 +37,13 @@ def db_offsets(conn: psycopg.Connection) -> dict[int, int]:
     return dict(rows)
 
 
+def connect_db() -> psycopg.Connection:
+    return psycopg.connect(DATABASE_URL, autocommit=True, connect_timeout=DB_CONNECT_TIMEOUT_S)
+
+
 class ConsumerApp:
     def __init__(self):
-        self.conn = psycopg.connect(DATABASE_URL, autocommit=True)
+        self.conn = connect_db()
         self.kafka = Consumer(KAFKA_CONSUMER_CONFIG)
         self.dlq = Producer(KAFKA_DLQ_PRODUCER_CONFIG)
         self.progress = metrics.Progress(self.kafka)
@@ -93,11 +98,9 @@ class ConsumerApp:
             result = process_batch(self.conn, records, self.send_dlq)
         except (psycopg.OperationalError, RuntimeError) as exc:
             # failover 중이거나 DLQ가 응답하지 않는다. 트랜잭션은 롤백됐다.
-            # 다시 붙은 뒤 DB의 offset으로 되돌아가 같은 배치를 다시 읽는다.
             log("consumer_batch_failed", error=str(exc), size=len(records))
             metrics.BATCH_FAILURES.add(1)
-            self.reconnect_db()
-            self.seek_to_db_offsets()
+            self.recover()
             return
         metrics.record_batch(result, time.monotonic() - started)
         self.progress.committed(result)
@@ -108,11 +111,16 @@ class ConsumerApp:
         except KafkaException as exc:
             log("consumer_kafka_commit_failed", error=str(exc))
 
-    def reconnect_db(self) -> None:
+    def recover(self) -> None:
+        """DB에 다시 붙고, DB의 offset으로 되돌아가 같은 배치를 다시 읽게 한다.
+
+        failover 중에는 붙자마자 또 끊길 수 있다. offset을 읽는 것까지 끝나야 복구된 것으로 본다.
+        """
         while not self.stopping:
             time.sleep(DB_RETRY_WAIT_S)
             try:
-                self.conn = psycopg.connect(DATABASE_URL, autocommit=True)
+                self.conn = connect_db()
+                self.seek_to_db_offsets()
                 return
             except psycopg.OperationalError as exc:
                 log("consumer_db_reconnect_failed", error=str(exc))

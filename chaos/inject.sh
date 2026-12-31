@@ -164,5 +164,9 @@ until phase=$(k get pod chaos-shadow -o jsonpath='{.status.phase}') \
   sleep 2
 done
 k logs chaos-shadow
+echo "== 앱 로그 (끊김과 재시도) =="
+for app in producer consumer; do
+  k logs "deploy/$app" | grep -E 'disconnected|failed|error|assigned|Traceback' | tail -20 || true
+done
 [ "$phase" = Succeeded ] || fail "검증 실패 (위 shadow_report 참고)"
 echo OK

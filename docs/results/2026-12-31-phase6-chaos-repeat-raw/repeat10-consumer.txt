@@ -1,0 +1,227 @@
+== run 1 / 10 ==
+scenario: consumer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T22:56:47Z
+storing again: 2026-12-30T22:56:59Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2445, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2547, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 10.6, "max_delay_s": 10.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.19s.
+{"ts": "2026-12-30T22:56:57.560184+00:00", "event": "consumer_assigned", "offsets": {"0": 1086, "1": 1124, "2": 1095}}
+OK
+== run 2 / 10 ==
+scenario: consumer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T22:57:52Z
+storing again: 2026-12-30T22:58:03Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2376, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2440, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 10.6, "max_delay_s": 10.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T22:58:02.532233+00:00", "event": "consumer_assigned", "offsets": {"0": 2024, "1": 2119, "2": 2088}}
+OK
+== run 3 / 10 ==
+scenario: consumer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T22:58:58Z
+storing again: 2026-12-30T22:59:08Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2360, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2458, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 10.3, "max_delay_s": 10.4, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 0.90s.
+{"ts": "2026-12-30T22:59:07.186865+00:00", "event": "consumer_assigned", "offsets": {"0": 3032, "1": 3078, "2": 3112}}
+OK
+== run 4 / 10 ==
+scenario: consumer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:00:02Z
+storing again: 2026-12-30T23:00:12Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 3772, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 3882, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 10.6, "max_delay_s": 10.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:00:11.833913+00:00", "event": "consumer_assigned", "offsets": {"0": 4063, "1": 4145, "2": 4095}}
+OK
+== run 5 / 10 ==
+scenario: consumer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:01:06Z
+storing again: 2026-12-30T23:01:17Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2936, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 3037, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 10.8, "max_delay_s": 10.9, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:01:16.392508+00:00", "event": "consumer_assigned", "offsets": {"0": 5694, "1": 5743, "2": 5672}}
+OK
+== run 6 / 10 ==
+scenario: consumer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:02:10Z
+storing again: 2026-12-30T23:02:20Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 25878, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 25966, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 10.2, "max_delay_s": 10.6, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 0.90s.
+{"ts": "2026-12-30T23:02:19.801864+00:00", "event": "consumer_assigned", "offsets": {"0": 6823, "1": 6940, "2": 6794}}
+OK
+== run 7 / 10 ==
+scenario: consumer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:03:15Z
+storing again: 2026-12-30T23:03:26Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2567, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2657, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 10.5, "max_delay_s": 10.6, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:03:25.159271+00:00", "event": "consumer_assigned", "offsets": {"0": 15590, "1": 15912, "2": 15686}}
+OK
+== run 8 / 10 ==
+scenario: consumer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:04:20Z
+storing again: 2026-12-30T23:04:30Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2754, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2832, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 10.0, "max_delay_s": 10.0, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-30T23:04:30.040483+00:00", "event": "consumer_assigned", "offsets": {"0": 16648, "1": 16983, "2": 16802}}
+OK
+== run 9 / 10 ==
+scenario: consumer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:05:24Z
+storing again: 2026-12-30T23:05:34Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2799, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2901, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 10.0, "max_delay_s": 10.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.01s.
+{"ts": "2026-12-30T23:05:33.867344+00:00", "event": "consumer_assigned", "offsets": {"0": 17815, "1": 18215, "2": 18065}}
+OK
+== run 10 / 10 ==
+scenario: consumer
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-30T23:06:29Z
+storing again: 2026-12-30T23:06:40Z
+proof: 재시작 1번, 종료 코드 137
+shadow_ready
+shadow_report {"shadow_events": 2550, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 2830, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 10.7, "max_delay_s": 10.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 1.15s.
+Transient error HTTPConnectionPool(host='otel-collector', port=4318): Max retries exceeded with url: /v1/metrics (Caused by NameResolutionError("HTTPConnection(host='otel-collector', port=4318): Failed to resolve 'otel-collector' ([Errno -3] Temporary failure in name resolution)")) encountered while exporting metrics batch, retrying in 2.09s.
+{"ts": "2026-12-30T23:06:39.269987+00:00", "event": "consumer_assigned", "offsets": {"0": 19044, "1": 19355, "2": 19223}}
+OK
+failed: 0 / 10
