@@ -13,7 +13,7 @@ on:
         description: 시나리오마다 반복할 횟수
         default: "10"
       scenarios:
-        description: 돌릴 시나리오(JSON 배열). 비우면 전부
+        description: 돌릴 시나리오(JSON 배열). 비우면 2시간 걸리는 jetstream-2h를 뺀 전부
         default: ""
 
 permissions:

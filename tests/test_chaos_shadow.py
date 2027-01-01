@@ -96,3 +96,16 @@ def test_compare_finds_double_count(db):
     process_batch(db, records(a), lambda _: None)
     db.execute("UPDATE post_counts_minute SET events = events + 1")
     assert shadow.compare_with_db(db, shadow_of(a), SINCE)["rollup_minutes_wrong"] == 1
+
+
+def test_removed_later_finds_edits_deletes_and_account_events():
+    events = {
+        1: ("post", "at://did:plc:a/app.bsky.feed.post/1", "r1"),  # 뒤에 지워진 글
+        2: ("post", "at://did:plc:a/app.bsky.feed.post/2", "r2"),  # 그대로 남은 글
+        3: ("post", "at://did:plc:b/app.bsky.feed.post/3", "r3"),  # 뒤에 계정 이벤트
+        4: ("post", "at://did:plc:a/app.bsky.feed.post/1", "r4"),
+        5: ("account", "did:plc:b", 1000),
+    }
+    assert shadow.removed_later(events, [1]) == 1
+    assert shadow.removed_later(events, [2, 4, 5]) == 0
+    assert shadow.removed_later(events, [3]) == 1

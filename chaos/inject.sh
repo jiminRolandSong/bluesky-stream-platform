@@ -4,6 +4,7 @@
 #   bash chaos/inject.sh consumer        consumer 프로세스를 kill -9
 #   bash chaos/inject.sh kafka           브로커 파드를 유예 없이 삭제
 #   bash chaos/inject.sh jetstream 300   producer와 Jetstream 사이를 300초 동안 끊는다
+#   bash chaos/inject.sh jetstream-2h    같은 차단을 2시간 동안 한다. PR마다 돌리지 않고 손으로 시작한다
 #   bash chaos/inject.sh postgres        primary 파드를 유예 없이 삭제 (자동 failover)
 #   bash chaos/inject.sh replica-lag     복제를 끊어 replica를 뒤처지게 한 뒤 primary를 삭제한다. 커밋이 사라진다
 #   bash chaos/inject.sh replica-lag-bug 같은 장애를 일부러 틀린 consumer로 낸다. 유실이 나와야 성공이다
@@ -15,8 +16,9 @@
 # 장애가 실제로 나지 않았거나, 유실이나 틀린 롤업이 있으면 0이 아닌 코드로 끝난다.
 set -euo pipefail
 
-SCENARIO=${1:?producer, consumer, kafka, jetstream, postgres, replica-lag, replica-lag-bug, replica-down, disk-full, long-tx, long-tx-nolimit 중 하나}
+SCENARIO=${1:?producer, consumer, kafka, jetstream, jetstream-2h, postgres, replica-lag, replica-lag-bug, replica-down, disk-full, long-tx, long-tx-nolimit 중 하나}
 BLOCK_S=${2:-300}
+[ "$SCENARIO" != jetstream-2h ] || BLOCK_S=7200
 NS=bluesky
 NODE=bluesky-control-plane
 LAG_S=20             # primary를 지우기 전에 복제를 끊어 두는 시간
@@ -162,7 +164,7 @@ spec:
             secretKeyRef: {name: pg-app, key: uri}
       resources:
         requests: {cpu: 10m, memory: 64Mi}
-        limits: {memory: 256Mi}
+        limits: {memory: 1Gi} # 2시간이면 이벤트 수십만 건의 키를 메모리에 올려 비교한다
       volumeMounts:
         - {name: script, mountPath: /app/chaos}
   volumes:
@@ -200,7 +202,7 @@ case "$SCENARIO" in
     wait_storing
     proof="새 파드 $new"
     ;;
-  jetstream)
+  jetstream | jetstream-2h)
     ip=$(pod app=producer status.podIP)
     block "-s $ip --dport 443"
     block "-d $ip --sport 443"

@@ -40,7 +40,7 @@ from producer.envelope import time_to_us
 RECORD_FILE = Path("/tmp/shadow.jsonl")
 STOP_CHECK_S = 1.0
 RECONNECT_WAIT_S = 1.0
-INGEST_TIMEOUT_S = 600.0
+INGEST_TIMEOUT_S = 1800.0  # 2시간 차단 뒤에는 producer가 초당 500건씩 밀린 것을 받는다
 
 
 def parse(message: str | bytes) -> tuple[int, tuple] | None:
@@ -167,6 +167,23 @@ def compare_with_db(conn: psycopg.Connection, shadow: dict[int, tuple], since: d
     }
 
 
+def removed_later(shadow: dict[int, tuple], lost: list[int]) -> int:
+    """lost 중 그 뒤에 같은 글이 고쳐지거나 지워졌거나, 그 계정에 이벤트가 있었던 것의 수.
+
+    Jetstream은 되감을 때 이미 없어진 글의 옛 이벤트를 빼고 보낸다. 그래서 빠진 것인지 구분한다.
+    유실에서 빼지는 않는다.
+    """
+    last_seq: dict[str, int] = {}
+    for seq, (_, subject, _) in shadow.items():
+        last_seq[subject] = max(seq, last_seq.get(subject, seq))
+    count = 0
+    for seq in lost:
+        subject = shadow[seq][1]
+        did = subject.removeprefix("at://").split("/")[0]
+        count += max(last_seq[subject], last_seq.get(did, seq)) > seq
+    return count
+
+
 def gap_count(conn: psycopg.Connection) -> int:
     return conn.execute("SELECT count(*) FROM ingest_gaps").fetchone()[0]
 
@@ -203,6 +220,7 @@ def main() -> int:
         "shadow_events": len(shadow),
         "shadow_reconnects": reconnects,
         "lost": len(lost),
+        "lost_removed_later": removed_later(shadow, lost),
         "lost_sample": [[seq, *shadow[seq]] for seq in lost[:5]],
         "in_dlq": len(in_dlq),
         "kafka_events": len(in_kafka),
