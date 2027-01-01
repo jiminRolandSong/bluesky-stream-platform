@@ -41,8 +41,12 @@ from producer.envelope import time_to_us
 RECORD_FILE = Path("/tmp/shadow.jsonl")
 STOP_CHECK_S = 1.0
 RECONNECT_WAIT_S = 1.0
-# cursor-expired용. 0보다 크면 지금이 아니라 이만큼 전의 커서로 시작한다.
+# cursor-expired용. 0보다 크면 producer의 커서를 이만큼 전으로 돌리고, 기록기는 서버가 보관한
+# 가장 오래된 이벤트부터 적는다.
 START_HOURS_AGO = float(os.environ.get("START_HOURS_AGO", "0"))
+# 1e15 이상의 커서는 유닉스 마이크로초로 읽힌다. 2001년이라 항상 보관된 첫 이벤트로 당겨진다.
+# 한도를 넘긴 seq를 쓰면 HTTP 400(CursorTooOld)으로 거절된다.
+OLDEST_CURSOR = 10**15
 # 36시간 밀린 것은 수백만 건이라 CI에서 다 받지 못한다. 되감기 시작점부터 이만큼만 비교한다.
 OLD_START_MAX_EVENTS = 50_000
 INGEST_TIMEOUT_S = 1800.0  # 2시간 차단 뒤에는 producer가 초당 500건씩 밀린 것을 받는다
@@ -235,7 +239,9 @@ def main() -> int:
         since -= timedelta(hours=START_HOURS_AGO)
         cursor = asyncio.run(expired_cursor(JETSTREAM_URL))
         print(f"shadow_old_cursor {cursor}", flush=True)
-        reconnects = asyncio.run(record(JETSTREAM_URL, RECORD_FILE, cursor, OLD_START_MAX_EVENTS))
+        reconnects = asyncio.run(
+            record(JETSTREAM_URL, RECORD_FILE, OLDEST_CURSOR, OLD_START_MAX_EVENTS)
+        )
         # inject.sh가 producer의 커서를 바꾸고 다시 켤 때까지 기다린다.
         while not STOP_FILE.exists():
             time.sleep(STOP_CHECK_S)
