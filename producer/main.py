@@ -24,6 +24,7 @@ from producer.config import (
     DATABASE_URL,
     JETSTREAM_URL,
     KAFKA_PRODUCER_CONFIG,
+    OLDEST_KEPT_CURSOR,
     RECEIVE_BURST,
     RECEIVE_MAX_PER_S,
     SHUTDOWN_FLUSH_S,
@@ -44,6 +45,15 @@ def jetstream_url(cursor: int | None) -> str:
     if cursor is not None:
         params.append(("cursor", str(cursor)))
     return f"{JETSTREAM_URL}?{urlencode(params)}"
+
+
+def cursor_too_old(exc: Exception) -> bool:
+    """저장된 커서가 되감기 한도(36시간)를 넘어 연결을 거절당했는지 (ADR-003)."""
+    return (
+        isinstance(exc, websockets.exceptions.InvalidStatus)
+        and exc.response.status_code == 400
+        and b"CursorTooOld" in (exc.response.body or b"")
+    )
 
 
 def connection_was_useful(
@@ -126,10 +136,14 @@ async def run(stop: asyncio.Event) -> None:
     backoff = Backoff()
     limiter = RateLimiter(RECEIVE_MAX_PER_S, RECEIVE_BURST)
     saving = asyncio.create_task(saver.run(ingestor))
+    cursor_expired = False
 
     while not stop.is_set():
         cursor_before = ingestor.tracker.safe_cursor()
-        url = jetstream_url(cursor_before)
+        # 저장된 커서는 그대로 둔다. 첫 이벤트를 받기 전에 끊기면 처음부터 다시 판단하고,
+        # 유실 구간(ingest_gaps)도 원래 커서부터 기록된다.
+        url = jetstream_url(OLDEST_KEPT_CURSOR if cursor_expired else cursor_before)
+        cursor_expired = False
         connected_at = time.monotonic()
         try:
             async with websockets.connect(
@@ -153,6 +167,7 @@ async def run(stop: asyncio.Event) -> None:
                     receiver.cancel()
         except (OSError, websockets.exceptions.WebSocketException) as exc:
             log("jetstream_disconnected", error=repr(exc))
+            cursor_expired = cursor_too_old(exc)
         metrics.CONNECTED.set(0)
         if stop.is_set():
             break
