@@ -227,9 +227,15 @@ case "$SCENARIO" in
     sql "$primary" -c "UPDATE ingest_cursor SET cursor_seq = $cursor, updated_at = now()"
     k scale deploy/producer --replicas=1
     k rollout status deploy/producer --timeout=180s
+    # consumer가 전에 쌓인 메시지를 저장하는 중이면 wait_storing만으로는 바로 통과한다. 기록부터 기다린다.
+    deadline=$((SECONDS + RESUME_TIMEOUT_S))
+    until gap=$(sql "$primary" -c "SELECT last_cursor, new_floor FROM ingest_gaps WHERE last_cursor = $cursor") \
+      && [ -n "$gap" ]; do
+      [ "$SECONDS" -lt "$deadline" ] || fail "한도를 넘긴 기록이 없음: $(k logs deploy/producer --tail=20)"
+      sleep 1
+    done
     wait_storing
-    proof="ingest_gaps $(sql "$primary" -c "SELECT last_cursor, new_floor FROM ingest_gaps WHERE last_cursor = $cursor")"
-    grep "$cursor|" <<< "$proof" > /dev/null || fail "한도를 넘긴 기록이 없음: $(k logs deploy/producer --tail=20)"
+    proof="ingest_gaps $gap"
     ;;
   postgres)
     lose_primary
