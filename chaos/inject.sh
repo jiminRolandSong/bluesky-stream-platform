@@ -112,6 +112,8 @@ lose_primary() {
 }
 
 echo "scenario: $SCENARIO"
+# 앞 회차가 중간에 실패했으면 기록기가 아직 지워지는 중일 수 있다.
+k delete pod chaos-shadow --ignore-not-found
 k wait --for=condition=Ready cluster/pg --timeout=300s
 if [ "$SCENARIO" = replica-lag-bug ]; then
   # 되돌리지 않는다. 이 시나리오의 클러스터는 다른 시나리오와 나눠 쓰지 않는다.
@@ -249,19 +251,22 @@ case "$SCENARIO" in
     proof="replica $replica 연결 0개로 ${HOLD_S}초, 돌아와서 따라잡기까지 $((SECONDS - back))초"
     ;;
   disk-full)
+    docker exec "$NODE" df -h "$DATA_DIR"
     fill_disk
     free=$(docker exec "$NODE" df --output=avail -k "$DATA_DIR" | tail -1)
-    docker exec "$NODE" rm -f "$DATA_DIR/fill"
-    wait_storing
+    # 비우기 전에 센다. 오퍼레이터는 공간이 없으면 PostgreSQL을 아예 시작하지 않고 low-disk space라고 남긴다.
     errors=""
     for target in kafka-0/kafka pg-1/postgres pg-2/postgres; do
       # 재시작했으면 증거가 이전 컨테이너의 로그에 있다.
       count=$({ k logs "${target%/*}" -c "${target#*/}" --since-time="$fault_at"
         k logs "${target%/*}" -c "${target#*/}" --previous --since-time="$fault_at"; } 2> /dev/null \
-        | grep -c "No space left on device" || true)
+        | grep -ciE "no space left on device|low-disk space" || true)
       restarts=$(k get pod "${target%/*}" -o jsonpath='{.status.containerStatuses[0].restartCount}')
       errors="$errors ${target%/*}(공간 없음 ${count}줄, 누적 재시작 ${restarts}번)"
     done
+    docker exec "$NODE" rm -f "$DATA_DIR/fill"
+    echo "disk freed: $(date -u +%FT%TZ)"
+    wait_storing
     for app in producer consumer; do
       errors="$errors $app(재시작 $(pod "app=$app" 'status.containerStatuses[0].restartCount')번)"
     done

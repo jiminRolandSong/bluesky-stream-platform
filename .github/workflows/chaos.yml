@@ -67,6 +67,11 @@ jobs:
         if: failure()
         run: |
           kubectl -n bluesky get pods -o wide || true
+          kubectl -n bluesky describe cluster pg | tail -60 || true
+          docker exec bluesky-control-plane sh -c 'df -h /var/local-path-provisioner; du -sh /var/local-path-provisioner/* /var/local-path-provisioner/*/pgdata/pg_wal' || true
+          for pod in pg-1 pg-2; do
+            kubectl -n bluesky logs "$pod" -c postgres --previous --tail=40 | cut -c1-600 || true
+          done
           kubectl -n bluesky logs deploy/producer --tail=100 || true
           kubectl -n bluesky logs deploy/consumer --tail=100 || true
           kubectl -n bluesky logs kafka-0 --tail=100 || true
