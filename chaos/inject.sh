@@ -221,6 +221,8 @@ case "$SCENARIO" in
     k wait --for=delete pod -l app=producer --timeout=120s
     cursor=$(k logs chaos-shadow | awk '/^shadow_old_cursor/ {print $2}')
     primary=$(k get cluster pg -o jsonpath='{.status.currentPrimary}')
+    # 회차마다 거의 같은 이벤트를 다시 받는다. 앞 회차의 행이 남아 있으면 유실이 있어도 가려진다.
+    sql "$primary" -c "TRUNCATE post_events, post_counts_minute, account_events"
     sql "$primary" -c "UPDATE ingest_cursor SET cursor_seq = $cursor, updated_at = now()"
     k scale deploy/producer --replicas=1
     k rollout status deploy/producer --timeout=180s
