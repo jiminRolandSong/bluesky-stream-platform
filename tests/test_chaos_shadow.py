@@ -109,3 +109,20 @@ def test_removed_later_finds_edits_deletes_and_account_events():
     assert shadow.removed_later(events, [1]) == 1
     assert shadow.removed_later(events, [2, 4, 5]) == 0
     assert shadow.removed_later(events, [3]) == 1
+
+
+def test_outdated_cursor_is_expected_only_when_starting_in_the_past(monkeypatch):
+    info = frame(1, "info", name="OutdatedCursor")
+    with pytest.raises(RuntimeError):
+        shadow.parse(info)
+    monkeypatch.setattr(shadow, "START_HOURS_AGO", 37.0)
+    assert shadow.parse(info) is None
+
+
+def test_expired_cursor_extrapolates_past_the_limit(monkeypatch):
+    async def seq_at(_url, hours_ago):
+        return 1_000_000 - round(hours_ago * 100)
+
+    monkeypatch.setattr(shadow, "seq_at", seq_at)
+    monkeypatch.setattr(shadow, "START_HOURS_AGO", 37.0)
+    assert asyncio.run(shadow.expired_cursor("ws://unused")) == 1_000_000 - 3700

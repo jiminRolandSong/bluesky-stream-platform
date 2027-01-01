@@ -11,6 +11,7 @@ chaos/inject.sh가 파드로 띄운다. 파이프라인이 남긴 값(커서, of
 import asyncio
 import base64
 import json
+import os
 import sys
 import time
 from datetime import UTC, datetime, timedelta
@@ -40,6 +41,10 @@ from producer.envelope import time_to_us
 RECORD_FILE = Path("/tmp/shadow.jsonl")
 STOP_CHECK_S = 1.0
 RECONNECT_WAIT_S = 1.0
+# cursor-expired용. 0보다 크면 지금이 아니라 이만큼 전의 커서로 시작한다.
+START_HOURS_AGO = float(os.environ.get("START_HOURS_AGO", "0"))
+# 36시간 밀린 것은 수백만 건이라 CI에서 다 받지 못한다. 되감기 시작점부터 이만큼만 비교한다.
+OLD_START_MAX_EVENTS = 50_000
 INGEST_TIMEOUT_S = 1800.0  # 2시간 차단 뒤에는 producer가 초당 500건씩 밀린 것을 받는다
 
 
@@ -52,6 +57,8 @@ def parse(message: str | bytes) -> tuple[int, tuple] | None:
     payload = json.loads(message)["payload"]
     kind = payload["$type"].rsplit("#", 1)[-1]
     if kind == "info":
+        if START_HOURS_AGO and payload.get("name") == "OutdatedCursor":
+            return None  # 일부러 오래된 커서를 썼다. 기록은 서버가 주는 첫 이벤트부터 한다
         raise RuntimeError(f"기록기가 이벤트를 놓쳤을 수 있다: {payload}")
     if kind == "commit":
         uri = f"at://{payload['did']}/{payload['collection']}/{payload['rkey']}"
@@ -61,11 +68,41 @@ def parse(message: str | bytes) -> tuple[int, tuple] | None:
     return None
 
 
-async def record(url: str, path: Path) -> int:
-    """STOP_FILE이 생길 때까지 받아 적고, 다시 붙은 횟수를 돌려준다."""
-    last_seq, connections = None, 0
+async def seq_at(url: str, hours_ago: float) -> int:
+    """그 시각 첫 이벤트의 seq. v2 커서에는 seq 대신 유닉스 마이크로초도 넣을 수 있다."""
+    params = [("collections", c) for c in COLLECTIONS]
+    params.append(("cursor", str(round((time.time() - hours_ago * 3600) * 1e6))))
+    async with websockets.connect(
+        f"{url}?{urlencode(params)}",
+        subprotocols=["xrpc.v1.json"],
+        max_size=WS_MAX_MESSAGE_BYTES,
+    ) as ws:
+        async for message in ws:
+            if event := parse(message):
+                return event[0]
+    raise RuntimeError(f"{hours_ago}시간 전 이벤트를 받지 못함")
+
+
+async def expired_cursor(url: str) -> int:
+    """START_HOURS_AGO 전의 seq를 어림한다. 되감기 한도 밖이라 서버에 물어볼 수 없다.
+
+    한도 안의 두 시각에서 잰 증가 속도로 그보다 앞을 계산한다.
+    """
+    newer, older = await seq_at(url, 33), await seq_at(url, 35)
+    return older - round((newer - older) / 2 * (START_HOURS_AGO - 35))
+
+
+async def record(
+    url: str, path: Path, start_cursor: int | None = None, max_events: int | None = None
+) -> int:
+    """STOP_FILE이 생기거나 max_events건이 될 때까지 받아 적고, 다시 붙은 횟수를 돌려준다."""
+    last_seq, connections, written = start_cursor, 0, 0
+
+    def done() -> bool:
+        return STOP_FILE.exists() or (max_events is not None and written >= max_events)
+
     with path.open("w") as out:
-        while not STOP_FILE.exists():
+        while not done():
             params = [("collections", c) for c in COLLECTIONS]
             if last_seq is not None:
                 # 기록기도 끊길 수 있다. 마지막 seq부터 이어 받아야 기준에 구멍이 없다.
@@ -77,7 +114,7 @@ async def record(url: str, path: Path) -> int:
                     max_size=WS_MAX_MESSAGE_BYTES,
                 ) as ws:
                     connections += 1
-                    while not STOP_FILE.exists():
+                    while not done():
                         try:
                             message = await asyncio.wait_for(ws.recv(), STOP_CHECK_S)
                         except TimeoutError:
@@ -85,10 +122,11 @@ async def record(url: str, path: Path) -> int:
                         event = parse(message)
                         if event is None:
                             continue
-                        if last_seq is None:
+                        if written == 0:
                             print("shadow_ready", flush=True)
                         last_seq, key = event
                         out.write(json.dumps([last_seq, *key]) + "\n")
+                        written += 1
             except (OSError, websockets.exceptions.WebSocketException) as exc:
                 print(f"shadow_disconnected {exc!r}", flush=True)
                 await asyncio.sleep(RECONNECT_WAIT_S)
@@ -193,11 +231,26 @@ def main() -> int:
     with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
         starts, gaps_before = db_offsets(conn), gap_count(conn)
 
-    reconnects = asyncio.run(record(JETSTREAM_URL, RECORD_FILE))
+    if START_HOURS_AGO:
+        since -= timedelta(hours=START_HOURS_AGO)
+        cursor = asyncio.run(expired_cursor(JETSTREAM_URL))
+        print(f"shadow_old_cursor {cursor}", flush=True)
+        reconnects = asyncio.run(record(JETSTREAM_URL, RECORD_FILE, cursor, OLD_START_MAX_EVENTS))
+        # inject.sh가 producer의 커서를 바꾸고 다시 켤 때까지 기다린다.
+        while not STOP_FILE.exists():
+            time.sleep(STOP_CHECK_S)
+    else:
+        reconnects = asyncio.run(record(JETSTREAM_URL, RECORD_FILE))
     shadow = load(RECORD_FILE)
 
     kafka = Consumer(KAFKA_CONFIG | {"group.id": "chaos-shadow"})
     with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+        if START_HOURS_AGO:
+            # 한도는 계속 앞으로 움직인다. 기록기보다 늦게 붙은 producer의 새 하한이 조금 더 뒤다.
+            # 그 앞은 ingest_gaps에 남은 구간이라 비교하지 않는다.
+            sql = "SELECT max(new_floor) FROM ingest_gaps WHERE last_cursor = %s"
+            floor = conn.execute(sql, [cursor]).fetchone()[0]
+            shadow = {seq: key for seq, key in shadow.items() if seq >= floor}
         wait_until_ingested(conn, max(shadow))
         ends = {
             p: kafka.get_watermark_offsets(TopicPartition(TOPIC, p), timeout=KAFKA_TIMEOUT_S)[1]
@@ -230,7 +283,9 @@ def main() -> int:
         "new_ingest_gaps": new_gaps,
     }
     print("shadow_report " + json.dumps(report), flush=True)
-    healthy = not (lost or report["not_in_shadow"] or report["rollup_minutes_wrong"] or new_gaps)
+    # 한도를 넘긴 끊김은 정확히 한 줄 남아야 한다. 안 남으면 유실을 숨긴 것이다 (CLAUDE.md §4-5).
+    gaps_wrong = new_gaps != (1 if START_HOURS_AGO else 0)
+    healthy = not (lost or report["not_in_shadow"] or report["rollup_minutes_wrong"] or gaps_wrong)
     return 0 if healthy else 1
 
 

@@ -5,6 +5,7 @@
 #   bash chaos/inject.sh kafka           브로커 파드를 유예 없이 삭제
 #   bash chaos/inject.sh jetstream 300   producer와 Jetstream 사이를 300초 동안 끊는다
 #   bash chaos/inject.sh jetstream-2h    같은 차단을 2시간 동안 한다. PR마다 돌리지 않고 손으로 시작한다
+#   bash chaos/inject.sh cursor-expired  37시간 끊긴 것처럼 커서를 과거로 돌린다. 되감기 한도(36시간)를 넘는다
 #   bash chaos/inject.sh postgres        primary 파드를 유예 없이 삭제 (자동 failover)
 #   bash chaos/inject.sh replica-lag     복제를 끊어 replica를 뒤처지게 한 뒤 primary를 삭제한다. 커밋이 사라진다
 #   bash chaos/inject.sh replica-lag-bug 같은 장애를 일부러 틀린 consumer로 낸다. 유실이 나와야 성공이다
@@ -16,9 +17,11 @@
 # 장애가 실제로 나지 않았거나, 유실이나 틀린 롤업이 있으면 0이 아닌 코드로 끝난다.
 set -euo pipefail
 
-SCENARIO=${1:?producer, consumer, kafka, jetstream, jetstream-2h, postgres, replica-lag, replica-lag-bug, replica-down, disk-full, long-tx, long-tx-nolimit 중 하나}
+SCENARIO=${1:?producer, consumer, kafka, jetstream, jetstream-2h, cursor-expired, postgres, replica-lag, replica-lag-bug, replica-down, disk-full, long-tx, long-tx-nolimit 중 하나}
 BLOCK_S=${2:-300}
 [ "$SCENARIO" != jetstream-2h ] || BLOCK_S=7200
+START_HOURS_AGO=0
+[ "$SCENARIO" != cursor-expired ] || START_HOURS_AGO=37
 NS=bluesky
 NODE=bluesky-control-plane
 LAG_S=20             # primary를 지우기 전에 복제를 끊어 두는 시간
@@ -162,6 +165,7 @@ spec:
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef: {name: pg-app, key: uri}
+        - {name: START_HOURS_AGO, value: "$START_HOURS_AGO"}
       resources:
         requests: {cpu: 10m, memory: 64Mi}
         limits: {memory: 1Gi} # 2시간이면 이벤트 수십만 건의 키를 메모리에 올려 비교한다
@@ -210,6 +214,19 @@ case "$SCENARIO" in
     unblock
     wait_storing
     proof=$(k logs deploy/producer | grep jetstream_disconnected | tail -1) || fail "producer의 연결이 끊기지 않음"
+    ;;
+  cursor-expired)
+    k scale deploy/producer --replicas=0
+    # 종료하면서 커서를 한 번 더 저장한다. 파드가 사라진 뒤에 바꿔야 덮어쓰이지 않는다.
+    k wait --for=delete pod -l app=producer --timeout=120s
+    cursor=$(k logs chaos-shadow | awk '/^shadow_old_cursor/ {print $2}')
+    primary=$(k get cluster pg -o jsonpath='{.status.currentPrimary}')
+    sql "$primary" -c "UPDATE ingest_cursor SET cursor_seq = $cursor, updated_at = now()"
+    k scale deploy/producer --replicas=1
+    k rollout status deploy/producer --timeout=180s
+    wait_storing
+    proof="ingest_gaps $(sql "$primary" -c "SELECT last_cursor, new_floor FROM ingest_gaps WHERE last_cursor = $cursor")"
+    grep "$cursor|" <<< "$proof" > /dev/null || fail "한도를 넘긴 기록이 없음: $(k logs deploy/producer --tail=20)"
     ;;
   postgres)
     lose_primary
