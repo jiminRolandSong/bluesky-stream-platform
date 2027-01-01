@@ -1,0 +1,435 @@
+== run 1 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T03:00:58Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      3.9G  176M  3.7G   5% /var/local-path-provisioner
+disk freed: 2027-01-01T03:01:58Z
+storing again: 2027-01-01T03:02:28Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 1줄, 누적 재시작 1번) pg-1(공간 없음 42줄, 누적 재시작 0번) pg-2(공간 없음 1줄, 누적 재시작 3번) producer(재시작 0번) consumer(재시작 0번)
+shadow_ready
+shadow_report {"shadow_events": 13640, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 13767, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 69.2, "max_delay_s": 88.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T03:01:38.669311+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:39.686104+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:40.698570+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:41.709719+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:42.721471+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:43.734059+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:44.745236+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:45.756795+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:46.768772+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:47.780245+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:48.791610+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:49.803961+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:50.815690+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:51.827859+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:52.839326+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:53.850573+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:54.861799+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:55.875072+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:56.901264+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:01:57.912912+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T03:00:24.254780+00:00", "event": "consumer_assigned", "offsets": {"0": 436, "1": 469, "2": 407}}
+{"ts": "2027-01-01T03:02:27.568869+00:00", "event": "consumer_assigned", "offsets": {"0": 1254, "1": 1344, "2": 1192}}
+Traceback (most recent call last):
+opentelemetry.sdk.metrics._internal.exceptions.MetricsTimeoutError: Timed out while executing callback for instrument consumer_lag
+OK
+== run 2 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T03:03:37Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      3.9G  256M  3.6G   7% /var/local-path-provisioner
+disk freed: 2027-01-01T03:04:39Z
+storing again: 2027-01-01T03:05:07Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 3줄, 누적 재시작 1번) pg-1(공간 없음 3줄, 누적 재시작 0번) pg-2(공간 없음 2줄, 누적 재시작 3번) producer(재시작 0번) consumer(재시작 0번)
+shadow_ready
+shadow_report {"shadow_events": 6602, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 6722, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 88.8, "max_delay_s": 89.4, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T03:03:43.133025+00:00", "event": "producer_cursor_save_failed", "error": "TimeoutError()"}
+{"ts": "2027-01-01T03:03:51.495237+00:00", "event": "producer_cursor_save_failed", "error": "TimeoutError()"}
+{"ts": "2027-01-01T03:03:13.212148+00:00", "event": "consumer_assigned", "offsets": {"0": 5728, "1": 5818, "2": 5635}}
+{"ts": "2027-01-01T03:03:52.177154+00:00", "event": "consumer_batch_failed", "error": "could not extend file \"base/16387/16499\": No space left on device\nHINT:  Check free disk space.", "size": 4}
+{"ts": "2027-01-01T03:05:06.966505+00:00", "event": "consumer_assigned", "offsets": {"0": 6203, "1": 6318, "2": 6098}}
+Traceback (most recent call last):
+opentelemetry.sdk.metrics._internal.exceptions.MetricsTimeoutError: Timed out while executing callback for instrument consumer_lag
+OK
+== run 3 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T03:06:14Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      3.9G  312M  3.6G   8% /var/local-path-provisioner
+disk freed: 2027-01-01T03:07:15Z
+storing again: 2027-01-01T03:07:43Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 1줄, 누적 재시작 1번) pg-1(공간 없음 1줄, 누적 재시작 0번) pg-2(공간 없음 0줄, 누적 재시작 0번) producer(재시작 0번) consumer(재시작 0번)
+shadow_ready
+shadow_report {"shadow_events": 6166, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 6254, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 78.3, "max_delay_s": 88.6, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T03:06:21.026835+00:00", "event": "producer_cursor_save_failed", "error": "TimeoutError()"}
+{"ts": "2027-01-01T03:05:49.930793+00:00", "event": "consumer_assigned", "offsets": {"0": 8263, "1": 8599, "2": 8251}}
+{"ts": "2027-01-01T03:06:28.210925+00:00", "event": "consumer_batch_failed", "error": "could not extend file \"base/16387/16499\": No space left on device\nHINT:  Check free disk space.", "size": 3}
+{"ts": "2027-01-01T03:07:43.005614+00:00", "event": "consumer_assigned", "offsets": {"0": 8766, "1": 9078, "2": 8698}}
+Traceback (most recent call last):
+opentelemetry.sdk.metrics._internal.exceptions.MetricsTimeoutError: Timed out while executing callback for instrument consumer_lag
+OK
+== run 4 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T03:08:49Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      3.9G  367M  3.5G  10% /var/local-path-provisioner
+disk freed: 2027-01-01T03:09:50Z
+storing again: 2027-01-01T03:10:19Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 1줄, 누적 재시작 1번) pg-1(공간 없음 24줄, 누적 재시작 0번) pg-2(공간 없음 0줄, 누적 재시작 0번) producer(재시작 0번) consumer(재시작 0번)
+shadow_ready
+shadow_report {"shadow_events": 69341, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 69421, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 85.8, "max_delay_s": 89.3, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T03:09:16.445397+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:18.455905+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:20.466412+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:22.476787+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:22.523769+00:00", "event": "consumer_lag_failed", "partition": 0, "error": "KafkaError{code=_UNKNOWN_PARTITION,val=-190,str=\"Failed to get watermark offsets: Local: Unknown partition\"}"}
+{"ts": "2027-01-01T03:09:24.487154+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:26.498553+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:28.509926+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:30.521233+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:32.531769+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:34.542061+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:36.551986+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:38.563937+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:40.574834+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:42.585532+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:44.595997+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:46.606086+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:48.616202+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:09:50.629972+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T03:10:18.448810+00:00", "event": "consumer_assigned", "offsets": {"0": 11186, "1": 11493, "2": 11182}}
+OK
+== run 5 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T03:11:32Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      3.9G  760M  3.2G  20% /var/local-path-provisioner
+disk freed: 2027-01-01T03:12:34Z
+storing again: 2027-01-01T03:13:03Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 1줄, 누적 재시작 1번) pg-1(공간 없음 0줄, 누적 재시작 0번) pg-2(공간 없음 0줄, 누적 재시작 0번) producer(재시작 0번) consumer(재시작 0번)
+shadow_ready
+shadow_report {"shadow_events": 6016, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 6076, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 78.7, "max_delay_s": 90.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T03:11:07.699594+00:00", "event": "consumer_assigned", "offsets": {"0": 34243, "1": 34830, "2": 34258}}
+{"ts": "2027-01-01T03:13:02.750158+00:00", "event": "consumer_assigned", "offsets": {"0": 34714, "1": 35296, "2": 34701}}
+Traceback (most recent call last):
+opentelemetry.sdk.metrics._internal.exceptions.MetricsTimeoutError: Timed out while executing callback for instrument consumer_lag
+OK
+== run 6 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T03:14:12Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      3.9G  814M  3.1G  21% /var/local-path-provisioner
+disk freed: 2027-01-01T03:15:14Z
+storing again: 2027-01-01T03:15:50Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 2줄, 누적 재시작 1번) pg-1(공간 없음 1줄, 누적 재시작 2번) pg-2(공간 없음 0줄, 누적 재시작 0번) producer(재시작 0번) consumer(재시작 1번)
+shadow_ready
+shadow_report {"shadow_events": 6832, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 6913, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 84.2, "max_delay_s": 97.5, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T03:14:21.596142+00:00", "event": "producer_cursor_save_failed", "error": "TimeoutError()"}
+{"ts": "2027-01-01T03:15:32.921647+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('consuming input failed: SSL error: unexpected eof while reading')"}
+{"ts": "2027-01-01T03:15:33.927437+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:15:34.929593+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:15:35.931284+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:15:36.933422+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:15:37.935595+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:15:38.938237+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:15:50.083403+00:00", "event": "consumer_assigned", "offsets": {"0": 37176, "1": 37675, "2": 37133}}
+OK
+== run 7 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T03:16:59Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      3.9G  873M  3.0G  23% /var/local-path-provisioner
+disk freed: 2027-01-01T03:18:01Z
+storing again: 2027-01-01T03:18:37Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 2줄, 누적 재시작 1번) pg-1(공간 없음 6줄, 누적 재시작 3번) pg-2(공간 없음 0줄, 누적 재시작 0번) producer(재시작 0번) consumer(재시작 1번)
+shadow_ready
+shadow_report {"shadow_events": 9875, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 9948, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 94.5, "max_delay_s": 96.8, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T03:18:20.595046+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('consuming input failed: SSL error: unexpected eof while reading')"}
+{"ts": "2027-01-01T03:18:36.467918+00:00", "event": "consumer_assigned", "offsets": {"0": 39840, "1": 40443, "2": 39802}}
+OK
+== run 8 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T03:19:47Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      3.9G  1.5G  2.4G  39% /var/local-path-provisioner
+disk freed: 2027-01-01T03:20:48Z
+storing again: 2027-01-01T03:22:04Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 2줄, 누적 재시작 1번) pg-1(공간 없음 8줄, 누적 재시작 4번) pg-2(공간 없음 0줄, 누적 재시작 0번) producer(재시작 0번) consumer(재시작 3번)
+shadow_ready
+shadow_report {"shadow_events": 155028, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 155128, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 131.7, "max_delay_s": 135.9, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T03:21:30.068020+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:31.069930+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:32.072125+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:33.074770+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:34.077399+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:35.079879+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:36.082876+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:37.086321+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:38.088394+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:39.091351+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:40.094023+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:41.097301+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:42.099415+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:43.101447+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:44.103389+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:45.106172+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:46.108465+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:47.111101+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:48.112834+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:21:49.116759+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:22:03.300204+00:00", "event": "consumer_assigned", "offsets": {"0": 61112, "1": 61666, "2": 61025}}
+OK
+== run 9 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T03:23:20Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      3.9G  2.1G  1.9G  53% /var/local-path-provisioner
+disk freed: 2027-01-01T03:24:21Z
+storing again: 2027-01-01T03:26:42Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 1줄, 누적 재시작 1번) pg-1(공간 없음 4줄, 누적 재시작 5번) pg-2(공간 없음 2줄, 누적 재시작 3번) producer(재시작 0번) consumer(재시작 0번)
+shadow_ready
+shadow_report {"shadow_events": 13019, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 13079, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 193.3, "max_delay_s": 200.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T03:26:19.070006+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:20.072802+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:21.075642+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:22.077569+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:23.079790+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:24.082015+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:25.084385+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:26.086378+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:27.089339+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:28.092070+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:29.095838+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:30.098182+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:31.100614+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:32.104236+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:33.107568+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:34.109530+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:35.112157+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:36.115111+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:37.117841+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:38.120698+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:26:02.800821+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:04.802242+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:06.803644+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:08.805125+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:10.806704+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:12.808123+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:14.809646+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:16.811064+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:18.812592+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:20.814639+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:22.816118+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:24.817554+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:26.818996+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:28.820515+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:30.821984+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:32.823412+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:34.825091+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:36.826546+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:38.829096+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"ts": "2027-01-01T03:26:40.854361+00:00", "event": "consumer_assigned", "offsets": {"0": 95951, "1": 96424, "2": 95493}}
+OK
+== run 10 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T03:27:51Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      3.9G  2.2G  1.7G  57% /var/local-path-provisioner
+disk freed: 2027-01-01T03:28:51Z
+storing again: 2027-01-01T03:35:03Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 1줄, 누적 재시작 1번) pg-1(공간 없음 4줄, 누적 재시작 6번) pg-2(공간 없음 0줄, 누적 재시작 0번) producer(재시작 0번) consumer(재시작 6번)
+shadow_ready
+shadow_report {"shadow_events": 100301, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 100489, "kafka_redelivered": 1, "not_in_shadow": 0, "longest_store_gap_s": 423.3, "max_delay_s": 430.9, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T03:33:10.042560+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:11.044395+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:12.047012+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:13.049730+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:14.051598+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:15.054095+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:16.056470+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:17.059111+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:18.061618+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:19.065374+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:20.067840+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:21.070385+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:22.073787+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:23.075571+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:24.077454+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:25.079264+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:26.081410+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:27.083646+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:28.085956+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:33:29.087949+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.22.106\", port 5432 failed: Connection refused\\n\\tIs the server running on that host and accepting TCP/IP connections?')"}
+{"ts": "2027-01-01T03:35:02.320830+00:00", "event": "consumer_assigned", "offsets": {"0": 100664, "1": 101152, "2": 100197}}
+OK
+failed: 0 / 10

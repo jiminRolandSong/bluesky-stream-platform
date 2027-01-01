@@ -1,0 +1,38 @@
+{"ts": "2027-01-01T02:37:38.459392+00:00", "event": "consumer_kafka_error", "error": "KafkaError{code=UNKNOWN_TOPIC_OR_PART,val=3,str=\"Subscribed topic not available: jetstream.events: Broker: Unknown topic or partition\"}"}
+Traceback (most recent call last):
+  File "/app/producer/ingest.py", line 107, in _produce
+    self.kafka.produce(
+BufferError: Local: Queue full
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/producer/main.py", line 197, in <module>
+    main()
+  File "/app/producer/main.py", line 191, in main
+    asyncio.run(runner())
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/app/producer/main.py", line 187, in runner
+    await run(stop)
+  File "/app/producer/main.py", line 151, in run
+    receiver.result()  # 예외가 있으면 여기서 올라온다
+    ^^^^^^^^^^^^^^^^^
+  File "/app/producer/main.py", line 114, in receive
+    ingestor.handle(message)
+  File "/app/producer/ingest.py", line 56, in handle
+    self._produce(EVENTS_TOPIC, key, json.dumps(envelope).encode(), seq)
+  File "/app/producer/ingest.py", line 114, in _produce
+    self.kafka.poll(BUFFER_FULL_WAIT_S)
+  File "/app/producer/ingest.py", line 121, in on_delivery
+    raise DeliveryFailed(f"seq={seq}: {err}")
+producer.ingest.DeliveryFailed: seq=30334016128: KafkaError{code=UNKNOWN_TOPIC_OR_PART,val=3,str="Broker: Unknown topic or partition"}

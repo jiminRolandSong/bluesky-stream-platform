@@ -1,0 +1,122 @@
+== run 1 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T00:12:03Z
+storing again: 2027-01-01T00:14:15Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 0줄, 누적 재시작 4번) pg-1(공간 없음 32줄, 누적 재시작 0번) pg-2(공간 없음 0줄, 누적 재시작 0번) producer(재시작 0번) consumer(재시작 0번)
+shadow_ready
+shadow_report {"shadow_events": 9764, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 9872, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 129.0, "max_delay_s": 129.5, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T00:12:33.894550+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:35.906723+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:36.350968+00:00", "event": "consumer_lag_failed", "partition": 0, "error": "KafkaError{code=_UNKNOWN_PARTITION,val=-190,str=\"Failed to get watermark offsets: Local: Unknown partition\"}"}
+{"ts": "2027-01-01T00:12:37.919716+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:39.931918+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:41.943934+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:43.956309+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:45.968424+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:47.984975+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:49.998258+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:52.011668+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:54.024969+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:56.045249+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:58.060593+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:00.072696+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:02.084842+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:04.096847+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.145.166\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:14:13.644603+00:00", "event": "consumer_assigned", "offsets": {"0": 822, "1": 782, "2": 811}}
+Traceback (most recent call last):
+opentelemetry.sdk.metrics._internal.exceptions.MetricsTimeoutError: Timed out while executing callback for instrument consumer_lag
+OK
+== run 2 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T00:15:26Z
+FAIL: 디스크가 찬 영향이 없음: 남은 공간 0KB, kafka-0(공간 없음 0줄, 누적 재시작 4번) pg-1(공간 없음 0줄, 누적 재시작 3번) pg-2(공간 없음 0줄, 누적 재시작 0번) producer(재시작 0번) consumer(재시작 1번)
+FAILED RUN 2
+== run 3 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+Warning: Detected changes to resource chaos-shadow which is currently being deleted.
+pod/chaos-shadow configured
+pod/chaos-shadow condition met
+fault: 2027-01-01T00:18:36Z
+storing again: 2027-01-01T00:20:39Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 0줄, 누적 재시작 4번) pg-1(공간 없음 4줄, 누적 재시작 3번) pg-2(공간 없음 0줄, 누적 재시작 0번) producer(재시작 0번) consumer(재시작 0번)
+Error from server (NotFound): pods "chaos-shadow" not found
+FAILED RUN 3
+== run 4 / 10 ==
+scenario: disk-full
+error: timed out waiting for the condition on clusters/pg
+FAILED RUN 4
+== run 5 / 10 ==
+scenario: disk-full
+error: timed out waiting for the condition on clusters/pg
+FAILED RUN 5
+== run 6 / 10 ==
+scenario: disk-full
+error: timed out waiting for the condition on clusters/pg
+FAILED RUN 6
+== run 7 / 10 ==
+scenario: disk-full
+error: timed out waiting for the condition on clusters/pg
+FAILED RUN 7
+== run 8 / 10 ==
+scenario: disk-full
+error: timed out waiting for the condition on clusters/pg
+FAILED RUN 8
+== run 9 / 10 ==
+scenario: disk-full
+error: timed out waiting for the condition on clusters/pg
+FAILED RUN 9
+== run 10 / 10 ==
+scenario: disk-full
+error: timed out waiting for the condition on clusters/pg
+FAILED RUN 10
+failed: 9 / 10
