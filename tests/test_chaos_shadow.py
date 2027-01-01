@@ -98,17 +98,41 @@ def test_compare_finds_double_count(db):
     assert shadow.compare_with_db(db, shadow_of(a), SINCE)["rollup_minutes_wrong"] == 1
 
 
+POST_URI = "at://did:plc:a/app.bsky.feed.post/"
+
+
 def test_removed_later_finds_edits_deletes_and_account_events():
     events = {
-        1: ("post", "at://did:plc:a/app.bsky.feed.post/1", "r1"),  # 뒤에 지워진 글
-        2: ("post", "at://did:plc:a/app.bsky.feed.post/2", "r2"),  # 그대로 남은 글
+        1: ("post", POST_URI + "1", "r1"),  # 뒤에 지워진 글
+        2: ("post", POST_URI + "2", "r2"),  # 그대로 남은 글
         3: ("post", "at://did:plc:b/app.bsky.feed.post/3", "r3"),  # 뒤에 계정 이벤트
-        4: ("post", "at://did:plc:a/app.bsky.feed.post/1", "r4"),
+        4: ("post", POST_URI + "1", "r4"),
         5: ("account", "did:plc:b", 1000),
     }
-    assert shadow.removed_later(events, [1]) == 1
-    assert shadow.removed_later(events, [2, 4, 5]) == 0
-    assert shadow.removed_later(events, [3]) == 1
+    assert shadow.removed_later(events, {1, 2, 3, 4, 5}) == {1, 3}
+
+
+def test_only_events_the_server_withholds_are_excused(tmp_path, monkeypatch):
+    """다시 요청했을 때 오는 이벤트를 DB가 놓쳤다면 유실이다."""
+    stop = tmp_path / "stop"
+    stop.touch()
+    monkeypatch.setattr(shadow, "STOP_FILE", stop)
+    monkeypatch.setattr(shadow, "RESEND_FILE", tmp_path / "resend")
+    events = {
+        1: ("post", POST_URI + "1", "r1"),
+        2: ("post", POST_URI + "2", "r2"),
+        3: ("post", POST_URI + "3", "r3"),
+        4: ("post", POST_URI + "1", "r4"),
+        5: ("post", POST_URI + "2", "r5"),
+    }
+
+    async def resend(_url, path, start_cursor, until_seq):
+        assert (start_cursor, until_seq, stop.exists()) == (1, 3, False)
+        path.write_text(json.dumps([2, *events[2]]))  # 2번만 다시 온다
+
+    monkeypatch.setattr(shadow, "record", resend)
+    # 2는 서버가 주므로 유실, 3은 안 오지만 글이 그대로라 설명되지 않는다
+    assert shadow.withheld_by_server("ws://unused", events, {1, 2, 3}) == {1}
 
 
 def test_outdated_cursor_is_expected_only_when_starting_in_the_past(monkeypatch):

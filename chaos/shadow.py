@@ -39,6 +39,7 @@ from producer.config import COLLECTIONS, DLQ_TOPIC, JETSTREAM_URL, SOURCE
 from producer.envelope import time_to_us
 
 RECORD_FILE = Path("/tmp/shadow.jsonl")
+RESEND_FILE = Path("/tmp/resend.jsonl")
 STOP_CHECK_S = 1.0
 RECONNECT_WAIT_S = 1.0
 # cursor-expired용. 0보다 크면 producer의 커서를 이만큼 전으로 돌리고, 기록기는 서버가 보관한
@@ -97,13 +98,21 @@ async def expired_cursor(url: str) -> int:
 
 
 async def record(
-    url: str, path: Path, start_cursor: int | None = None, max_events: int | None = None
+    url: str,
+    path: Path,
+    start_cursor: int | None = None,
+    max_events: int | None = None,
+    until_seq: int | None = None,
 ) -> int:
-    """STOP_FILE이 생기거나 max_events건이 될 때까지 받아 적고, 다시 붙은 횟수를 돌려준다."""
+    """STOP_FILE이 생기거나 max_events건 또는 until_seq까지 받아 적고, 다시 붙은 횟수를 돌려준다."""
     last_seq, connections, written = start_cursor, 0, 0
 
     def done() -> bool:
-        return STOP_FILE.exists() or (max_events is not None and written >= max_events)
+        return (
+            STOP_FILE.exists()
+            or (max_events is not None and written >= max_events)
+            or (until_seq is not None and written > 0 and last_seq >= until_seq)
+        )
 
     with path.open("w") as out:
         while not done():
@@ -209,21 +218,30 @@ def compare_with_db(conn: psycopg.Connection, shadow: dict[int, tuple], since: d
     }
 
 
-def removed_later(shadow: dict[int, tuple], lost: list[int]) -> int:
-    """lost 중 그 뒤에 같은 글이 고쳐지거나 지워졌거나, 그 계정에 이벤트가 있었던 것의 수.
-
-    Jetstream은 되감을 때 이미 없어진 글의 옛 이벤트를 빼고 보낸다. 그래서 빠진 것인지 구분한다.
-    유실에서 빼지는 않는다.
-    """
+def removed_later(shadow: dict[int, tuple], missing: set[int]) -> set[int]:
+    """missing 중 그 뒤에 같은 글이 고쳐지거나 지워졌거나, 그 계정에 이벤트가 있었던 것."""
     last_seq: dict[str, int] = {}
     for seq, (_, subject, _) in shadow.items():
         last_seq[subject] = max(seq, last_seq.get(subject, seq))
-    count = 0
-    for seq in lost:
+    removed = set()
+    for seq in missing:
         subject = shadow[seq][1]
         did = subject.removeprefix("at://").split("/")[0]
-        count += max(last_seq[subject], last_seq.get(did, seq)) > seq
-    return count
+        if max(last_seq[subject], last_seq.get(did, seq)) > seq:
+            removed.add(seq)
+    return removed
+
+
+def withheld_by_server(url: str, shadow: dict[int, tuple], missing: set[int]) -> set[int]:
+    """missing 중 Jetstream에 다시 요청해도 오지 않는 것 (ADR-017).
+
+    Jetstream은 되감을 때 이미 없어진 글의 옛 이벤트를 빼고 보낸다. 파이프라인이 놓친 것과
+    구분하려고 기록기가 같은 구간을 직접 다시 받아 본다. 글이 그대로인데 안 오는 것은 설명되지
+    않으므로 유실로 남긴다.
+    """
+    STOP_FILE.unlink()  # record()가 바로 끝나지 않게 한다
+    asyncio.run(record(url, RESEND_FILE, min(missing), until_seq=max(missing)))
+    return removed_later(shadow, missing - load(RESEND_FILE).keys())
 
 
 def gap_count(conn: psycopg.Connection) -> int:
@@ -270,16 +288,19 @@ def main() -> int:
         for p, start in starts.items()
         for event in read_kafka(kafka, TOPIC, p, start, ends[p])
     ]
-    missing = result.pop("missing_seqs")
+    missing = set(result.pop("missing_seqs"))
     in_dlq = dlq_seqs(kafka).intersection(missing) if missing else set()
     kafka.close()
 
-    lost = [seq for seq in missing if seq not in in_dlq]
+    missing -= in_dlq
+    withheld = withheld_by_server(JETSTREAM_URL, shadow, missing) if missing else set()
+    lost = sorted(missing - withheld)
     report = {
         "shadow_events": len(shadow),
         "shadow_reconnects": reconnects,
         "lost": len(lost),
-        "lost_removed_later": removed_later(shadow, lost),
+        # 서버가 다시 보내지 않은 이벤트. 유실과 따로 세고 결과 문서에 함께 적는다 (ADR-017).
+        "withheld_by_server": len(withheld),
         "lost_sample": [[seq, *shadow[seq]] for seq in lost[:5]],
         "in_dlq": len(in_dlq),
         "kafka_events": len(in_kafka),
