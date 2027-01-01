@@ -4,11 +4,26 @@
 set -euo pipefail
 NS=bluesky
 
-kind create cluster --name bluesky --wait 120s
+config=()
 if [ "${SCENARIO:-}" = disk-full ]; then
-  # 운영처럼 DB와 Kafka가 크기가 정해진 디스크 하나를 함께 쓰게 한다. 제한이 없으면 러너의 디스크를 채우게 된다.
-  docker exec bluesky-control-plane mount --mkdir -t tmpfs -o size=4g tmpfs /var/local-path-provisioner
+  # 운영처럼 DB와 Kafka가 크기가 정해진 ext4 디스크 하나를 함께 쓰게 한다. 제한이 없으면 러너의 디스크를 채우게 된다.
+  # tmpfs로 대신하면 안 된다. 파일이 그 파드의 메모리로 계산돼, 데이터가 쌓이면 DB가 메모리 한도로 죽는다.
+  disk=$(mktemp -d)
+  truncate -s 4G "$disk/data.img"
+  mkfs.ext4 -q -m 0 "$disk/data.img"
+  mkdir "$disk/data"
+  sudo mount -o loop "$disk/data.img" "$disk/data"
+  cat > "$disk/kind.yaml" << YAML
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraMounts:
+      - {hostPath: $disk/data, containerPath: /var/local-path-provisioner}
+YAML
+  config=(--config "$disk/kind.yaml")
 fi
+kind create cluster --name bluesky --wait 120s "${config[@]}"
 bash deploy/k8s/install-operators.sh
 kubectl apply -k deploy/k8s
 docker build -t bluesky-stream-app:local .
