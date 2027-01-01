@@ -35,6 +35,7 @@ The recorder separately received 50,000 events, starting from the oldest one the
 - "0 lost" is about the events the server still keeps. Events beyond the limit cannot be received, and that range is recorded in `ingest_gaps`.
 - Recorder reconnects, posts missed by the recorder and events sent to the DLQ were all 0.
 - One earlier check of the fixed code also passed. In the very first run of the experiment the recorder itself was rejected for the same reason and could not start, which is how the problem was found.
+- **37 hours was not always beyond the limit.** About 2 hours later, the PR check failed because a cursor from 37 hours ago was not rejected ([output](2027-01-01-phase6-cursor-expired-raw/pr-37h-not-expired.txt)). The server's floor did not move once during the 10 repetitions, so the server seems to delete old events in large chunks rather than gradually. Read 36 hours as the minimum time events are kept. Since then the experiment goes back 60 hours.
 - Output: [raw folder](2027-01-01-phase6-cursor-expired-raw/). Runs: [10 repetitions](https://github.com/jiminRolandSong/bluesky-stream-platform/actions/runs/53109235589), [before the fix](https://github.com/jiminRolandSong/bluesky-stream-platform/actions/runs/53108380561)
 
 ## What this experiment does not prove

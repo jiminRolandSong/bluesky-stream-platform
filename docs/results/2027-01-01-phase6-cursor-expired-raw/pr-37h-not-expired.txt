@@ -1,0 +1,27 @@
+== run 1 / 1 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T10:18:42Z
+deployment.apps/producer scaled
+pod/producer-57b69b7fd7-xgclj condition met
+TRUNCATE TABLE
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+FAIL: 한도를 넘긴 기록이 없음: {"ts": "2027-01-01T10:18:47.868027+00:00", "event": "metrics_started", "service": "producer"}
+{"ts": "2027-01-01T10:18:47.882792+00:00", "event": "producer_start", "source": "us-east", "cursor": 30271826498}
+{"ts": "2027-01-01T10:18:48.161023+00:00", "event": "jetstream_connected", "url": "wss://jetstream.us-east.bsky.network/xrpc/network.bsky.jetstream.subscribeEvents?collections=app.bsky.feed.post&cursor=30271826498"}
+FAILED RUN 1
+failed: 1 / 1

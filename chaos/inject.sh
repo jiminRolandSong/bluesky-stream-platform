@@ -5,7 +5,7 @@
 #   bash chaos/inject.sh kafka           브로커 파드를 유예 없이 삭제
 #   bash chaos/inject.sh jetstream 300   producer와 Jetstream 사이를 300초 동안 끊는다
 #   bash chaos/inject.sh jetstream-2h    같은 차단을 2시간 동안 한다. PR마다 돌리지 않고 손으로 시작한다
-#   bash chaos/inject.sh cursor-expired  37시간 끊긴 것처럼 커서를 과거로 돌린다. 되감기 한도(36시간)를 넘는다
+#   bash chaos/inject.sh cursor-expired  60시간 끊긴 것처럼 커서를 과거로 돌린다. 되감기 한도(36시간)를 넘는다
 #   bash chaos/inject.sh postgres        primary 파드를 유예 없이 삭제 (자동 failover)
 #   bash chaos/inject.sh replica-lag     복제를 끊어 replica를 뒤처지게 한 뒤 primary를 삭제한다. 커밋이 사라진다
 #   bash chaos/inject.sh replica-lag-bug 같은 장애를 일부러 틀린 consumer로 낸다. 유실이 나와야 성공이다
@@ -21,7 +21,8 @@ SCENARIO=${1:?producer, consumer, kafka, jetstream, jetstream-2h, cursor-expired
 BLOCK_S=${2:-300}
 [ "$SCENARIO" != jetstream-2h ] || BLOCK_S=7200
 START_HOURS_AGO=0
-[ "$SCENARIO" != cursor-expired ] || START_HOURS_AGO=37
+# 서버는 36시간보다 조금 더 오래 보관할 때가 있다. 37시간은 거절되지 않은 적이 있어 넉넉히 둔다.
+[ "$SCENARIO" != cursor-expired ] || START_HOURS_AGO=60
 NS=bluesky
 NODE=bluesky-control-plane
 LAG_S=20             # primary를 지우기 전에 복제를 끊어 두는 시간
