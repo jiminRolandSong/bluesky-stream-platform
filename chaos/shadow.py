@@ -49,7 +49,7 @@ START_HOURS_AGO = float(os.environ.get("START_HOURS_AGO", "0"))
 OLDEST_CURSOR = 10**15
 # 36시간 밀린 것은 수백만 건이라 CI에서 다 받지 못한다. 되감기 시작점부터 이만큼만 비교한다.
 OLD_START_MAX_EVENTS = 50_000
-INGEST_TIMEOUT_S = 1800.0  # 2시간 차단 뒤에는 producer가 초당 500건씩 밀린 것을 받는다
+INGEST_TIMEOUT_S = 5400.0  # 2시간에 150만 건이 몰린 날, 초당 500건으로 약 47분이 걸린다
 
 
 def parse(message: str | bytes) -> tuple[int, tuple] | None:

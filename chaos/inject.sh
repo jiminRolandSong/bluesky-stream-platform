@@ -168,7 +168,7 @@ spec:
         - {name: START_HOURS_AGO, value: "$START_HOURS_AGO"}
       resources:
         requests: {cpu: 10m, memory: 64Mi}
-        limits: {memory: 1Gi} # 2시간이면 이벤트 수십만 건의 키를 메모리에 올려 비교한다
+        limits: {memory: 4Gi} # 2시간이면 이벤트 100만 건이 넘는 키를 메모리에 올려 비교한다
       volumeMounts:
         - {name: script, mountPath: /app/chaos}
   volumes:
