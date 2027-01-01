@@ -6,7 +6,7 @@ name: chaos
 
 on:
   pull_request:
-    paths: ["chaos/**", "producer/**", "consumer/**", "common/**", "db/**", ".github/workflows/chaos.yml"]
+    paths: ["chaos/**", "producer/**", "consumer/**", "common/**", "db/**", "deploy/k8s/**", ".github/workflows/chaos.yml"]
   workflow_dispatch:
     inputs:
       repeat:
