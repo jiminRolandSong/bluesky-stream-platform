@@ -1,0 +1,314 @@
+== run 1 / 10 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T07:53:49Z
+deployment.apps/producer scaled
+pod/producer-5f75b749fb-8f6ln condition met
+TRUNCATE TABLE
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+storing again: 2027-01-01T07:53:56Z
+proof: ingest_gaps 30265299993|30266499286
+shadow_old_cursor 30265299993
+shadow_ready
+shadow_report {"shadow_events": 50000, "shadow_reconnects": 0, "lost": 0, "lost_removed_later": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 112471, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 0.3, "max_delay_s": 131019.8, "rollup_minutes_wrong": 0, "new_ingest_gaps": 1}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T07:53:54.664677+00:00", "event": "jetstream_disconnected", "error": "InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 07:53:54 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{\"error\":\"CursorTooOld\",\"message\":\"subscribe: cursor too old: cursor 30265299993 below lookback floor 30266499286; re-backfill from your last seq\"}'), _exception=InvalidStatus(...)))"}
+{"ts": "2027-01-01T07:52:20.432673+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+{"ts": "2027-01-01T07:52:23.440624+00:00", "event": "consumer_assigned", "offsets": {"0": 26, "1": 27}}
+{"ts": "2027-01-01T07:52:26.445888+00:00", "event": "consumer_assigned", "offsets": {"0": 42, "1": 47, "2": 31}}
+OK
+== run 2 / 10 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T07:55:24Z
+deployment.apps/producer scaled
+pod/producer-8456999b9f-4zsns condition met
+TRUNCATE TABLE
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+storing again: 2027-01-01T07:55:43Z
+proof: ingest_gaps 30265289461|30266499286
+shadow_old_cursor 30265289461
+shadow_ready
+shadow_report {"shadow_events": 50000, "shadow_reconnects": 0, "lost": 0, "lost_removed_later": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 209515, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 0.4, "max_delay_s": 131125.6, "rollup_minutes_wrong": 0, "new_ingest_gaps": 1}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T07:55:40.275583+00:00", "event": "jetstream_disconnected", "error": "InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 07:55:40 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{\"error\":\"CursorTooOld\",\"message\":\"subscribe: cursor too old: cursor 30265289461 below lookback floor 30266499286; re-backfill from your last seq\"}'), _exception=InvalidStatus(...)))"}
+{"ts": "2027-01-01T07:54:26.536570+00:00", "event": "consumer_assigned", "offsets": {"2": 39312}}
+{"ts": "2027-01-01T07:54:32.541302+00:00", "event": "consumer_assigned", "offsets": {"0": 38955, "1": 39330, "2": 39312}}
+OK
+== run 3 / 10 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T07:57:10Z
+deployment.apps/producer scaled
+pod/producer-6f7d799dc6-6scp8 condition met
+TRUNCATE TABLE
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+storing again: 2027-01-01T07:57:27Z
+proof: ingest_gaps 30265394416|30266499286
+shadow_old_cursor 30265394416
+shadow_ready
+shadow_report {"shadow_events": 50000, "shadow_reconnects": 0, "lost": 0, "lost_removed_later": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 214857, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 0.4, "max_delay_s": 131230.9, "rollup_minutes_wrong": 0, "new_ingest_gaps": 1}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T07:57:25.553982+00:00", "event": "jetstream_disconnected", "error": "InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 07:57:25 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{\"error\":\"CursorTooOld\",\"message\":\"subscribe: cursor too old: cursor 30265394416 below lookback floor 30266499286; re-backfill from your last seq\"}'), _exception=InvalidStatus(...)))"}
+{"ts": "2027-01-01T07:56:16.318810+00:00", "event": "consumer_assigned", "offsets": {"0": 117309, "1": 118794, "2": 118582}}
+OK
+== run 4 / 10 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T07:58:53Z
+deployment.apps/producer scaled
+pod/producer-6b85cf79d8-rw25c condition met
+TRUNCATE TABLE
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+storing again: 2027-01-01T07:59:10Z
+proof: ingest_gaps 30265440210|30266499286
+shadow_old_cursor 30265440210
+shadow_ready
+shadow_report {"shadow_events": 50000, "shadow_reconnects": 0, "lost": 0, "lost_removed_later": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 219445, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 0.4, "max_delay_s": 131333.3, "rollup_minutes_wrong": 0, "new_ingest_gaps": 1}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T07:59:08.238959+00:00", "event": "jetstream_disconnected", "error": "InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 07:59:08 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{\"error\":\"CursorTooOld\",\"message\":\"subscribe: cursor too old: cursor 30265440210 below lookback floor 30266499286; re-backfill from your last seq\"}'), _exception=InvalidStatus(...)))"}
+{"ts": "2027-01-01T07:58:00.746436+00:00", "event": "consumer_assigned", "offsets": {"0": 195273, "1": 197892, "2": 197456}}
+OK
+== run 5 / 10 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T08:00:37Z
+deployment.apps/producer scaled
+pod/producer-6f9cf66d99-rbxk2 condition met
+TRUNCATE TABLE
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+storing again: 2027-01-01T08:00:54Z
+proof: ingest_gaps 30265487244|30266499286
+shadow_old_cursor 30265487244
+shadow_ready
+shadow_report {"shadow_events": 50000, "shadow_reconnects": 0, "lost": 0, "lost_removed_later": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 222153, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 0.5, "max_delay_s": 131437.9, "rollup_minutes_wrong": 0, "new_ingest_gaps": 1}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T08:00:52.786956+00:00", "event": "jetstream_disconnected", "error": "InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 08:00:52 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{\"error\":\"CursorTooOld\",\"message\":\"subscribe: cursor too old: cursor 30265487244 below lookback floor 30266499286; re-backfill from your last seq\"}'), _exception=InvalidStatus(...)))"}
+{"ts": "2027-01-01T07:59:43.258902+00:00", "event": "consumer_assigned", "offsets": {"0": 273292, "1": 277009, "2": 276380}}
+OK
+== run 6 / 10 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T08:02:21Z
+deployment.apps/producer scaled
+pod/producer-5d8bfd548d-6cpw9 condition met
+TRUNCATE TABLE
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+storing again: 2027-01-01T08:02:38Z
+proof: ingest_gaps 30265784396|30266499286
+shadow_old_cursor 30265784396
+shadow_ready
+shadow_report {"shadow_events": 50000, "shadow_reconnects": 0, "lost": 0, "lost_removed_later": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 217590, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 0.4, "max_delay_s": 131542.0, "rollup_minutes_wrong": 0, "new_ingest_gaps": 1}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T08:02:36.695484+00:00", "event": "jetstream_disconnected", "error": "InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 08:02:36 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{\"error\":\"CursorTooOld\",\"message\":\"subscribe: cursor too old: cursor 30265784396 below lookback floor 30266499286; re-backfill from your last seq\"}'), _exception=InvalidStatus(...)))"}
+{"ts": "2027-01-01T08:01:27.790305+00:00", "event": "consumer_assigned", "offsets": {"0": 351350, "1": 356204, "2": 355349}}
+OK
+== run 7 / 10 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T08:04:04Z
+deployment.apps/producer scaled
+pod/producer-664c69fbd8-nxj4h condition met
+TRUNCATE TABLE
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+storing again: 2027-01-01T08:04:25Z
+proof: ingest_gaps 30265753571|30266499286
+shadow_old_cursor 30265753571
+shadow_ready
+shadow_report {"shadow_events": 50000, "shadow_reconnects": 0, "lost": 0, "lost_removed_later": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 219562, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 0.5, "max_delay_s": 131648.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 1}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T08:04:23.484625+00:00", "event": "jetstream_disconnected", "error": "InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 08:04:23 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{\"error\":\"CursorTooOld\",\"message\":\"subscribe: cursor too old: cursor 30265753571 below lookback floor 30266499286; re-backfill from your last seq\"}'), _exception=InvalidStatus(...)))"}
+{"ts": "2027-01-01T08:03:11.046558+00:00", "event": "consumer_assigned", "offsets": {"0": 429399, "1": 435368, "2": 434302}}
+OK
+== run 8 / 10 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T08:05:52Z
+deployment.apps/producer scaled
+pod/producer-5cbd67cf9c-tzwfj condition met
+TRUNCATE TABLE
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+storing again: 2027-01-01T08:06:10Z
+proof: ingest_gaps 30265801646|30266499286
+shadow_old_cursor 30265801646
+shadow_ready
+shadow_report {"shadow_events": 50000, "shadow_reconnects": 0, "lost": 0, "lost_removed_later": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 216208, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 0.4, "max_delay_s": 131753.3, "rollup_minutes_wrong": 0, "new_ingest_gaps": 1}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T08:06:08.170543+00:00", "event": "jetstream_disconnected", "error": "InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 08:06:08 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{\"error\":\"CursorTooOld\",\"message\":\"subscribe: cursor too old: cursor 30265801646 below lookback floor 30266499286; re-backfill from your last seq\"}'), _exception=InvalidStatus(...)))"}
+{"ts": "2027-01-01T08:04:58.849829+00:00", "event": "consumer_assigned", "offsets": {"0": 507273, "1": 514364, "2": 513070}}
+OK
+== run 9 / 10 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T08:07:37Z
+deployment.apps/producer scaled
+pod/producer-787f889dd4-bpntc condition met
+TRUNCATE TABLE
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+storing again: 2027-01-01T08:07:54Z
+proof: ingest_gaps 30265849218|30266499286
+shadow_old_cursor 30265849218
+shadow_ready
+shadow_report {"shadow_events": 50000, "shadow_reconnects": 0, "lost": 0, "lost_removed_later": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 219883, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 0.3, "max_delay_s": 131858.0, "rollup_minutes_wrong": 0, "new_ingest_gaps": 1}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T08:07:52.771122+00:00", "event": "jetstream_disconnected", "error": "InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 08:07:52 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{\"error\":\"CursorTooOld\",\"message\":\"subscribe: cursor too old: cursor 30265849218 below lookback floor 30266499286; re-backfill from your last seq\"}'), _exception=InvalidStatus(...)))"}
+{"ts": "2027-01-01T08:06:43.470712+00:00", "event": "consumer_assigned", "offsets": {"0": 585357, "1": 593571, "2": 592060}}
+OK
+== run 10 / 10 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T08:09:19Z
+deployment.apps/producer scaled
+pod/producer-6c75f86fc-l6krl condition met
+TRUNCATE TABLE
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+storing again: 2027-01-01T08:09:37Z
+proof: ingest_gaps 30265896525|30266499286
+shadow_old_cursor 30265896525
+shadow_ready
+shadow_report {"shadow_events": 50000, "shadow_reconnects": 0, "lost": 0, "lost_removed_later": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 217867, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 0.3, "max_delay_s": 131961.0, "rollup_minutes_wrong": 0, "new_ingest_gaps": 1}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T08:09:35.688212+00:00", "event": "jetstream_disconnected", "error": "InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 08:09:35 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{\"error\":\"CursorTooOld\",\"message\":\"subscribe: cursor too old: cursor 30265896525 below lookback floor 30266499286; re-backfill from your last seq\"}'), _exception=InvalidStatus(...)))"}
+{"ts": "2027-01-01T08:08:25.248780+00:00", "event": "consumer_assigned", "offsets": {"0": 663134, "1": 672510, "2": 670779}}
+OK
+failed: 0 / 10

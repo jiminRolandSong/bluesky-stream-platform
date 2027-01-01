@@ -1,0 +1,21 @@
+== run 1 / 1 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+FAIL: 기록기가 시작하지 못함: shadow_disconnected InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 07:37:13 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{"error":"CursorTooOld","message":"subscribe: cursor too old: cursor 30264484296 below lookback floor 30266499286; re-backfill from your last seq"}'), _exception=InvalidStatus(...)))
+shadow_disconnected InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 07:37:14 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{"error":"CursorTooOld","message":"subscribe: cursor too old: cursor 30264484296 below lookback floor 30266499286; re-backfill from your last seq"}'), _exception=InvalidStatus(...)))
+shadow_disconnected InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 07:37:16 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{"error":"CursorTooOld","message":"subscribe: cursor too old: cursor 30264484296 below lookback floor 30266499286; re-backfill from your last seq"}'), _exception=InvalidStatus(...)))
+shadow_disconnected InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 07:37:17 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{"error":"CursorTooOld","message":"subscribe: cursor too old: cursor 30264484296 below lookback floor 30266499286; re-backfill from your last seq"}'), _exception=InvalidStatus(...)))
+shadow_disconnected InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 07:37:18 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{"error":"CursorTooOld","message":"subscribe: cursor too old: cursor 30264484296 below lookback floor 30266499286; re-backfill from your last seq"}'), _exception=InvalidStatus(...)))
+FAILED RUN 1
+failed: 1 / 1
