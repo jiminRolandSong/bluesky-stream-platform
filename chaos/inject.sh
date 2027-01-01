@@ -24,7 +24,7 @@ HOLD_S=60            # replica-down, disk-full, long-tx에서 장애를 유지�
 LOCK_LIMIT=5s        # 잠금을 기다리는 최대 시간. maintain_partitions()와 같은 값이다
 DATA_DIR=/var/local-path-provisioner # 노드에서 볼륨이 모두 있는 곳. disk-full은 kind-up.sh가 크기를 제한한다
 SETTLE_S=20          # 장애 전과 회복 뒤에 정상 상태로 받는 시간
-RESUME_TIMEOUT_S=300 # 장애가 끝난 뒤 DB 저장이 다시 시작될 때까지
+RESUME_TIMEOUT_S=600 # 장애가 끝난 뒤 DB 저장이 다시 시작될 때까지. K8s의 재시작 대기(최대 5분)보다 길어야 한다
 
 cd "$(dirname "$0")"
 k() { kubectl -n "$NS" "$@"; }
@@ -122,9 +122,13 @@ if [ "$SCENARIO" = replica-lag-bug ]; then
     "volumes": [{"name": "chaos", "configMap": {"name": "chaos-consumer"}}]}}}}'
 fi
 if [ "$SCENARIO" = disk-full ]; then
-  # 앞 회차에서 브로커가 여러 번 재시작했으면 K8s의 재시작 대기가 길어져 있다. 아래 앱 파드와 같은 이유다.
+  # 앞 회차에서 여러 번 재시작했으면 K8s의 재시작 대기가 길어져 있다. 아래 앱 파드와 같은 이유다.
+  # DB primary는 지우면 failover가 나서 그대로 둔다.
   k delete pod kafka-0
+  k delete pod -l cnpg.io/cluster=pg,cnpg.io/instanceRole=replica
+  sleep 5
   k rollout status statefulset/kafka --timeout=300s
+  k wait --for=condition=Ready cluster/pg --timeout=300s
 fi
 # 파드를 새로 만들어 시작한다. 같은 파드를 거듭 죽이면 K8s가 재시작을 점점 늦춰 회차마다 조건이 달라진다.
 k rollout restart deploy/producer deploy/consumer
@@ -258,6 +262,9 @@ case "$SCENARIO" in
       restarts=$(k get pod "${target%/*}" -o jsonpath='{.status.containerStatuses[0].restartCount}')
       errors="$errors ${target%/*}(공간 없음 ${count}줄, 누적 재시작 ${restarts}번)"
     done
+    for app in producer consumer; do
+      errors="$errors $app(재시작 $(pod "app=$app" 'status.containerStatuses[0].restartCount')번)"
+    done
     proof="남은 공간 ${free// /}KB,$errors"
     grep -E '공간 없음 [1-9]' <<< "$proof" > /dev/null || fail "디스크가 찬 영향이 없음: $proof"
     ;;
@@ -302,7 +309,7 @@ done
 k logs chaos-shadow
 echo "== 앱 로그 (끊김과 재시도) =="
 for app in producer consumer; do
-  k logs "deploy/$app" | grep -E '^\{.*(disconnected|failed|error|assigned)|^Traceback' | tail -20 || true
+  k logs "deploy/$app" | grep -E '^\{.*(disconnected|failed|error|assigned)|^Traceback|^[A-Za-z_.]+: ' | tail -20 || true
 done
 if [ "$SCENARIO" = replica-lag-bug ]; then
   # 여기서 유실을 못 잡으면 replica-lag의 "유실 0"도 믿을 수 없다.
