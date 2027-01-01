@@ -1,0 +1,26 @@
+== run 1 / 1 ==
+scenario: replica-down
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T00:01:02Z
+node/bluesky-control-plane tainted
+pod "pg-2" deleted from bluesky namespace
+node/bluesky-control-plane untainted
+storing again: 2027-01-01T00:02:08Z
+proof: replica pg-2 연결 0개로 60초, 돌아와서 따라잡기까지 4초
+shadow_ready
+shadow_report {"shadow_events": 7344, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 7451, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 1.1, "max_delay_s": 3.0, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2026-12-31T23:59:57.073048+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+OK
+failed: 0 / 1

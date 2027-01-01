@@ -1,0 +1,69 @@
+== run 1 / 1 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T01:18:30Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      3.9G  177M  3.7G   5% /var/local-path-provisioner
+disk freed: 2027-01-01T01:19:31Z
+storing again: 2027-01-01T01:19:58Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 4줄, 누적 재시작 2번) pg-1(공간 없음 63줄, 누적 재시작 0번) pg-2(공간 없음 2줄, 누적 재시작 3번) producer(재시작 0번) consumer(재시작 0번)
+shadow_ready
+shadow_report {"shadow_events": 28027, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 45567, "kafka_redelivered": 17438, "not_in_shadow": 0, "longest_store_gap_s": 89.5, "max_delay_s": 91.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T01:19:11.937066+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:12.948994+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:13.961704+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:14.973641+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:15.985965+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:16.998716+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:18.010980+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:19.025836+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:20.039142+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:21.051777+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:22.064890+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:23.077224+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:24.088771+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:25.101644+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:26.113762+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:27.125439+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:28.139167+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:29.151901+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:30.164000+00:00", "event": "producer_cursor_save_failed", "error": "OperationalError('connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device')"}
+{"ts": "2027-01-01T01:19:49.303371+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T01:18:56.085136+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:18:58.098210+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:00.109500+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:01.824510+00:00", "event": "consumer_lag_failed", "partition": 0, "error": "KafkaError{code=_UNKNOWN_PARTITION,val=-190,str=\"Failed to get watermark offsets: Local: Unknown partition\"}"}
+{"ts": "2027-01-01T01:19:02.120823+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:04.131910+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:06.144795+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:08.167283+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:10.178839+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:12.189328+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:14.200411+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:16.211712+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:18.223256+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:20.233992+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:22.245608+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:24.257085+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:26.267928+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:28.279739+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:30.290663+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.175.181\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T01:19:57.436195+00:00", "event": "consumer_assigned", "offsets": {"0": 1685, "1": 1645, "2": 1733}}
+OK
+failed: 0 / 1

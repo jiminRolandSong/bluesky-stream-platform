@@ -1,0 +1,24 @@
+== run 1 / 1 ==
+scenario: long-tx
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T00:12:44Z
+storing again: 2027-01-01T00:13:46Z
+proof: 잠금 대기 제한 5s, REPACK 6초: SET ERROR:  canceling statement due to lock timeout CONTEXT:  waiting for AccessExclusiveLock on relation 16499 of database 16387 command terminated with exit code 1 
+shadow_ready
+shadow_report {"shadow_events": 5688, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 6332, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 6.0, "max_delay_s": 6.4, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T00:11:35.958987+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+{"ts": "2027-01-01T00:11:38.977123+00:00", "event": "consumer_assigned", "offsets": {"0": 75, "1": 76, "2": 80}}
+OK
+failed: 0 / 1

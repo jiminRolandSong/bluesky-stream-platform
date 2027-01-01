@@ -55,6 +55,7 @@ sudo k3s kubectl -n bluesky exec $PG -c postgres -- psql -U postgres -d bluesky 
   sudo k3s kubectl -n bluesky create job --from=cronjob/partition-maintenance partition-manual
   ```
 - 정리는 성공했는데도 찼으면 데이터가 평소보다 빨리 는 것이다. 디스크를 늘리거나(Terraform) 보존 일수를 줄인다(ADR-009).
+- 디스크가 꽉 차면 Kafka는 여유가 500MB 이상 생길 때까지 시작하지 않는다. `logs kafka-0`에 `waiting for free disk`가 보이면 고장이 아니라 기다리는 것이니, 공간부터 만든다.
 - PostgreSQL이나 Kafka의 파일을 손으로 지우지 않는다.
 
 ### 신선도 예산을 빠르게 / 천천히 씀

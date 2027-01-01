@@ -1,0 +1,18 @@
+== run 1 / 1 ==
+scenario: long-tx
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2026-12-31T23:56:17Z
+FAIL: REPACK이 포기하지 않음: 잠금 대기 제한 5s, REPACK 0초: ERROR:  relation "post_events_2026123123" does not exist SET command terminated with exit code 1 
+FAILED RUN 1
+failed: 1 / 1

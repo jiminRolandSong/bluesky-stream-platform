@@ -7,17 +7,24 @@
 #   bash chaos/inject.sh postgres        primary 파드를 유예 없이 삭제 (자동 failover)
 #   bash chaos/inject.sh replica-lag     복제를 끊어 replica를 뒤처지게 한 뒤 primary를 삭제한다. 커밋이 사라진다
 #   bash chaos/inject.sh replica-lag-bug 같은 장애를 일부러 틀린 consumer로 낸다. 유실이 나와야 성공이다
+#   bash chaos/inject.sh replica-down    replica를 60초 동안 없앤 뒤 돌아오게 한다
+#   bash chaos/inject.sh disk-full       DB 2개와 Kafka가 함께 쓰는 디스크를 60초 동안 가득 채운다
+#   bash chaos/inject.sh long-tx         읽기 트랜잭션을 60초 열어 두고 파티션 관리와 REPACK을 돌린다
+#   bash chaos/inject.sh long-tx-nolimit 같은 상황에서 REPACK을 잠금 대기 제한 없이 돌린다
 # kind 전용이다. 노드(도커 컨테이너)에 직접 명령을 보낸다.
 # 장애가 실제로 나지 않았거나, 유실이나 틀린 롤업이 있으면 0이 아닌 코드로 끝난다.
 set -euo pipefail
 
-SCENARIO=${1:?producer, consumer, kafka, jetstream, postgres, replica-lag, replica-lag-bug 중 하나}
+SCENARIO=${1:?producer, consumer, kafka, jetstream, postgres, replica-lag, replica-lag-bug, replica-down, disk-full, long-tx, long-tx-nolimit 중 하나}
 BLOCK_S=${2:-300}
 NS=bluesky
 NODE=bluesky-control-plane
 LAG_S=20             # primary를 지우기 전에 복제를 끊어 두는 시간
+HOLD_S=60            # replica-down, disk-full, long-tx에서 장애를 유지하는 시간
+LOCK_LIMIT=5s        # 잠금을 기다리는 최대 시간. maintain_partitions()와 같은 값이다
+DATA_DIR=/var/local-path-provisioner # 노드에서 볼륨이 모두 있는 곳. disk-full은 kind-up.sh가 크기를 제한한다
 SETTLE_S=20          # 장애 전과 회복 뒤에 정상 상태로 받는 시간
-RESUME_TIMEOUT_S=300 # 장애가 끝난 뒤 DB 저장이 다시 시작될 때까지
+RESUME_TIMEOUT_S=600 # 장애가 끝난 뒤 DB 저장이 다시 시작될 때까지. K8s의 재시작 대기(최대 5분)보다 길어야 한다
 
 cd "$(dirname "$0")"
 k() { kubectl -n "$NS" "$@"; }
@@ -64,6 +71,8 @@ unblock() {
 }
 cleanup() {
   unblock
+  docker exec "$NODE" rm -f "$DATA_DIR/fill"
+  kubectl taint node "$NODE" chaos- > /dev/null 2>&1 || true
   k delete pod chaos-shadow --ignore-not-found --wait=false > /dev/null
   k delete configmap chaos-shadow --ignore-not-found > /dev/null
 }
@@ -74,6 +83,21 @@ kill_container() {
   local id
   id=$(pod "app=$1" 'status.containerStatuses[0].containerID')
   docker exec "$NODE" ctr -n k8s.io task kill --signal SIGKILL "${id#containerd://}"
+}
+
+sql() {
+  local pod=$1
+  shift
+  k exec "$pod" -c postgres -- psql -U postgres -d bluesky -v ON_ERROR_STOP=1 -tA "$@"
+}
+
+# 정리(checkpoint, 세그먼트 삭제)로 빈자리가 생기면 다시 채운다. 1MB로 채우고 남은 자투리는 4KB로 채운다.
+fill_disk() {
+  local until=$((SECONDS + HOLD_S))
+  while [ "$SECONDS" -lt "$until" ]; do
+    docker exec "$NODE" bash -c "for bs in 1M 4K; do dd if=/dev/zero bs=\$bs >> $DATA_DIR/fill; done" 2> /dev/null || true
+    sleep 2
+  done
 }
 
 # primary 파드를 유예 없이 지우고 새 primary가 정해질 때까지 기다린다. old와 new에 이름을 남긴다.
@@ -88,6 +112,8 @@ lose_primary() {
 }
 
 echo "scenario: $SCENARIO"
+# 앞 회차가 중간에 실패했으면 기록기가 아직 지워지는 중일 수 있다.
+k delete pod chaos-shadow --ignore-not-found
 k wait --for=condition=Ready cluster/pg --timeout=300s
 if [ "$SCENARIO" = replica-lag-bug ]; then
   # 되돌리지 않는다. 이 시나리오의 클러스터는 다른 시나리오와 나눠 쓰지 않는다.
@@ -96,6 +122,15 @@ if [ "$SCENARIO" = replica-lag-bug ]; then
     "containers": [{"name": "consumer", "command": ["python", "-m", "chaos.kafka_offset_consumer"],
                     "volumeMounts": [{"name": "chaos", "mountPath": "/app/chaos"}]}],
     "volumes": [{"name": "chaos", "configMap": {"name": "chaos-consumer"}}]}}}}'
+fi
+if [ "$SCENARIO" = disk-full ]; then
+  # 앞 회차에서 여러 번 재시작했으면 K8s의 재시작 대기가 길어져 있다. 아래 앱 파드와 같은 이유다.
+  # DB primary는 지우면 failover가 나서 그대로 둔다.
+  k delete pod kafka-0
+  k delete pod -l cnpg.io/cluster=pg,cnpg.io/instanceRole=replica
+  sleep 5
+  k rollout status statefulset/kafka --timeout=300s
+  k wait --for=condition=Ready cluster/pg --timeout=300s
 fi
 # 파드를 새로 만들어 시작한다. 같은 파드를 거듭 죽이면 K8s가 재시작을 점점 늦춰 회차마다 조건이 달라진다.
 k rollout restart deploy/producer deploy/consumer
@@ -143,7 +178,8 @@ done
 sleep "$SETTLE_S"
 
 # 장애를 내고, 정말 났는지 확인할 값을 proof에 남긴다. 헛친 실험이 "유실 0"으로 기록되면 안 된다.
-echo "fault: $(date -u +%FT%TZ)"
+fault_at=$(date -u +%FT%TZ)
+echo "fault: $fault_at"
 case "$SCENARIO" in
   producer | consumer)
     kill_container "$SCENARIO"
@@ -193,6 +229,77 @@ case "$SCENARIO" in
     wait_storing
     proof="primary $old → $new, replica가 못 받은 메시지 ${behind}건 이상"
     ;;
+  replica-down)
+    primary=$(k get cluster pg -o jsonpath='{.status.currentPrimary}')
+    replica=$(pod "cnpg.io/cluster=pg,cnpg.io/instanceRole=replica" metadata.name)
+    # 오퍼레이터가 파드를 바로 다시 만든다. 노드에 자리를 주지 않아 Pending으로 묶어 둔다.
+    kubectl taint node "$NODE" chaos=replica-down:NoSchedule
+    k delete pod "$replica"
+    sleep "$HOLD_S"
+    connected=$(sql "$primary" -c "SELECT count(*) FROM pg_stat_replication WHERE application_name = '$replica'")
+    [ "$connected" = 0 ] || fail "replica가 멈추지 않음"
+    target=$(offsets_on "$primary")
+    kubectl taint node "$NODE" chaos-
+    back=$SECONDS
+    # 멈춘 동안의 변경을 모두 받아야 돌아온 것이다. 파드가 Ready인 것만으로는 부족하다.
+    until now=$(offsets_on "$replica") && [ "${now:-0}" -ge "$target" ]; do
+      [ $((SECONDS - back)) -lt "$RESUME_TIMEOUT_S" ] || fail "replica가 따라잡지 못함"
+      sleep 1
+    done
+    [ "$(k get cluster pg -o jsonpath='{.status.currentPrimary}')" = "$primary" ] || fail "primary가 바뀜"
+    wait_storing
+    proof="replica $replica 연결 0개로 ${HOLD_S}초, 돌아와서 따라잡기까지 $((SECONDS - back))초"
+    ;;
+  disk-full)
+    docker exec "$NODE" df -h "$DATA_DIR"
+    fill_disk
+    free=$(docker exec "$NODE" df --output=avail -k "$DATA_DIR" | tail -1)
+    # 비우기 전에 센다. 오퍼레이터는 공간이 없으면 PostgreSQL을 아예 시작하지 않고 low-disk space라고 남긴다.
+    errors=""
+    for target in kafka-0/kafka pg-1/postgres pg-2/postgres; do
+      # 재시작했으면 증거가 이전 컨테이너의 로그에 있다.
+      count=$({ k logs "${target%/*}" -c "${target#*/}" --since-time="$fault_at"
+        k logs "${target%/*}" -c "${target#*/}" --previous --since-time="$fault_at"; } 2> /dev/null \
+        | grep -ciE "no space left on device|low-disk space" || true)
+      restarts=$(k get pod "${target%/*}" -o jsonpath='{.status.containerStatuses[0].restartCount}')
+      errors="$errors ${target%/*}(공간 없음 ${count}줄, 누적 재시작 ${restarts}번)"
+    done
+    docker exec "$NODE" rm -f "$DATA_DIR/fill"
+    echo "disk freed: $(date -u +%FT%TZ)"
+    wait_storing
+    for app in producer consumer; do
+      errors="$errors $app(재시작 $(pod "app=$app" 'status.containerStatuses[0].restartCount')번)"
+    done
+    proof="남은 공간 ${free// /}KB,$errors"
+    grep -E '공간 없음 [1-9]' <<< "$proof" > /dev/null || fail "디스크가 찬 영향이 없음: $proof"
+    ;;
+  long-tx | long-tx-nolimit)
+    primary=$(k get cluster pg -o jsonpath='{.status.currentPrimary}')
+    # 부모 테이블을 한 번 읽은 트랜잭션은 끝날 때까지 모든 파티션의 읽기 잠금을 쥔다.
+    sql "$primary" -c BEGIN -c "SELECT 1 FROM post_events LIMIT 1" -c "SELECT pg_sleep($HOLD_S)" -c COMMIT > /dev/null &
+    long_tx=$!
+    sleep 5
+    # 지금 쓰는 파티션. 새로 만든 DB의 처음 며칠은 1시간이 아니라 하루 단위다 (db/migrations/006).
+    partition=$(sql "$primary" -c "SELECT coalesce(to_regclass('post_events_$(date -u +%Y%m%d%H)'),
+                                                   to_regclass('post_events_$(date -u +%Y%m%d)'))")
+    if [ "$SCENARIO" = long-tx ]; then
+      result=$(sql "$primary" -c "SET ROLE app" -c "SELECT * FROM maintain_partitions(3)" 2>&1 || true)
+      grep "lock timeout" <<< "$result" > /dev/null || fail "파티션 관리가 잠금을 기다리지 않음: $result"
+      limit=$LOCK_LIMIT
+    else
+      limit=0
+    fi
+    started=$SECONDS
+    result=$(sql "$primary" -c "SET lock_timeout = '$limit'" -c "REPACK (CONCURRENTLY) $partition" 2>&1 || true)
+    proof="잠금 대기 제한 $limit, REPACK $((SECONDS - started))초: $(tr '\n' ' ' <<< "$result")"
+    wait "$long_tx"
+    wait_storing
+    if [ "$SCENARIO" = long-tx ]; then
+      grep "lock timeout" <<< "$result" > /dev/null || fail "REPACK이 포기하지 않음: $proof"
+    else
+      grep -x REPACK <<< "$result" > /dev/null || fail "REPACK이 끝나지 않음: $proof"
+    fi
+    ;;
   *) fail "모르는 시나리오: $SCENARIO" ;;
 esac
 echo "storing again: $(date -u +%FT%TZ)"
@@ -207,7 +314,7 @@ done
 k logs chaos-shadow
 echo "== 앱 로그 (끊김과 재시도) =="
 for app in producer consumer; do
-  k logs "deploy/$app" | grep -E '^\{.*(disconnected|failed|error|assigned)|^Traceback' | tail -20 || true
+  k logs "deploy/$app" | grep -E '^\{.*(disconnected|failed|error|assigned)|^Traceback|^[A-Za-z_.]+: ' | tail -20 || true
 done
 if [ "$SCENARIO" = replica-lag-bug ]; then
   # 여기서 유실을 못 잡으면 replica-lag의 "유실 0"도 믿을 수 없다.

@@ -55,6 +55,7 @@ A node disk is more than 88% full. In the email, `mountpoint` `/disk/data` is Po
   sudo k3s kubectl -n bluesky create job --from=cronjob/partition-maintenance partition-manual
   ```
 - If maintenance succeeded and the disk is still full, data is growing faster than usual. Grow the disk (Terraform) or shorten retention (ADR-009).
+- When the disk is full, Kafka does not start until at least 500 MB is free. If `logs kafka-0` shows `waiting for free disk`, it is waiting, not broken. Free up space first.
 - Never delete PostgreSQL or Kafka files by hand.
 
 ### Freshness budget burning fast / slowly (신선도 예산을 빠르게 / 천천히 씀)

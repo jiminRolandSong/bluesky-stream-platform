@@ -6,7 +6,7 @@ name: chaos
 
 on:
   pull_request:
-    paths: ["chaos/**", "producer/**", "consumer/**", "common/**", "db/**", ".github/workflows/chaos.yml"]
+    paths: ["chaos/**", "producer/**", "consumer/**", "common/**", "db/**", "deploy/k8s/**", ".github/workflows/chaos.yml"]
   workflow_dispatch:
     inputs:
       repeat:
@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: ${{ fromJSON(inputs.scenarios || '["producer", "consumer", "kafka", "jetstream", "postgres", "replica-lag", "replica-lag-bug"]') }}
+        scenario: ${{ fromJSON(inputs.scenarios || '["producer", "consumer", "kafka", "jetstream", "postgres", "replica-lag", "replica-lag-bug", "replica-down", "disk-full", "long-tx", "long-tx-nolimit"]') }}
     env:
       KIND_VERSION: v0.33.0
       SCENARIO: ${{ matrix.scenario }}
@@ -67,6 +67,12 @@ jobs:
         if: failure()
         run: |
           kubectl -n bluesky get pods -o wide || true
+          kubectl -n bluesky describe pod pg-1 pg-2 kafka-0 | grep -A6 'Last State' || true
+          kubectl -n bluesky describe cluster pg | tail -60 || true
+          docker exec bluesky-control-plane sh -c 'df -h /var/local-path-provisioner; du -sh /var/local-path-provisioner/* /var/local-path-provisioner/*/pgdata/pg_wal' || true
+          for pod in pg-1 pg-2; do
+            kubectl -n bluesky logs "$pod" -c postgres --previous --tail=40 | cut -c1-600 || true
+          done
           kubectl -n bluesky logs deploy/producer --tail=100 || true
           kubectl -n bluesky logs deploy/consumer --tail=100 || true
           kubectl -n bluesky logs kafka-0 --tail=100 || true

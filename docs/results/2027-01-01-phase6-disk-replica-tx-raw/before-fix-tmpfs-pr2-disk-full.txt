@@ -1,0 +1,46 @@
+== run 1 / 1 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T00:12:19Z
+storing again: 2027-01-01T00:14:31Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 0줄, 누적 재시작 4번) pg-1(공간 없음 32줄, 누적 재시작 0번) pg-2(공간 없음 0줄, 누적 재시작 0번) producer(재시작 0번) consumer(재시작 0번)
+shadow_ready
+shadow_report {"shadow_events": 9789, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 9914, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 129.4, "max_delay_s": 129.9, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T00:12:49.624697+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:51.635369+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:52.192614+00:00", "event": "consumer_lag_failed", "partition": 0, "error": "KafkaError{code=_UNKNOWN_PARTITION,val=-190,str=\"Failed to get watermark offsets: Local: Unknown partition\"}"}
+{"ts": "2027-01-01T00:12:53.646735+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:55.658086+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:57.669559+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:12:59.680660+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:01.691536+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:03.702164+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:05.717637+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:07.735219+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:09.746796+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:11.758757+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:13.770700+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:15.781925+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:17.792537+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:13:19.803177+00:00", "event": "consumer_db_reconnect_failed", "error": "connection failed: connection to server at \"10.96.165.176\", port 5432 failed: FATAL:  could not write init file: No space left on device"}
+{"ts": "2027-01-01T00:14:29.798410+00:00", "event": "consumer_assigned", "offsets": {"0": 843, "1": 801, "2": 821}}
+Traceback (most recent call last):
+opentelemetry.sdk.metrics._internal.exceptions.MetricsTimeoutError: Timed out while executing callback for instrument consumer_lag
+OK
+failed: 0 / 1

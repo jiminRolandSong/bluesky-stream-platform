@@ -1,0 +1,215 @@
+== run 1 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T01:18:07Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop2      3.9G  169M  3.7G   5% /var/local-path-provisioner
+disk freed: 2027-01-01T01:19:08Z
+storing again: 2027-01-01T01:19:31Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 2줄, 누적 재시작 3번) pg-1(공간 없음 2줄, 누적 재시작 0번) pg-2(공간 없음 1줄, 누적 재시작 3번) producer(재시작 0번) consumer(재시작 0번)
+shadow_ready
+shadow_report {"shadow_events": 27766, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 46287, "kafka_redelivered": 18220, "not_in_shadow": 0, "longest_store_gap_s": 80.3, "max_delay_s": 83.5, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T01:18:17.137619+00:00", "event": "producer_cursor_save_failed", "error": "TimeoutError()"}
+{"ts": "2027-01-01T01:18:21.143248+00:00", "event": "producer_cursor_save_failed", "error": "TimeoutError()"}
+{"ts": "2027-01-01T01:19:23.534452+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T01:17:40.953203+00:00", "event": "consumer_assigned", "offsets": {"2": 191}}
+{"ts": "2027-01-01T01:17:46.959953+00:00", "event": "consumer_assigned", "offsets": {"0": 204, "1": 185, "2": 304}}
+{"ts": "2027-01-01T01:18:25.434686+00:00", "event": "consumer_batch_failed", "error": "could not extend file \"base/16387/16504\": No space left on device\nHINT:  Check free disk space.", "size": 2}
+{"ts": "2027-01-01T01:19:31.242618+00:00", "event": "consumer_assigned", "offsets": {"0": 701, "1": 638, "2": 632}}
+Traceback (most recent call last):
+opentelemetry.sdk.metrics._internal.exceptions.MetricsTimeoutError: Timed out while executing callback for instrument consumer_lag
+OK
+== run 2 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T01:20:40Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop2      3.9G  459M  3.4G  12% /var/local-path-provisioner
+disk freed: 2027-01-01T01:21:42Z
+storing again: 2027-01-01T01:22:50Z
+proof: 남은 공간 0KB, kafka-0(공간 없음 2줄, 누적 재시작 3번) pg-1(공간 없음 3줄, 누적 재시작 0번) pg-2(공간 없음 2줄, 누적 재시작 3번) producer(재시작 0번) consumer(재시작 0번)
+shadow_ready
+shadow_report {"shadow_events": 22074, "shadow_reconnects": 0, "lost": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 22135, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 128.7, "max_delay_s": 129.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T01:20:15.652772+00:00", "event": "consumer_assigned", "offsets": {"0": 15919, "1": 16048, "2": 16003}}
+{"ts": "2027-01-01T01:20:55.778763+00:00", "event": "consumer_batch_failed", "error": "could not extend file \"base/16387/16499\": No space left on device\nHINT:  Check free disk space.", "size": 139}
+{"ts": "2027-01-01T01:22:49.916288+00:00", "event": "consumer_assigned", "offsets": {"0": 16720, "1": 16851, "2": 16829}}
+Traceback (most recent call last):
+opentelemetry.sdk.metrics._internal.exceptions.MetricsTimeoutError: Timed out while executing callback for instrument consumer_lag
+OK
+== run 3 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T01:23:58Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop2      3.9G  631M  3.3G  17% /var/local-path-provisioner
+disk freed: 2027-01-01T01:24:59Z
+FAIL: 600초 안에 저장이 재개되지 않음
+FAILED RUN 3
+== run 4 / 10 ==
+scenario: disk-full
+pod "chaos-shadow" deleted from bluesky namespace
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+FAIL: 600초 안에 저장이 재개되지 않음
+FAILED RUN 4
+== run 5 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+FAIL: 600초 안에 저장이 재개되지 않음
+FAILED RUN 5
+== run 6 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+FAIL: 600초 안에 저장이 재개되지 않음
+FAILED RUN 6
+== run 7 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+FAIL: 600초 안에 저장이 재개되지 않음
+FAILED RUN 7
+== run 8 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+FAIL: 600초 안에 저장이 재개되지 않음
+FAILED RUN 8
+== run 9 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+FAIL: 600초 안에 저장이 재개되지 않음
+FAILED RUN 9
+== run 10 / 10 ==
+scenario: disk-full
+cluster.postgresql.cnpg.io/pg condition met
+pod "kafka-0" deleted from bluesky namespace
+pod "pg-2" deleted from bluesky namespace
+partitioned roll out complete: 1 new pods have been updated...
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+FAIL: 600초 안에 저장이 재개되지 않음
+FAILED RUN 10
+failed: 8 / 10
