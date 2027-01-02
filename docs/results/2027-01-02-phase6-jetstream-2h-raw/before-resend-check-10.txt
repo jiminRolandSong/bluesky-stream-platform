@@ -1,0 +1,48 @@
+== run 1 / 1 ==
+scenario: jetstream-2h
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T13:01:10Z
+storing again: 2027-01-01T15:02:14Z
+proof: {"ts": "2027-01-01T15:01:07.621538+00:00", "event": "jetstream_disconnected", "error": "TimeoutError('timed out during opening handshake')"}
+shadow_ready
+shadow_report {"shadow_events": 1562211, "shadow_reconnects": 0, "lost": 1192, "lost_removed_later": 1192, "lost_sample": [[30358921962, "post", "at://did:plc:okvmf3mlqc7dytogqjd7m2sk/app.bsky.feed.post/3n62finbthk2j", "3n62fiovbqg23"], [30358922513, "post", "at://did:plc:gr6re3g3hsdloogqcnqbjnzp/app.bsky.feed.post/3n62fioz7wc2q", "3n62fiqn2ov2q"], [30358922776, "post", "at://did:plc:5liutgqj6jbnqgqgbeqywfyz/app.bsky.feed.post/3n62fiqcfck3g", "3n62fiqgodm2r"], [30358923003, "post", "at://did:plc:ljurfoa4agpammc3uzzdgf5u/app.bsky.feed.post/3n62fiq22pc2j", "3n62firq6uw27"], [30358923387, "post", "at://did:plc:ndfcoij554bzvmb4faddeas6/app.bsky.feed.post/3n62fis4jns2i", "3n62fisnpcz23"]], "in_dlq": 1, "kafka_events": 1586751, "kafka_redelivered": 4657, "not_in_shadow": 0, "longest_store_gap_s": 7262.4, "max_delay_s": 7263.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T15:10:32.068279+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:12:26.338934+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:14:48.074795+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, Close(code=<CloseCode.INTERNAL_ERROR: 1011>, reason='keepalive ping timeout'), None)"}
+{"ts": "2027-01-01T15:17:10.043978+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, Close(code=<CloseCode.INTERNAL_ERROR: 1011>, reason='keepalive ping timeout'), None)"}
+{"ts": "2027-01-01T15:19:13.466278+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:21:35.283250+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, Close(code=<CloseCode.INTERNAL_ERROR: 1011>, reason='keepalive ping timeout'), None)"}
+{"ts": "2027-01-01T15:23:57.811995+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, Close(code=<CloseCode.INTERNAL_ERROR: 1011>, reason='keepalive ping timeout'), None)"}
+{"ts": "2027-01-01T15:25:56.221675+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:28:00.940146+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:30:23.904708+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, Close(code=<CloseCode.INTERNAL_ERROR: 1011>, reason='keepalive ping timeout'), None)"}
+{"ts": "2027-01-01T15:32:40.704266+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:35:03.485143+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, Close(code=<CloseCode.INTERNAL_ERROR: 1011>, reason='keepalive ping timeout'), None)"}
+{"ts": "2027-01-01T15:37:05.220458+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:38:55.610049+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:40:51.488006+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:42:01.460393+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:44:23.824400+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, Close(code=<CloseCode.INTERNAL_ERROR: 1011>, reason='keepalive ping timeout'), None)"}
+{"ts": "2027-01-01T15:46:23.100451+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:48:45.307152+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, Close(code=<CloseCode.INTERNAL_ERROR: 1011>, reason='keepalive ping timeout'), None)"}
+{"ts": "2027-01-01T15:51:07.249047+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, Close(code=<CloseCode.INTERNAL_ERROR: 1011>, reason='keepalive ping timeout'), None)"}
+{"ts": "2027-01-01T13:00:02.110233+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+{"ts": "2027-01-01T13:00:05.115855+00:00", "event": "consumer_assigned", "offsets": {"2": 111}}
+{"ts": "2027-01-01T13:00:08.120326+00:00", "event": "consumer_assigned", "offsets": {"0": 105, "1": 107, "2": 210}}
+Traceback (most recent call last):
+opentelemetry.sdk.metrics._internal.exceptions.MetricsTimeoutError: Timed out while executing callback for instrument consumer_lag
+FAIL: 검증 실패 (위 shadow_report 참고)
+FAILED RUN 1
+failed: 1 / 1

@@ -1,0 +1,351 @@
+== run 1 / 10 ==
+scenario: kafka-lost-norewind
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T02:40:58Z
+deployment.apps/consumer scaled
+pod/consumer-69c8846b9b-rhl89 condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+deployment.apps/consumer scaled
+storing again: 2027-01-02T02:42:33Z
+proof: 저장 못 한 메시지 3609건과 함께 Kafka 디스크 삭제, 커서 그대로 → 그대로
+shadow_ready
+shadow_ready
+shadow_report {"shadow_events": 10062, "shadow_reconnects": 0, "lost": 3635, "withheld_by_server": 0, "lost_sample": [[30387212257, "post", "at://did:plc:nakvndqjqmgnmrbetah5i7dm/app.bsky.feed.post/3n63orvyqlk2p", "3n63orw23e62y"], [30387212280, "post", "at://did:plc:kadvtcmiqr24hxtu32jchchf/app.bsky.feed.post/3n63orw5qqk2x", "3n63orwk6qz2l"], [30387212286, "post", "at://did:plc:jkcxqfsmsek6iplzsxrr4v4m/app.bsky.feed.post/3n63orybdtc2n", "3n63orweb7g2v"], [30387212301, "post", "at://did:plc:i33yjocb42jbdn3w77ela2fi/app.bsky.feed.post/3n63orwg5cc2f", "3n63orwl6po2f"], [30387212355, "post", "at://did:plc:jhp7lgxlvjc2gzj46zbvg5u2/app.bsky.feed.post/3n63orwates2k", "3n63orwlrxd2c"]], "in_dlq": 0, "kafka_events": 1892, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 93.5, "max_delay_s": 27.6, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T02:42:32.744357+00:00", "event": "consumer_assigned", "offsets": {"0": 2147, "1": 2251, "2": 2144}}
+OK
+== run 2 / 10 ==
+scenario: kafka-lost-norewind
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T02:43:38Z
+deployment.apps/consumer scaled
+pod/consumer-674884dff5-6nbwp condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+deployment.apps/consumer scaled
+storing again: 2027-01-02T02:45:12Z
+proof: 저장 못 한 메시지 2758건과 함께 Kafka 디스크 삭제, 커서 그대로 → 그대로
+shadow_ready
+shadow_ready
+shadow_report {"shadow_events": 5568, "shadow_reconnects": 0, "lost": 2784, "withheld_by_server": 0, "lost_sample": [[30387280026, "post", "at://did:plc:mbsab43g7tpt5yxcowqirq2m/app.bsky.feed.post/3n63owofl6k2q", "3n63owojrto2r"], [30387280037, "post", "at://did:plc:hfjravhji4k4oehia5kyjbxz/app.bsky.feed.post/3n63ownehmc2a", "3n63ownj26q2w"], [30387280039, "post", "at://did:plc:vudlfnimelr7u7t4b7pmai3f/app.bsky.feed.post/3n63ownyiac2h", "3n63owo6nip22"], [30387280040, "post", "at://did:plc:kjhqtmv2zpsegn7jcwszek3o/app.bsky.feed.post/3n63ownn4xc2a", "3n63ownytyt2u"], [30387280042, "post", "at://did:plc:av3hvk4p4xcayccca2i5pmbn/app.bsky.feed.post/3n63owsnonk2q", "3n63owogkyt2j"]], "in_dlq": 0, "kafka_events": 2056, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 93.4, "max_delay_s": 27.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T02:45:12.148487+00:00", "event": "consumer_assigned", "offsets": {"0": 1213, "1": 1198, "2": 1209}}
+OK
+== run 3 / 10 ==
+scenario: kafka-lost-norewind
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T02:46:18Z
+deployment.apps/consumer scaled
+pod/consumer-665865d8f9-lpvql condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+deployment.apps/consumer scaled
+storing again: 2027-01-02T02:47:52Z
+proof: 저장 못 한 메시지 3015건과 함께 Kafka 디스크 삭제, 커서 그대로 → 그대로
+shadow_ready
+shadow_ready
+shadow_report {"shadow_events": 5813, "shadow_reconnects": 0, "lost": 3049, "withheld_by_server": 0, "lost_sample": [[30387345161, "post", "at://did:plc:lqp3ctg5ufwofht23rxgbmln/app.bsky.feed.post/3n63p3fso5k24", "3n63p3gi6rw2g"], [30387345170, "post", "at://did:plc:5scbzuybmx3mojtxpbg5jmyd/app.bsky.feed.post/3n63p3gabp22g", "3n63p3gmcyh24"], [30387345183, "post", "at://did:plc:2tjsq6a4vn6pww2iva5qj23v/app.bsky.feed.post/3n63p3gle6s2d", "3n63p3gnxop2m"], [30387345188, "account", "did:plc:zxcufppiq4vomubx2wtqv2ae", 1798857978244356], [30387345193, "post", "at://did:plc:5m5wxehycp5cgmxhm4icrkbx/app.bsky.feed.post/3n63p3e6m522u", "3n63p3gbeuz2h"]], "in_dlq": 0, "kafka_events": 2028, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 93.4, "max_delay_s": 27.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T02:47:51.568086+00:00", "event": "consumer_assigned", "offsets": {"0": 1213, "1": 1299, "2": 1278}}
+OK
+== run 4 / 10 ==
+scenario: kafka-lost-norewind
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T02:48:57Z
+deployment.apps/consumer scaled
+pod/consumer-55795744b-k64rh condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+deployment.apps/consumer scaled
+storing again: 2027-01-02T02:50:31Z
+proof: 저장 못 한 메시지 2544건과 함께 Kafka 디스크 삭제, 커서 그대로 → 그대로
+shadow_ready
+shadow_ready
+shadow_report {"shadow_events": 68191, "shadow_reconnects": 0, "lost": 6322, "withheld_by_server": 0, "lost_sample": [[30387409779, "post", "at://did:plc:6me5wo2yunnn7mdqbqiongic/app.bsky.feed.post/3n63pa6b7gk2e", "3n63pa6otnl23"], [30387409783, "post", "at://did:plc:65hq6urljmaoe2qnnztdowqm/app.bsky.feed.post/3n63pa5llzk25", "3n63pa67uw425"], [30387409804, "post", "at://did:plc:o2hh45r3tylj2owsfklalmvn/app.bsky.feed.post/3n63pa5rv722l", "3n63pa6p57b2v"], [30387409811, "post", "at://did:plc:pkbsejb3iv2qdv32cfnspcnb/app.bsky.feed.post/3n63pa62ljc2k", "3n63pa6k3bs2v"], [30387409815, "post", "at://did:plc:36sldd2ysee3ttzkp64fqkch/app.bsky.feed.post/3n63pa62vbs27", "3n63pa6mrco2t"]], "in_dlq": 0, "kafka_events": 64877, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 94.1, "max_delay_s": 27.0, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T02:50:31.178692+00:00", "event": "consumer_assigned", "offsets": {"0": 1216, "1": 1271, "2": 1256}}
+OK
+== run 5 / 10 ==
+scenario: kafka-lost-norewind
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T02:51:39Z
+deployment.apps/consumer scaled
+pod/consumer-5496c57bf7-zlkzd condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+deployment.apps/consumer scaled
+storing again: 2027-01-02T02:53:12Z
+proof: 저장 못 한 메시지 2326건과 함께 Kafka 디스크 삭제, 커서 그대로 → 그대로
+shadow_ready
+shadow_ready
+shadow_report {"shadow_events": 4955, "shadow_reconnects": 0, "lost": 2341, "withheld_by_server": 0, "lost_sample": [[30387543560, "post", "at://did:plc:qyelzxyuw6axiz5kbv6kjgjq/app.bsky.feed.post/3n63pewwdnk2x", "3n63peyuxab2o"], [30387543573, "post", "at://did:plc:rau2tcsrb4epifp6pz3otat3/app.bsky.feed.post/3n63peyx5uk2x", "3n63peyt5gp26"], [30387543579, "post", "at://did:plc:veben23shccht7yepixesl5f/app.bsky.feed.post/3n63peyjjds2c", "3n63peyuhrr22"], [30387543586, "post", "at://did:plc:agkmquqg4ci2o4cm6vn66wnw/app.bsky.feed.post/3n63pextcfs2l", "3n63peywlab2n"], [30387543587, "post", "at://did:plc:7pt3wil6q3t2vgokqv6z2mo4/app.bsky.feed.post/3n63pevjd7s2a", "3n63peyvo6x2k"]], "in_dlq": 0, "kafka_events": 1927, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 93.1, "max_delay_s": 27.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T02:53:12.403552+00:00", "event": "consumer_assigned", "offsets": {"0": 22221, "1": 22283, "2": 22130}}
+OK
+== run 6 / 10 ==
+scenario: kafka-lost-norewind
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T02:54:18Z
+deployment.apps/consumer scaled
+pod/consumer-786ffb5478-fn4bj condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+deployment.apps/consumer scaled
+storing again: 2027-01-02T02:55:52Z
+proof: 저장 못 한 메시지 54939건과 함께 Kafka 디스크 삭제, 커서 그대로 → 그대로
+shadow_ready
+shadow_ready
+shadow_report {"shadow_events": 57687, "shadow_reconnects": 0, "lost": 54970, "withheld_by_server": 0, "lost_sample": [[30387607015, "post", "at://did:plc:7ngotzgwdmtkxzjlhd7amc4v/app.bsky.feed.post/7yijlgtwedpjw", "3n63pjqhsvi2f"], [30387607026, "post", "at://did:plc:rhfgelmexmgti3urlth73etx/app.bsky.feed.post/3n63pjqsrok2t", "3n63pjqpoh527"], [30387607027, "post", "at://did:plc:rhfgelmexmgti3urlth73etx/app.bsky.feed.post/3n63pjqtf7k2t", "3n63pjqpoh527"], [30387607067, "post", "at://did:plc:vtdsb3xuxys3yme63327shre/app.bsky.feed.post/3n63pjozycc2p", "3n63pjqt37727"], [30387607075, "post", "at://did:plc:fk6wpq7cbxb2dm26k4jlobjb/app.bsky.feed.post/3n63pjrj4jk2n", "3n63pjqv5ds2o"]], "in_dlq": 0, "kafka_events": 1918, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 93.3, "max_delay_s": 27.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T02:55:51.785548+00:00", "event": "consumer_assigned", "offsets": {"0": 1214, "1": 1258, "2": 1209}}
+OK
+== run 7 / 10 ==
+scenario: kafka-lost-norewind
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T02:57:10Z
+deployment.apps/consumer scaled
+pod/consumer-fc5b4959d-dhk79 condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+deployment.apps/consumer scaled
+storing again: 2027-01-02T02:58:44Z
+proof: 저장 못 한 메시지 2578건과 함께 Kafka 디스크 삭제, 커서 그대로 → 그대로
+shadow_ready
+shadow_ready
+shadow_report {"shadow_events": 5318, "shadow_reconnects": 0, "lost": 2596, "withheld_by_server": 0, "lost_sample": [[30387727071, "post", "at://did:plc:hhsynzdwjznup52unzoxlvca/app.bsky.feed.post/3n63pot3qic2r", "3n63pou5fia2j"], [30387727114, "post", "at://did:plc:35phngabsv7rhrtaiv2lbzoz/app.bsky.feed.post/3n63pouze622p", "3n63pov5tuq2i"], [30387727124, "post", "at://did:plc:szqhv7m6kczlzaxogezigt2m/app.bsky.feed.post/3n63powjuvk2e", "3n63pov4qzb2i"], [30387727136, "post", "at://did:plc:m24aynfueq3l56fajkgavngq/app.bsky.feed.post/3n63pouvba72n", "3n63pouve5x2n"], [30387727137, "post", "at://did:plc:bo345yjfvkwq2h32obq7pjz6/app.bsky.feed.post/3n63poutuf22u", "3n63pouy6o62t"]], "in_dlq": 0, "kafka_events": 1950, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 93.4, "max_delay_s": 27.8, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T02:58:44.197815+00:00", "event": "consumer_assigned", "offsets": {"0": 1393, "1": 1328, "2": 1394}}
+OK
+== run 8 / 10 ==
+scenario: kafka-lost-norewind
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T02:59:50Z
+deployment.apps/consumer scaled
+pod/consumer-7dcbcc8f84-5lhkg condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+deployment.apps/consumer scaled
+storing again: 2027-01-02T03:01:24Z
+proof: 저장 못 한 메시지 4114건과 함께 Kafka 디스크 삭제, 커서 그대로 → 그대로
+shadow_ready
+shadow_ready
+shadow_report {"shadow_events": 7319, "shadow_reconnects": 0, "lost": 4141, "withheld_by_server": 0, "lost_sample": [[30387789665, "post", "at://did:plc:r3w3rgxz66r5ei6zdqrf7p7c/app.bsky.feed.post/3n63ptmscid2j", "3n63ptmsgfd2j"], [30387789673, "post", "at://did:plc:nruc3dxs5ocnksynpiwuucm3/app.bsky.feed.post/3n63ptmcvu22r", "3n63ptmd3pk2r"], [30387789706, "post", "at://did:plc:uzat73rosjqddsspvz437v4q/app.bsky.feed.post/3n63ptwawmc2e", "3n63ptmxnio2r"], [30387789732, "post", "at://did:plc:7edzdjaqh2aurvyjrz2mr3xk/app.bsky.feed.post/3n63pte5nis2q", "3n63ptn2tye2o"], [30387789734, "post", "at://did:plc:fvegqzv7x53w7ovcvcfmqeqo/app.bsky.feed.post/3n63ptlnefk2w", "3n63ptmjhjx2w"]], "in_dlq": 0, "kafka_events": 2429, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 93.4, "max_delay_s": 27.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T03:01:23.639734+00:00", "event": "consumer_assigned", "offsets": {"0": 1216, "1": 1222, "2": 1224}}
+OK
+== run 9 / 10 ==
+scenario: kafka-lost-norewind
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T03:02:29Z
+deployment.apps/consumer scaled
+pod/consumer-5bbdff65bc-wwrnd condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+deployment.apps/consumer scaled
+storing again: 2027-01-02T03:04:03Z
+proof: 저장 못 한 메시지 2728건과 함께 Kafka 디스크 삭제, 커서 그대로 → 그대로
+shadow_ready
+shadow_ready
+shadow_report {"shadow_events": 5664, "shadow_reconnects": 0, "lost": 2750, "withheld_by_server": 0, "lost_sample": [[30387858866, "post", "at://did:plc:udmywumiiwcdlrmqr2zj6zql/app.bsky.feed.post/3n63pydy7jc2a", "3n63pyevx5o2p"], [30387858871, "post", "at://did:plc:e62zqjcgentiug5cn563zqei/app.bsky.feed.post/3n63pyepaer2u", "3n63pyepebr2u"], [30387858883, "post", "at://did:plc:dx3wjczn2hbgh2tiklcfg3ny/app.bsky.feed.post/3n63pyey7wk2t", "3n63pyf6n2s23"], [30387858884, "post", "at://did:plc:iew5lmbjhhgwxkcptcvhewid/app.bsky.feed.post/3n63pyencd22u", "3n63pyf2tvq2m"], [30387858886, "post", "at://did:plc:tvklks5sew27gmqgfpydac5i/app.bsky.feed.post/3n63pyd65js2l", "3n63pyebn2k2k"]], "in_dlq": 0, "kafka_events": 2063, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 93.3, "max_delay_s": 27.8, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T03:04:03.031770+00:00", "event": "consumer_assigned", "offsets": {"0": 1473, "1": 1482, "2": 1406}}
+OK
+== run 10 / 10 ==
+scenario: kafka-lost-norewind
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T03:05:08Z
+deployment.apps/consumer scaled
+pod/consumer-5c9964759b-nvdvt condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+deployment.apps/consumer scaled
+storing again: 2027-01-02T03:06:42Z
+proof: 저장 못 한 메시지 2677건과 함께 Kafka 디스크 삭제, 커서 그대로 → 그대로
+shadow_ready
+shadow_ready
+shadow_report {"shadow_events": 5350, "shadow_reconnects": 0, "lost": 2705, "withheld_by_server": 0, "lost_sample": [[30387925073, "post", "at://did:plc:tzmt4kfbkuliib54yawfg3zw/app.bsky.feed.post/3n63q4zlhvk2t", "3n63q54nm432l"], [30387925080, "post", "at://did:plc:lsod6gc26w6p76rdgpo7k3wq/app.bsky.feed.post/3n63q54whq22s", "3n63q54wx4q2a"], [30387925092, "post", "at://did:plc:yb665sgjlvwhfco6csy6vfdk/app.bsky.feed.post/3n63q54s5pv2o", "3n63q54sann2o"], [30387925097, "post", "at://did:plc:xj3jrnn6vvscubkt25btwcxt/app.bsky.feed.post/3n63q4aafsc2k", "3n63q54tmrh2s"], [30387925108, "post", "at://did:plc:ik2izxea2nexrjqxh42jn4l2/app.bsky.feed.post/3n63q54mfhk23", "3n63q553own2i"]], "in_dlq": 0, "kafka_events": 1824, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 93.3, "max_delay_s": 27.8, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T03:06:42.442467+00:00", "event": "consumer_assigned", "offsets": {"0": 1282, "1": 1266, "2": 1281}}
+OK
+failed: 0 / 10

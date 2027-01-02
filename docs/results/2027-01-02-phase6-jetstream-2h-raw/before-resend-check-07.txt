@@ -1,0 +1,47 @@
+== run 1 / 1 ==
+scenario: jetstream-2h
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T13:01:06Z
+storing again: 2027-01-01T15:01:51Z
+proof: {"ts": "2027-01-01T15:00:58.037399+00:00", "event": "jetstream_disconnected", "error": "TimeoutError('timed out during opening handshake')"}
+shadow_ready
+shadow_report {"shadow_events": 1561207, "shadow_reconnects": 0, "lost": 1267, "lost_removed_later": 1267, "lost_sample": [[30358793060, "post", "at://did:plc:uzuznr4untszmx7wbmwffog3/app.bsky.feed.post/3n62ffys6uc2x", "3n62fgdmfcd2w"], [30358793336, "post", "at://did:plc:lwmdkr7qngufefutaqyunfa7/app.bsky.feed.post/3n62fgdypjc2k", "3n62fgej5s227"], [30358793811, "post", "at://did:plc:cdbdknx65nemhgk6csdpazoj/app.bsky.feed.post/3n62fge6j2s2w", "3n62fgejny32y"], [30358793891, "post", "at://did:plc:o2z6vp6o7buhpburzyklyvr2/app.bsky.feed.post/3n62fgfwnws2j", "3n62fgfzsox2u"], [30358793935, "post", "at://did:plc:yw6wbtma6fynxiafh5v7j5sf/app.bsky.feed.post/3n62ffyzjac2a", "3n62fgfh77m2n"]], "in_dlq": 1, "kafka_events": 1636061, "kafka_redelivered": 32611, "not_in_shadow": 0, "longest_store_gap_s": 7243.6, "max_delay_s": 7244.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T15:45:19.236002+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:45:28.921139+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:45:42.533972+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:45:57.066681+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:46:10.927412+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:46:54.213733+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:47:10.012494+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:47:26.679504+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:47:40.106620+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:47:51.639032+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:48:10.215960+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:48:20.724967+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:48:34.265115+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:48:52.849826+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:49:11.439234+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:49:24.912325+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:51:42.758914+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:51:54.381033+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:52:12.988803+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T15:52:27.680768+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T12:59:54.392700+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+{"ts": "2027-01-01T12:59:57.403806+00:00", "event": "consumer_assigned", "offsets": {"0": 43, "1": 57, "2": 38}}
+Traceback (most recent call last):
+opentelemetry.sdk.metrics._internal.exceptions.MetricsTimeoutError: Timed out while executing callback for instrument consumer_lag
+FAIL: 검증 실패 (위 shadow_report 참고)
+FAILED RUN 1
+failed: 1 / 1

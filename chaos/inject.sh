@@ -3,6 +3,8 @@
 #   bash chaos/inject.sh producer        producer 프로세스를 kill -9
 #   bash chaos/inject.sh consumer        consumer 프로세스를 kill -9
 #   bash chaos/inject.sh kafka           브로커 파드를 유예 없이 삭제
+#   bash chaos/inject.sh kafka-lost      저장하지 못한 이벤트가 있을 때 Kafka 디스크를 버리고 복구 절차를 밟는다
+#   bash chaos/inject.sh kafka-lost-norewind 같은 장애에서 커서를 되돌리지 않는다. 유실이 나와야 성공이다
 #   bash chaos/inject.sh jetstream 300   producer와 Jetstream 사이를 300초 동안 끊는다
 #   bash chaos/inject.sh jetstream-2h    같은 차단을 2시간 동안 한다. PR마다 돌리지 않고 손으로 시작한다
 #   bash chaos/inject.sh cursor-expired  60시간 끊긴 것처럼 커서를 과거로 돌린다. 되감기 한도(36시간)를 넘는다
@@ -17,16 +19,18 @@
 # 장애가 실제로 나지 않았거나, 유실이나 틀린 롤업이 있으면 0이 아닌 코드로 끝난다.
 set -euo pipefail
 
-SCENARIO=${1:?producer, consumer, kafka, jetstream, jetstream-2h, cursor-expired, postgres, replica-lag, replica-lag-bug, replica-down, disk-full, long-tx, long-tx-nolimit 중 하나}
+SCENARIO=${1:?producer, consumer, kafka, kafka-lost, kafka-lost-norewind, jetstream, jetstream-2h, cursor-expired, postgres, replica-lag, replica-lag-bug, replica-down, disk-full, long-tx, long-tx-nolimit 중 하나}
 BLOCK_S=${2:-300}
 [ "$SCENARIO" != jetstream-2h ] || BLOCK_S=7200
 START_HOURS_AGO=0
 # 서버는 36시간보다 조금 더 오래 보관할 때가 있다. 37시간은 거절되지 않은 적이 있어 넉넉히 둔다.
 [ "$SCENARIO" != cursor-expired ] || START_HOURS_AGO=60
+KAFKA_LOST=""
+[[ "$SCENARIO" != kafka-lost* ]] || KAFKA_LOST=1
 NS=bluesky
 NODE=bluesky-control-plane
 LAG_S=20             # primary를 지우기 전에 복제를 끊어 두는 시간
-HOLD_S=60            # replica-down, disk-full, long-tx에서 장애를 유지하는 시간
+HOLD_S=60            # kafka-lost, replica-down, disk-full, long-tx에서 장애를 유지하는 시간
 LOCK_LIMIT=5s        # 잠금을 기다리는 최대 시간. maintain_partitions()와 같은 값이다
 DATA_DIR=/var/local-path-provisioner # 노드에서 볼륨이 모두 있는 곳. disk-full은 kind-up.sh가 크기를 제한한다
 SETTLE_S=20          # 장애 전과 회복 뒤에 정상 상태로 받는 시간
@@ -57,6 +61,12 @@ wait_storing() {
     [ "$SECONDS" -lt "$deadline" ] || fail "${RESUME_TIMEOUT_S}초 안에 저장이 재개되지 않음"
     sleep 1
   done
+}
+
+# 이벤트 토픽의 파티션별 끝 offset을 더한 값.
+kafka_end() {
+  k exec kafka-0 -c kafka -- env KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-get-offsets.sh \
+    --bootstrap-server localhost:9092 --topic jetstream.events | awk -F: '{sum += $3} END {print sum}'
 }
 
 # 노드에서 패킷을 버린다. 거절(RST)이 아니라 응답이 없는 상태라 더 늦게 알아챈다.
@@ -167,6 +177,7 @@ spec:
           valueFrom:
             secretKeyRef: {name: pg-app, key: uri}
         - {name: START_HOURS_AGO, value: "$START_HOURS_AGO"}
+        - {name: KAFKA_LOST, value: "$KAFKA_LOST"}
       resources:
         requests: {cpu: 10m, memory: 64Mi}
         limits: {memory: 4Gi} # 2시간이면 이벤트 100만 건이 넘는 키를 메모리에 올려 비교한다
@@ -206,6 +217,43 @@ case "$SCENARIO" in
     k wait --for=condition=Ready pod/kafka-0 --timeout=300s
     wait_storing
     proof="새 파드 $new"
+    ;;
+  kafka-lost | kafka-lost-norewind)
+    primary=$(k get cluster pg -o jsonpath='{.status.currentPrimary}')
+    # consumer만 멈춰, Kafka에는 있고 DB에는 없는 이벤트를 쌓는다.
+    k scale deploy/consumer --replicas=0
+    k wait --for=delete pod -l app=consumer --timeout=120s
+    sleep "$HOLD_S"
+    unstored=$(($(kafka_end) - $(offsets)))
+    [ "$unstored" -gt 0 ] || fail "저장하지 못한 이벤트가 쌓이지 않음"
+    k scale statefulset/kafka --replicas=0
+    k delete pod kafka-0 --grace-period=0 --force --ignore-not-found
+    k wait --for=delete pod/kafka-0 --timeout=120s
+    k delete pvc data-kafka-0
+    k scale statefulset/kafka --replicas=1
+    k rollout status statefulset/kafka --timeout=300s
+    k delete job kafka-topics
+    kubectl apply -k ../deploy/k8s > /dev/null
+    k wait --for=condition=complete job/kafka-topics --timeout=300s
+    if [ "$SCENARIO" = kafka-lost ]; then
+      k scale deploy/producer --replicas=0
+      # 종료하면서 커서를 한 번 더 저장한다. 파드가 사라진 뒤에 되돌려야 덮어쓰이지 않는다.
+      k wait --for=delete pod -l app=producer --timeout=120s
+      before=$(sql "$primary" -c "SELECT cursor_seq FROM ingest_cursor")
+      k exec -i "$primary" -c postgres -- psql -U postgres -d bluesky -v ON_ERROR_STOP=1 < ../db/recover-kafka-lost.sql
+      after=$(sql "$primary" -c "SELECT cursor_seq FROM ingest_cursor")
+      k scale deploy/producer --replicas=1
+    fi
+    restarted=$(sql "$primary" -c "SELECT now()")
+    k scale deploy/consumer --replicas=1
+    # offset이 0부터 다시 시작해서 wait_storing의 비교(전보다 커짐)를 쓸 수 없다.
+    # 파티션 3개가 모두 새 offset을 저장할 때까지 기다린다. 옛 값이 남으면 기록기가 일찍 비교한다.
+    deadline=$((SECONDS + RESUME_TIMEOUT_S))
+    until [ "$(sql "$primary" -c "SELECT count(*) FROM consumer_offsets WHERE updated_at > '$restarted'")" = 3 ]; do
+      [ "$SECONDS" -lt "$deadline" ] || fail "저장이 재개되지 않음: $(k logs deploy/consumer --tail=20)"
+      sleep 1
+    done
+    proof="저장 못 한 메시지 ${unstored}건과 함께 Kafka 디스크 삭제, 커서 ${before:-그대로} → ${after:-그대로}"
     ;;
   jetstream | jetstream-2h)
     ip=$(pod app=producer status.podIP)
@@ -344,8 +392,8 @@ echo "== 앱 로그 (끊김과 재시도) =="
 for app in producer consumer; do
   k logs "deploy/$app" | grep -E '^\{.*(disconnected|failed|error|assigned)|^Traceback|^[A-Za-z_.]+: ' | tail -20 || true
 done
-if [ "$SCENARIO" = replica-lag-bug ]; then
-  # 여기서 유실을 못 잡으면 replica-lag의 "유실 0"도 믿을 수 없다.
+if [ "$SCENARIO" = replica-lag-bug ] || [ "$SCENARIO" = kafka-lost-norewind ]; then
+  # 여기서 유실을 못 잡으면 replica-lag와 kafka-lost의 "유실 0"도 믿을 수 없다.
   k logs chaos-shadow | grep shadow_report | grep -v '"lost": 0,' > /dev/null || fail "유실이 재현되지 않음"
   echo OK
   exit 0

@@ -56,7 +56,7 @@ Eight Grafana alerts send email, and each has steps in the [alert runbook](docs/
 
 ## Known limits
 
-- **One node.** The primary and replica share a server, so failover does not cover losing it. Restoring the database from S3 covers that and has been rehearsed once ([runbook](docs/runbooks/pitr-rehearsal.en.md)). Bringing Kafka and the apps back after it has not been tested.
+- **One node.** The primary and replica share a server, so failover does not cover losing it. Restoring the database from S3 covers that and has been rehearsed once ([runbook](docs/runbooks/pitr-rehearsal.en.md)). Recovering from a lost Kafka disk has been tested 10 times in CI ([result](docs/results/2027-01-02-phase6-kafka-lost.en.md)), but the two have not been run one after the other on a new server.
 - **Zero loss is not fully proven yet.** It is judged from `ingest_gaps` and from minutes without data. Phase 6 compares events one by one.
 - **Posts only.** Likes were measured at about 22–24 million a day and do not fit on the disk ([measurement](docs/results/2026-12-26-phase1-volume-rev.en.md)).
 
@@ -76,7 +76,7 @@ Eight Grafana alerts send email, and each has steps in the [alert runbook](docs/
 | 3 | Metrics, SLOs, alerts | Done |
 | 4 | Partitions, indexes, bulk loading | Deployed. Production checks on January 1 and 5 |
 | 5 | Failover and point-in-time recovery | Done ([results](docs/results/2027-01-02-phase5-failover-pitr.en.md)) |
-| 6 | Fault injection with event-by-event loss checks | Being prepared |
+| 6 | Fault injection with event-by-event loss checks | In progress. Each fault runs 10 times in CI ([results](docs/results/)) |
 | 7 | Load test and measured cost | Not started |
 
 ## Repository

@@ -1,0 +1,47 @@
+== run 1 / 1 ==
+scenario: kafka-lost
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T02:26:39Z
+deployment.apps/consumer scaled
+pod/consumer-54dd9bb97d-q9tp8 condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+deployment.apps/producer scaled
+pod/producer-68fd4b77b6-xr8zw condition met
+BEGIN
+ cursor_seq  
+-------------
+ 30386588554
+(1 row)
+
+UPDATE 1
+DELETE 3
+COMMIT
+deployment.apps/producer scaled
+deployment.apps/consumer scaled
+storing again: 2027-01-02T02:28:23Z
+proof: 저장 못 한 메시지 2454건과 함께 Kafka 디스크 삭제, 커서 30386662766 → 30386588554
+shadow_ready
+shadow_report {"shadow_events": 99697, "shadow_reconnects": 0, "lost": 0, "withheld_by_server": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 103451, "kafka_redelivered": 1075, "not_in_shadow": 0, "longest_store_gap_s": 101.9, "max_delay_s": 102.8, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T02:28:21.957197+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+OK
+failed: 0 / 1

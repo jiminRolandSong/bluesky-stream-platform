@@ -48,6 +48,8 @@ START_HOURS_AGO = float(os.environ.get("START_HOURS_AGO", "0"))
 # 1e15 이상의 커서는 유닉스 마이크로초로 읽힌다. 2001년이라 항상 보관된 첫 이벤트로 당겨진다.
 # 한도를 넘긴 seq를 쓰면 HTTP 400(CursorTooOld)으로 거절된다.
 OLDEST_CURSOR = 10**15
+# kafka-lost용. Kafka를 새로 만들어 offset이 0부터 다시 시작한다.
+KAFKA_LOST = bool(os.environ.get("KAFKA_LOST"))
 # 36시간 밀린 것은 수백만 건이라 CI에서 다 받지 못한다. 되감기 시작점부터 이만큼만 비교한다.
 OLD_START_MAX_EVENTS = 50_000
 INGEST_TIMEOUT_S = 5400.0  # 2시간에 150만 건이 몰린 날, 초당 500건으로 약 47분이 걸린다
@@ -266,6 +268,8 @@ def main() -> int:
     else:
         reconnects = asyncio.run(record(JETSTREAM_URL, RECORD_FILE))
     shadow = load(RECORD_FILE)
+    if KAFKA_LOST:
+        starts = dict.fromkeys(starts, 0)
 
     kafka = Consumer(KAFKA_CONFIG | {"group.id": "chaos-shadow"})
     with psycopg.connect(DATABASE_URL, autocommit=True) as conn:

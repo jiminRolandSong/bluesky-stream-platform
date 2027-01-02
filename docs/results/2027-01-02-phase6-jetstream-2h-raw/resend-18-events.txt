@@ -1,0 +1,20 @@
+range 30358793060 30359223814 reached 30359223826 received 34009
+30358793060 not resent at://did:plc:uzuznr4untszmx7wbmwffog3/app.bsky.feed.post/3n62ffys6uc2x others in range: [(30358811428, 'delete')]
+30358793336 not resent at://did:plc:lwmdkr7qngufefutaqyunfa7/app.bsky.feed.post/3n62fgdypjc2k others in range: [(30358821967, 'update')]
+30358793811 not resent at://did:plc:cdbdknx65nemhgk6csdpazoj/app.bsky.feed.post/3n62fge6j2s2w others in range: None
+30358793891 not resent at://did:plc:o2z6vp6o7buhpburzyklyvr2/app.bsky.feed.post/3n62fgfwnws2j others in range: [(30358821390, 'update')]
+30358793935 not resent at://did:plc:yw6wbtma6fynxiafh5v7j5sf/app.bsky.feed.post/3n62ffyzjac2a others in range: [(30358805376, 'update')]
+30358921962 not resent at://did:plc:okvmf3mlqc7dytogqjd7m2sk/app.bsky.feed.post/3n62finbthk2j others in range: None
+30358922513 not resent at://did:plc:gr6re3g3hsdloogqcnqbjnzp/app.bsky.feed.post/3n62fioz7wc2q others in range: [(30358976001, 'update')]
+30358922776 not resent at://did:plc:5liutgqj6jbnqgqgbeqywfyz/app.bsky.feed.post/3n62fiqcfck3g others in range: [(30358928407, 'delete')]
+30358923003 not resent at://did:plc:ljurfoa4agpammc3uzzdgf5u/app.bsky.feed.post/3n62fiq22pc2j others in range: [(30358944012, 'update')]
+30358923387 not resent at://did:plc:ndfcoij554bzvmb4faddeas6/app.bsky.feed.post/3n62fis4jns2i others in range: [(30358939458, 'delete')]
+30358923877 not resent at://did:plc:yuuwjr4u2jvrhenvar37woq3/app.bsky.feed.post/3n62fitc4rs25 others in range: [(30358964618, 'update')]
+30358924579 not resent at://did:plc:akkatgbfiorom7hebx4r2tf7/app.bsky.feed.post/3n62fitwm2k2e others in range: [(30358930616, 'delete')]
+30358924590 not resent at://did:plc:rshf5r2t4mpojbmvnj2hg4ug/app.bsky.feed.post/3n62fiqe5x22v others in range: [(30358946443, 'delete')]
+30359218704 not resent at://did:plc:tum2kmj5m6vjfnkmvhcx7jik/app.bsky.feed.post/3n62fxdwrnv2y others in range: None
+30359218877 not resent at://did:plc:maof3v2i7atzh4eqc67doqm5/app.bsky.feed.post/3n62fxf3ihk2z others in range: None
+30359219157 not resent at://did:plc:54o4uaq6rtr3oelcjm3pgl5p/app.bsky.feed.post/3n62fxfyozs2e others in range: None
+30359219777 not resent at://did:plc:3cupu5xbjojio4u7args7eam/app.bsky.feed.post/3n62fxg2hoc26 others in range: None
+30359223814 not resent at://did:plc:h5zkfkc35wkb53udnemrica5/app.bsky.feed.post/3n62fxnrhxs2r others in range: None
+resent 0 of 18
