@@ -42,6 +42,4 @@ terraform -chdir=infra/terraform/restore destroy   # 5 to destroy
 EC2 콘솔에서 `bluesky-stream-restore`가 `terminated`인지 본다. 8시간이 지나 서버가 먼저 삭제됐어도 destroy를 실행해 역할까지 지운다.
 
 ## 실제로 노드를 잃었을 때 다른 점
-이 리허설은 DB까지만 되살린다. 실제 장애에서는 Kafka도 함께 사라지므로, 앱을 켜기 전에 두 위치를 고쳐야 한다. 이 절차는 아직 시험하지 않았다.
-- **producer 커서:** 되살린 커서는 Kafka까지만 보낸 위치다. 그때 consumer가 아직 저장하지 않은 이벤트는 Kafka와 함께 사라졌다. 저장이 밀렸던 시간보다 넉넉히 앞으로 되돌린다. 겹친 이벤트는 기본 키가 걸러 낸다. 36시간이 넘으면 Jetstream에서 다시 받을 수 없다(ADR-003).
-- **consumer offset:** 새 Kafka의 offset은 0부터 시작한다. `consumer_offsets`에 옛 값이 남아 있으면 맞지 않으므로 지운다.
+이 리허설은 DB까지만 되살린다. 실제 장애에서는 Kafka도 함께 사라지므로, 앱을 켜기 전에 producer 커서를 되돌리고 옛 consumer offset을 지워야 한다. 그대로 켜면 저장 전이던 이벤트를 잃는다. 순서는 [Kafka 유실 런북](kafka-lost.md)에 있다.

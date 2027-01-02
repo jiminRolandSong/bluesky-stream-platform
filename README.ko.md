@@ -56,7 +56,7 @@ Grafana 알림 8개가 메일로 오고, 알림마다 할 일이 [알림 대응 
 
 ## 알려진 한계
 
-- **노드가 한 대입니다.** primary와 replica가 같은 서버에 있어서 서버를 잃으면 failover로 복구할 수 없습니다. 그때는 S3 백업에서 DB를 복구하며, 한 번 리허설했습니다([런북](docs/runbooks/pitr-rehearsal.md)). 그 뒤에 Kafka와 앱까지 되살리는 절차는 아직 시험하지 않았습니다.
+- **노드가 한 대입니다.** primary와 replica가 같은 서버에 있어서 서버를 잃으면 failover로 복구할 수 없습니다. 그때는 S3 백업에서 DB를 복구하며, 한 번 리허설했습니다([런북](docs/runbooks/pitr-rehearsal.md)). Kafka 디스크를 잃었을 때의 복구는 CI에서 10번 시험했습니다([결과](docs/results/2027-01-02-phase6-kafka-lost.md)). 다만 새 서버에서 둘을 이어서 해 본 적은 없습니다.
 - **유실 0은 아직 완전히 증명되지 않았습니다.** 지금은 `ingest_gaps`와 데이터가 없는 분으로 판단합니다. 이벤트를 하나씩 대조하는 검증은 Phase 6에서 합니다.
 - **게시물만 받습니다.** likes는 하루 약 2,200만~2,400만 건으로 측정됐고 디스크에 맞지 않습니다([측정](docs/results/2026-12-26-phase1-volume-rev.md)).
 

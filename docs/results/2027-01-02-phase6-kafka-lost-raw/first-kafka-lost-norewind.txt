@@ -1,0 +1,36 @@
+== run 1 / 1 ==
+scenario: kafka-lost-norewind
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T02:25:57Z
+deployment.apps/consumer scaled
+pod/consumer-5855cd8f55-zvvbf condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+deployment.apps/consumer scaled
+storing again: 2027-01-02T02:27:32Z
+proof: 저장 못 한 메시지 2644건과 함께 Kafka 디스크 삭제, 커서 그대로 → 그대로
+shadow_ready
+shadow_ready
+shadow_report {"shadow_events": 5797, "shadow_reconnects": 0, "lost": 2673, "withheld_by_server": 0, "lost_sample": [[30386602934, "post", "at://did:plc:tkw34yw5eclihhcnhk3k72rs/app.bsky.feed.post/3n63nx2y5t223", "3n63nx3dade2a"], [30386602936, "post", "at://did:plc:b7ooj7fhjfiv72m7hsccvssq/app.bsky.feed.post/3n63nx3ewys2r", "3n63nx3i5lm2z"], [30386602937, "post", "at://did:plc:z7v2z34jzixpdf5w6rzke2fl/app.bsky.feed.post/3n63nx3ojnc2c", "3n63nx3ki5j2t"], [30386602952, "post", "at://did:plc:2idzrndnfqvlc5sd3ypztbdo/app.bsky.feed.post/3n63nx2u5vc2r", "3n63nx3gujv23"], [30386602959, "post", "at://did:plc:cfpsftnl5titkd4hypozx4zs/app.bsky.feed.post/3n63nnx6zqc26", "3n63nx3hldb2b"]], "in_dlq": 0, "kafka_events": 1847, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 91.8, "max_delay_s": 27.3, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T02:27:30.454245+00:00", "event": "consumer_assigned", "offsets": {"0": 529, "1": 531, "2": 495}}
+OK
+failed: 0 / 1

@@ -42,6 +42,4 @@ terraform -chdir=infra/terraform/restore destroy   # 5 to destroy
 Check in the EC2 console that `bluesky-stream-restore` is `terminated`. Run destroy even if the server already deleted itself after 8 hours, so that the role is removed too.
 
 ## What differs when the node is really lost
-This rehearsal only brings back the database. In a real loss Kafka is gone too, so two positions must be fixed before starting the apps. This part has not been tested yet.
-- **Producer cursor:** the restored cursor says how far events reached Kafka. Events the consumer had not stored by then disappeared with Kafka. Move the cursor back by comfortably more than the storage delay at that time. The primary key filters out the overlap. Beyond 36 hours, Jetstream can no longer resend events (ADR-003).
-- **Consumer offsets:** offsets in the new Kafka start from 0. The old values in `consumer_offsets` do not match it, so delete them.
+This rehearsal only brings back the database. In a real loss Kafka is gone too, so before starting the apps, the producer cursor must be moved back and the old consumer offsets deleted. Starting them as they are loses the events that were not stored yet. The steps are in the [Kafka loss runbook](kafka-lost.en.md).
