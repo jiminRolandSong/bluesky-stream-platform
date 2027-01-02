@@ -1,0 +1,551 @@
+== run 1 / 10 ==
+scenario: kafka-lost
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T06:12:15Z
+deployment.apps/consumer scaled
+pod/consumer-6cdf8d55b6-tzxq9 condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+deployment.apps/producer scaled
+pod/producer-5db958cff8-vwg2t condition met
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+BEGIN
+ cursor_seq  
+-------------
+ 30393496619
+(1 row)
+
+UPDATE 1
+DELETE 3
+COMMIT
+deployment.apps/consumer scaled
+deployment.apps/producer scaled
+storing again: 2027-01-02T06:13:54Z
+proof: 저장 못 한 메시지 1870건과 함께 Kafka 디스크 삭제, 커서 30393547282 → 30393496619
+shadow_ready
+shadow_report {"shadow_events": 4012, "shadow_reconnects": 0, "lost": 0, "withheld_by_server": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 6370, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 98.3, "max_delay_s": 98.6, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T06:13:48.807945+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+OK
+== run 2 / 10 ==
+scenario: kafka-lost
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T06:14:47Z
+deployment.apps/consumer scaled
+pod/consumer-84445df9f4-rp6wk condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+deployment.apps/producer scaled
+pod/producer-8494c9d658-vzhf4 condition met
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+BEGIN
+ cursor_seq  
+-------------
+ 30393496619
+(1 row)
+
+UPDATE 1
+DELETE 3
+COMMIT
+deployment.apps/consumer scaled
+deployment.apps/producer scaled
+storing again: 2027-01-02T06:16:56Z
+proof: 저장 못 한 메시지 120435건과 함께 Kafka 디스크 삭제, 커서 30393714215 → 30393496619
+shadow_ready
+shadow_report {"shadow_events": 176029, "shadow_reconnects": 0, "lost": 0, "withheld_by_server": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 184120, "kafka_redelivered": 438, "not_in_shadow": 0, "longest_store_gap_s": 127.9, "max_delay_s": 181.5, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T06:17:59.913626+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:18:15.463062+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:18:25.926968+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:19:47.912123+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:16:51.119312+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+OK
+== run 3 / 10 ==
+scenario: kafka-lost
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T06:20:22Z
+deployment.apps/consumer scaled
+pod/consumer-7478b56b68-lgtx6 condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+deployment.apps/producer scaled
+pod/producer-789dd457b4-s6ntv condition met
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+BEGIN
+ cursor_seq  
+-------------
+ 30393496619
+(1 row)
+
+UPDATE 1
+DELETE 3
+COMMIT
+deployment.apps/consumer scaled
+deployment.apps/producer scaled
+storing again: 2027-01-02T06:22:31Z
+proof: 저장 못 한 메시지 2006건과 함께 Kafka 디스크 삭제, 커서 30393869455 → 30393496619
+shadow_ready
+shadow_report {"shadow_events": 4960, "shadow_reconnects": 0, "lost": 0, "withheld_by_server": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 195172, "kafka_redelivered": 1229, "not_in_shadow": 0, "longest_store_gap_s": 307.0, "max_delay_s": 309.0, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T06:23:33.726334+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:23:43.292329+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:23:57.024305+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:24:08.644925+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:24:58.736465+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:22:25.908299+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+OK
+== run 4 / 10 ==
+scenario: kafka-lost
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T06:26:28Z
+deployment.apps/consumer scaled
+pod/consumer-7867c5cccc-hdb67 condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+deployment.apps/producer scaled
+pod/producer-7c86c5755c-58gvn condition met
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+BEGIN
+ cursor_seq  
+-------------
+ 30393574058
+(1 row)
+
+UPDATE 1
+DELETE 3
+COMMIT
+deployment.apps/consumer scaled
+deployment.apps/producer scaled
+storing again: 2027-01-02T06:28:08Z
+proof: 저장 못 한 메시지 1741건과 함께 Kafka 디스크 삭제, 커서 30394070496 → 30393574058
+shadow_ready
+shadow_report {"shadow_events": 4032, "shadow_reconnects": 0, "lost": 0, "withheld_by_server": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 293696, "kafka_redelivered": 4260, "not_in_shadow": 0, "longest_store_gap_s": 477.8, "max_delay_s": 478.7, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T06:29:57.839380+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:30:12.513481+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:30:31.000035+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:30:44.614071+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:30:57.330219+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:31:06.836213+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:31:17.565196+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:31:35.094911+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:31:56.771454+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:32:09.197511+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:32:19.832234+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:32:35.522444+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:32:54.227391+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:33:12.678254+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:33:26.049152+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:33:35.636334+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:33:52.358087+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:34:02.629145+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:34:23.205653+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:34:37.737493+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:28:02.498584+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+OK
+== run 5 / 10 ==
+scenario: kafka-lost
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T06:35:21Z
+deployment.apps/consumer scaled
+pod/consumer-5f7dfccdb-v2prp condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+deployment.apps/producer scaled
+pod/producer-6d59989b98-ncgvn condition met
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+BEGIN
+ cursor_seq  
+-------------
+ 30393849600
+(1 row)
+
+UPDATE 1
+DELETE 3
+COMMIT
+deployment.apps/consumer scaled
+deployment.apps/producer scaled
+storing again: 2027-01-02T06:37:11Z
+proof: 저장 못 한 메시지 32034건과 함께 Kafka 디스크 삭제, 커서 30394342158 → 30393849600
+shadow_ready
+shadow_report {"shadow_events": 98095, "shadow_reconnects": 0, "lost": 0, "withheld_by_server": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 285866, "kafka_redelivered": 4151, "not_in_shadow": 0, "longest_store_gap_s": 385.2, "max_delay_s": 488.1, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T06:38:36.369009+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:38:52.949802+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:39:09.540783+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:39:23.193294+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:39:38.852130+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:39:52.352122+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:40:06.998920+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:40:26.639060+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:40:37.110995+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:40:54.863395+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:41:04.140122+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:41:18.484867+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:41:32.992634+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:41:54.777266+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:42:09.228606+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:42:19.797695+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:42:38.288583+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:42:54.958393+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:43:06.366961+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:43:22.053843+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:37:05.372171+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+OK
+== run 6 / 10 ==
+scenario: kafka-lost
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T06:44:00Z
+deployment.apps/consumer scaled
+pod/consumer-554c8b78f5-mnxq2 condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+deployment.apps/producer scaled
+pod/producer-5968b867c9-5wh8f condition met
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+BEGIN
+ cursor_seq  
+-------------
+ 30394052288
+(1 row)
+
+UPDATE 1
+DELETE 3
+COMMIT
+deployment.apps/consumer scaled
+deployment.apps/producer scaled
+storing again: 2027-01-02T06:46:10Z
+proof: 저장 못 한 메시지 1744건과 함께 Kafka 디스크 삭제, 커서 30394609310 → 30394052288
+shadow_ready
+shadow_report {"shadow_events": 98950, "shadow_reconnects": 0, "lost": 0, "withheld_by_server": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 367444, "kafka_redelivered": 5554, "not_in_shadow": 0, "longest_store_gap_s": 461.7, "max_delay_s": 578.4, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T06:50:38.603489+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:50:53.354891+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:51:04.873423+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:51:16.501914+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:51:25.953218+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:51:47.606406+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:51:59.056754+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:52:11.768321+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:52:24.275203+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:52:39.898441+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:52:52.351154+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:53:09.040580+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:53:26.509629+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:53:42.232457+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:53:59.596112+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:54:17.223545+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:54:33.600225+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:54:49.124552+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:54:58.762542+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:55:10.198536+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:46:04.441931+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+OK
+== run 7 / 10 ==
+scenario: kafka-lost
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T06:55:52Z
+deployment.apps/consumer scaled
+pod/consumer-856649b6b9-nwzxd condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+deployment.apps/producer scaled
+pod/producer-c58cfdb9c-tdzfp condition met
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+BEGIN
+ cursor_seq  
+-------------
+ 30394591280
+(1 row)
+
+UPDATE 1
+DELETE 3
+COMMIT
+deployment.apps/consumer scaled
+deployment.apps/producer scaled
+storing again: 2027-01-02T06:58:02Z
+proof: 저장 못 한 메시지 23604건과 함께 Kafka 디스크 삭제, 커서 30394994025 → 30394591280
+shadow_ready
+shadow_report {"shadow_events": 26452, "shadow_reconnects": 0, "lost": 0, "withheld_by_server": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 205655, "kafka_redelivered": 2259, "not_in_shadow": 0, "longest_store_gap_s": 286.9, "max_delay_s": 296.4, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T06:58:21.298061+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:58:30.948460+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:58:52.577617+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:59:06.009990+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:59:22.657482+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:59:36.252678+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:59:46.565335+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:00:03.120459+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:00:14.753663+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:00:31.506685+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:00:44.059106+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T06:57:56.576381+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+OK
+== run 8 / 10 ==
+scenario: kafka-lost
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T07:02:25Z
+deployment.apps/consumer scaled
+pod/consumer-76b67b5b55-g6ptq condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+deployment.apps/producer scaled
+pod/producer-5b67cc6655-7tl2n condition met
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+BEGIN
+ cursor_seq  
+-------------
+ 30394637374
+(1 row)
+
+UPDATE 1
+DELETE 3
+COMMIT
+deployment.apps/consumer scaled
+deployment.apps/producer scaled
+storing again: 2027-01-02T07:04:36Z
+proof: 저장 못 한 메시지 2138건과 함께 Kafka 디스크 삭제, 커서 30395103007 → 30394637374
+shadow_ready
+shadow_report {"shadow_events": 5237, "shadow_reconnects": 0, "lost": 0, "withheld_by_server": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 192238, "kafka_redelivered": 1122, "not_in_shadow": 0, "longest_store_gap_s": 301.3, "max_delay_s": 302.4, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T07:04:53.875007+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:05:05.414763+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:05:17.875235+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:05:30.297571+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:05:43.710264+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:05:56.150935+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:06:12.612143+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:06:24.973260+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:06:36.490340+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:07:44.254195+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-02T07:04:30.203233+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+OK
+== run 9 / 10 ==
+scenario: kafka-lost
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T07:08:34Z
+deployment.apps/consumer scaled
+pod/consumer-6f5f45697f-wwlc7 condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+deployment.apps/producer scaled
+pod/producer-6495d4c679-75fr9 condition met
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+BEGIN
+ cursor_seq  
+-------------
+ 30394954330
+(1 row)
+
+UPDATE 1
+DELETE 3
+COMMIT
+deployment.apps/consumer scaled
+deployment.apps/producer scaled
+storing again: 2027-01-02T07:10:43Z
+proof: 저장 못 한 메시지 1813건과 함께 Kafka 디스크 삭제, 커서 30395202690 → 30394954330
+shadow_disconnected TimeoutError('timed out during opening handshake')
+shadow_ready
+shadow_report {"shadow_events": 67915, "shadow_reconnects": 0, "lost": 0, "withheld_by_server": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 113091, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 134.4, "max_delay_s": 134.6, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T07:10:37.872088+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+OK
+== run 10 / 10 ==
+scenario: kafka-lost
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-02T07:11:44Z
+deployment.apps/consumer scaled
+pod/consumer-94cb86979-z88qq condition met
+statefulset.apps/kafka scaled
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "kafka-0" force deleted from bluesky namespace
+deployment.apps/producer scaled
+pod/producer-b8f65774c-wnpp7 condition met
+persistentvolumeclaim "data-kafka-0" deleted from bluesky namespace
+statefulset.apps/kafka scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch "kafka-topics" deleted from bluesky namespace
+job.batch/kafka-topics condition met
+BEGIN
+ cursor_seq  
+-------------
+ 30395052303
+(1 row)
+
+UPDATE 1
+DELETE 3
+COMMIT
+deployment.apps/consumer scaled
+deployment.apps/producer scaled
+storing again: 2027-01-02T07:13:54Z
+proof: 저장 못 한 메시지 1849건과 함께 Kafka 디스크 삭제, 커서 30395320182 → 30395052303
+shadow_ready
+shadow_report {"shadow_events": 4838, "shadow_reconnects": 0, "lost": 0, "withheld_by_server": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 87786, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 136.7, "max_delay_s": 136.8, "rollup_minutes_wrong": 0, "new_ingest_gaps": 0}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-02T07:13:48.285816+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+OK
+failed: 0 / 10

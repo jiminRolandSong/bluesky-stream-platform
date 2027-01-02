@@ -10,7 +10,7 @@ Use this when Kafka has to be rebuilt on an empty disk because its disk broke or
 
 Keep the order. Run everything on the production node. Step 2 cannot be undone.
 
-**If you already started them:** the consumer notices and writes a row with `new_floor` 0 to `ingest_gaps` for each partition (alert "Data loss"). Do not use step 3 as it is, because the "last stored" time it relies on has already moved on. Stop the apps with step 1, change `ingest_cursor` by hand to the `source_seq` of an event stored more than 10 minutes before storing stopped (the last `inserted_at` before `detected_at`), and go to step 4. The offsets already match the new Kafka, so do not delete them. This case has not been tested.
+**If you already started them:** the consumer notices and writes a row with `new_floor` 0 to `ingest_gaps` for each partition (alert "Data loss"). If the new Kafka had already collected more messages than the old offsets, there is no row. Do not use step 3 as it is, because the "last stored" time it relies on has already moved on. Stop the apps with step 1, change `ingest_cursor` by hand to the `source_seq` of an event stored more than 10 minutes before storing stopped (the last `inserted_at` before `detected_at`), and go to step 4. The offsets already match the new Kafka, so do not delete them. This case has not been tested.
 
 ## 1. Stop the apps
 ```
