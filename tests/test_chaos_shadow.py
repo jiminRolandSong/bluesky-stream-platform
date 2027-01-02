@@ -98,6 +98,24 @@ def test_compare_finds_double_count(db):
     assert shadow.compare_with_db(db, shadow_of(a), SINCE)["rollup_minutes_wrong"] == 1
 
 
+def test_record_stops_at_until_seq(tmp_path, monkeypatch):
+    """마지막 seq가 오지 않아도 그보다 뒤의 이벤트가 오면 끝난다."""
+    monkeypatch.setattr(shadow, "STOP_FILE", tmp_path / "stop")
+
+    async def server(ws):
+        for seq in (1, 2, 4, 5):
+            await ws.send(frame(seq))
+        await ws.wait_closed()
+
+    async def scenario():
+        async with websockets.serve(server, "127.0.0.1", 0, subprotocols=["xrpc.v1.json"]) as srv:
+            url = f"ws://127.0.0.1:{srv.sockets[0].getsockname()[1]}/"
+            await asyncio.wait_for(shadow.record(url, tmp_path / "out", 1, until_seq=3), 5)
+
+    asyncio.run(scenario())
+    assert sorted(shadow.load(tmp_path / "out")) == [1, 2, 4]
+
+
 POST_URI = "at://did:plc:a/app.bsky.feed.post/"
 
 

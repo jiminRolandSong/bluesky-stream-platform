@@ -6,7 +6,10 @@
 
 ## Decision
 - **Reference:** a shadow recorder (`chaos/shadow.py`) that reads the same Jetstream separately from the pipeline. Posts are compared by `(uri, rev)`, account events by `(did, event time)`. It does not share the producer's parsing code.
-- **Lost:** an event the recorder has that is in neither the DB nor the DLQ.
+- **Lost:** an event the recorder has that is in neither the DB nor the DLQ, except the "events the server does not send again" below.
+- **Events the server does not send again:** counted separately from loss only when both of these hold. The count is shown next to the loss in the result tables (correction, 2027-01-02).
+  1. The event does not arrive even when the recorder itself asks Jetstream for the same range again.
+  2. Afterwards the same post was edited or deleted, or there was an event for that account.
 - **Duplicate:** a minute whose rollup differs from the actual row count. The primary key blocks identical rows (ADR-008), so the rollup is where a duplicate could remain.
 - **Pass:** 0 lost, 0 wrong rollup minutes, 0 new `ingest_gaps`, and 0 posts missed by the recorder. There must also be evidence that the fault really happened. The exception is a block longer than the rewind limit (36 hours), where being recorded in `ingest_gaps` is the pass.
 - **Repetitions:** 10 runs per fault in CI (kind) and 1 on the production server. A person approves each production run.
@@ -30,6 +33,9 @@
 - Ten successes do not prove that the chance of loss is zero. A problem that occurs in one run out of ten still has about a 35% chance of not showing up in ten runs.
 - The recorder also depends on Jetstream. Events that Jetstream fails to send to both sides cannot be detected.
 - Each production run briefly stops ingestion or storing, and that time counts against the SLO.
+
+## Corrections
+- 2027-01-02: in 7 of 10 runs that really cut Jetstream off for 2 hours, 677–1,267 of about 1.6 million events were not in the DB. All of them were events whose post or account changed during the outage, and separate runs were missing the same events. We take this as Jetstream leaving out old events of posts that are gone when it replays, and Jimin decided to count them separately from loss and publish the number.
 
 ## When to revisit
 - When any of the 10 CI runs loses an event. After fixing the cause, that fault starts over with 10 new runs.
