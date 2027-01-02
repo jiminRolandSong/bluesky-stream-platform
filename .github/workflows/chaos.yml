@@ -15,6 +15,9 @@ on:
       scenarios:
         description: 돌릴 시나리오(JSON 배열). 비우면 2시간 걸리는 jetstream-2h를 뺀 전부
         default: ""
+      runtime:
+        description: kind 또는 k3s(운영과 같은 k3s. producer, consumer, kafka, jetstream만 된다)
+        default: kind
 
 permissions:
   contents: read
@@ -31,6 +34,7 @@ jobs:
       KIND_VERSION: v0.33.0
       SCENARIO: ${{ matrix.scenario }}
       REPEAT: ${{ inputs.repeat || '1' }}
+      RUNTIME: ${{ inputs.runtime || 'kind' }}
     steps:
       - uses: actions/checkout@v4
       - name: kind 설치

@@ -15,7 +15,8 @@
 #   bash chaos/inject.sh disk-full       DB 2개와 Kafka가 함께 쓰는 디스크를 60초 동안 가득 채운다
 #   bash chaos/inject.sh long-tx         읽기 트랜잭션을 60초 열어 두고 파티션 관리와 REPACK을 돌린다
 #   bash chaos/inject.sh long-tx-nolimit 같은 상황에서 REPACK을 잠금 대기 제한 없이 돌린다
-# kind 전용이다. 노드(도커 컨테이너)에 직접 명령을 보낸다.
+# 기본은 kind다. RUNTIME=k3s면 k3s 노드에서 직접 돈다. 운영에서는 사람이 승인한 때만 실행한다
+# (docs/runbooks/chaos-production.md). 운영 데이터를 잃을 수 없는 시나리오 4개만 받는다.
 # 장애가 실제로 나지 않았거나, 유실이나 틀린 롤업이 있으면 0이 아닌 코드로 끝난다.
 set -euo pipefail
 
@@ -29,6 +30,16 @@ KAFKA_LOST=""
 [[ "$SCENARIO" != kafka-lost* ]] || KAFKA_LOST=1
 NS=bluesky
 NODE=bluesky-control-plane
+RUNTIME=${RUNTIME:-kind}
+SHADOW_MEMORY=4Gi # 2시간이면 이벤트 100만 건이 넘는 키를 메모리에 올려 비교한다
+if [ "$RUNTIME" = k3s ]; then
+  case "$SCENARIO" in
+    producer | consumer | kafka | jetstream) ;;
+    *) echo "FAIL: 운영에서는 돌리지 않는 시나리오: $SCENARIO" >&2; exit 1 ;;
+  esac
+  export KUBECONFIG=${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}
+  SHADOW_MEMORY=512Mi # 노드 전체가 4GB다. 넘치면 DB나 Kafka 대신 기록기가 죽어야 한다
+fi
 LAG_S=20             # primary를 지우기 전에 복제를 끊어 두는 시간
 HOLD_S=60            # kafka-lost, replica-down, disk-full, long-tx에서 장애를 유지하는 시간
 LOCK_LIMIT=5s        # 잠금을 기다리는 최대 시간. maintain_partitions()와 같은 값이다
@@ -39,6 +50,10 @@ RESUME_TIMEOUT_S=600 # 장애가 끝난 뒤 DB 저장이 다시 시작될 때까
 cd "$(dirname "$0")"
 k() { kubectl -n "$NS" "$@"; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
+# 노드에서 명령을 실행한다. kind의 노드는 도커 컨테이너이고, k3s의 노드는 지금 이 서버다.
+node() {
+  if [ "$RUNTIME" = k3s ]; then sudo "$@"; else docker exec "$NODE" "$@"; fi
+}
 pod() { k get pod -l "$1" -o jsonpath="{.items[0].$2}"; }
 
 # 데이터와 같은 트랜잭션에서 저장하는 값이라, 커지면 저장이 되고 있다는 뜻이다 (ADR-007).
@@ -74,21 +89,23 @@ kafka_end() {
 blocked=()
 block() {
   # shellcheck disable=SC2086  # 규칙 문자열을 낱말로 나눠야 한다
-  docker exec "$NODE" iptables -I FORWARD -p tcp $1 -j DROP
+  node iptables -I FORWARD -p tcp $1 -j DROP
   blocked+=("$1")
 }
 unblock() {
   local rule
   for rule in "${blocked[@]}"; do
     # shellcheck disable=SC2086
-    docker exec "$NODE" iptables -D FORWARD -p tcp $rule -j DROP
+    node iptables -D FORWARD -p tcp $rule -j DROP
   done
   blocked=()
 }
 cleanup() {
   unblock
-  docker exec "$NODE" rm -f "$DATA_DIR/fill"
-  kubectl taint node "$NODE" chaos- > /dev/null 2>&1 || true
+  if [ "$RUNTIME" = kind ]; then
+    docker exec "$NODE" rm -f "$DATA_DIR/fill"
+    kubectl taint node "$NODE" chaos- > /dev/null 2>&1 || true
+  fi
   k delete pod chaos-shadow --ignore-not-found --wait=false > /dev/null
   k delete configmap chaos-shadow --ignore-not-found > /dev/null
 }
@@ -98,7 +115,9 @@ trap cleanup EXIT
 kill_container() {
   local id
   id=$(pod "app=$1" 'status.containerStatuses[0].containerID')
-  docker exec "$NODE" ctr -n k8s.io task kill --signal SIGKILL "${id#containerd://}"
+  local ctr=(ctr)
+  [ "$RUNTIME" = kind ] || ctr=(k3s ctr)
+  node "${ctr[@]}" -n k8s.io task kill --signal SIGKILL "${id#containerd://}"
 }
 
 sql() {
@@ -149,7 +168,8 @@ if [ "$SCENARIO" = disk-full ]; then
   k wait --for=condition=Ready cluster/pg --timeout=300s
 fi
 # 파드를 새로 만들어 시작한다. 같은 파드를 거듭 죽이면 K8s가 재시작을 점점 늦춰 회차마다 조건이 달라진다.
-k rollout restart deploy/producer deploy/consumer
+# 운영에서는 한 번만 돌리므로, 수집을 더 멈추지 않게 건너뛴다.
+[ "$RUNTIME" = k3s ] || k rollout restart deploy/producer deploy/consumer
 k rollout status deploy/producer --timeout=180s
 k rollout status deploy/consumer --timeout=180s
 # 옛 consumer 파드가 종료 중이면 그 파드를 죽이고 끝날 수 있다. 앱마다 파드가 하나만 남을 때까지 기다린다.
@@ -180,7 +200,7 @@ spec:
         - {name: KAFKA_LOST, value: "$KAFKA_LOST"}
       resources:
         requests: {cpu: 10m, memory: 64Mi}
-        limits: {memory: 4Gi} # 2시간이면 이벤트 100만 건이 넘는 키를 메모리에 올려 비교한다
+        limits: {memory: $SHADOW_MEMORY}
       volumeMounts:
         - {name: script, mountPath: /app/chaos}
   volumes:
@@ -271,7 +291,8 @@ case "$SCENARIO" in
     sleep "$BLOCK_S"
     unblock
     wait_storing
-    proof=$(k logs deploy/producer | grep jetstream_disconnected | tail -1) || fail "producer의 연결이 끊기지 않음"
+    # 운영 파드의 로그에는 예전 끊김도 있다. 이번 장애 뒤의 것만 증거로 본다.
+    proof=$(k logs deploy/producer --since-time="$fault_at" | grep jetstream_disconnected | tail -1) || fail "producer의 연결이 끊기지 않음"
     ;;
   cursor-expired)
     k scale deploy/producer --replicas=0
