@@ -76,7 +76,7 @@ Eight Grafana alerts send email, and each has steps in the [alert runbook](docs/
 | 3 | Metrics, SLOs, alerts | Done |
 | 4 | Partitions, indexes, bulk loading | Deployed. Production checks on January 1 and 5 |
 | 5 | Failover and point-in-time recovery | Done ([results](docs/results/2027-01-02-phase5-failover-pitr.en.md)) |
-| 6 | Fault injection with event-by-event loss checks | Being prepared |
+| 6 | Fault injection with event-by-event loss checks | In progress. Each fault runs 10 times in CI ([results](docs/results/)) |
 | 7 | Load test and measured cost | Not started |
 
 ## Repository
