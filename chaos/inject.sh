@@ -395,6 +395,10 @@ done
 if [ "$SCENARIO" = replica-lag-bug ] || [ "$SCENARIO" = kafka-lost-norewind ]; then
   # 여기서 유실을 못 잡으면 replica-lag와 kafka-lost의 "유실 0"도 믿을 수 없다.
   k logs chaos-shadow | grep shadow_report | grep -v '"lost": 0,' > /dev/null || fail "유실이 재현되지 않음"
+  if [ "$SCENARIO" = kafka-lost-norewind ]; then
+    # 사람이 절차를 잊어도 유실은 드러나야 한다 (CLAUDE.md §4-5). 파티션 3개가 한 줄씩 남긴다.
+    k logs chaos-shadow | grep shadow_report | grep '"new_ingest_gaps": 3}' > /dev/null || fail "유실이 기록되지 않음"
+  fi
   echo OK
   exit 0
 fi

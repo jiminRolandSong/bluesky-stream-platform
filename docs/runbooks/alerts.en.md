@@ -40,7 +40,7 @@ A loss was recorded in `ingest_gaps`. Look at the latest records.
 PG=$(sudo k3s kubectl -n bluesky get pod -l cnpg.io/instanceRole=primary -o name)
 sudo k3s kubectl -n bluesky exec $PG -c postgres -- psql -U postgres -d bluesky -c "SELECT * FROM ingest_gaps ORDER BY detected_at DESC LIMIT 5"
 ```
-- The missing range is between `last_cursor` and `new_floor`.
+- The missing range is between `last_cursor` and `new_floor`. If `source` starts with `kafka:` and `new_floor` is 0, Kafka was recreated on an empty disk. Follow the [Kafka loss runbook](kafka-lost.en.md).
 - If the messages were deleted from Kafka and 36 hours have not passed, the cursor can be moved back to fetch them again. This changes the production database, so a person approves it first. An example is in [the 2026-12-27 record](../results/2026-12-27-ingest-outage.en.md).
 - Whatever the outcome, write the cause in `docs/results/`.
 

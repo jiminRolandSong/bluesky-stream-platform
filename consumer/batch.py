@@ -98,12 +98,14 @@ def process_batch(conn: psycopg.Connection, records: list[Record], send_dlq) -> 
 
 
 def record_gaps(conn: psycopg.Connection, records: list[Record]) -> int:
-    """DB가 기억하는 다음 offset보다 뒤에서 시작한 파티션이 있으면 건너뛴 구간을 남긴다.
+    """DB가 기억하는 다음 offset에서 이어지지 않는 파티션이 있으면 유실 구간을 남긴다.
 
     consumer가 오래 멈추면 Kafka 보존 상한에 걸려 읽기 전 메시지가 지워지고, 클라이언트는 조용히
     남아 있는 가장 오래된 메시지로 건너뛴다(auto.offset.reset). 유실을 숨기지 않으려고 기록한다.
+    반대로 읽던 곳이 있는데 0부터 다시 오면 Kafka가 빈 디스크로 새로 만들어진 것이다. 저장하기 전에
+    사라진 메시지가 있었는지 알 수 없으므로 이것도 남긴다 (docs/runbooks/kafka-lost.md).
     offset 저장과 같은 트랜잭션이라, 같은 배치를 다시 처리해도 구간은 한 번만 남는다.
-    건너뛴 메시지 수를 돌려준다.
+    건너뛴 메시지 수를 돌려준다. Kafka가 새로 만들어졌으면 수를 알 수 없어 파티션마다 1로 센다.
     """
     lost = 0
     first_offsets = {}  # (topic, partition) → 이 배치의 첫 offset
@@ -112,15 +114,17 @@ def record_gaps(conn: psycopg.Connection, records: list[Record]) -> int:
     for topic in {topic for topic, _ in first_offsets}:
         for partition, expected in conn.execute(LOAD_OFFSETS, {"topic": topic}).fetchall():
             first = first_offsets.get((topic, partition), expected)
-            if first > expected:
+            recreated = first == 0 and expected > 0
+            if first > expected or recreated:
                 gap = {
                     "source": f"kafka:{topic}:{partition}",
                     "last_cursor": expected - 1,
                     "new_floor": first,
                 }
                 conn.execute(RECORD_GAP, gap)
-                log("consumer_gap", lost=first - expected, **gap)
-                lost += first - expected
+                skipped = 1 if recreated else first - expected
+                log("consumer_gap", lost=skipped, kafka_recreated=recreated, **gap)
+                lost += skipped
     return lost
 
 

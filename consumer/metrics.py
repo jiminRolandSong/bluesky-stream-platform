@@ -23,7 +23,7 @@ EVENTS = meter.create_counter(
     "consumer_events", description="커밋한 메시지 수. outcome = inserted, duplicate, account, dlq"
 )
 LOST_MESSAGES = meter.create_counter(
-    "consumer_lost_messages", description="읽기 전에 Kafka에서 지워져 ingest_gaps에 남긴 메시지 수"
+    "consumer_lost_messages", description="읽기 전에 Kafka에서 지워져 ingest_gaps에 남긴 메시지 수. Kafka가 새로 만들어졌으면 파티션마다 1"
 )
 BATCH_FAILURES = meter.create_counter(
     "consumer_batch_failures", description="롤백하고 다시 읽은 배치 수"
