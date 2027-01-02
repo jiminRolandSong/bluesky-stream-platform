@@ -104,6 +104,7 @@ def record_gaps(conn: psycopg.Connection, records: list[Record]) -> int:
     남아 있는 가장 오래된 메시지로 건너뛴다(auto.offset.reset). 유실을 숨기지 않으려고 기록한다.
     반대로 읽던 곳이 있는데 0부터 다시 오면 Kafka가 빈 디스크로 새로 만들어진 것이다. 저장하기 전에
     사라진 메시지가 있었는지 알 수 없으므로 이것도 남긴다 (docs/runbooks/kafka-lost.md).
+    새 Kafka가 이미 옛 offset보다 많이 쌓였으면 구별할 수 없어 남기지 못한다.
     offset 저장과 같은 트랜잭션이라, 같은 배치를 다시 처리해도 구간은 한 번만 남는다.
     건너뛴 메시지 수를 돌려준다. Kafka가 새로 만들어졌으면 수를 알 수 없어 파티션마다 1로 센다.
     """
