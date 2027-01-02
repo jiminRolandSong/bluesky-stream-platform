@@ -86,17 +86,19 @@ kafka_end() {
 
 # 노드에서 패킷을 버린다. 거절(RST)이 아니라 응답이 없는 상태라 더 늦게 알아챈다.
 # 규칙마다 나가는 쪽과 들어오는 쪽을 따로 넣는다. 한쪽만 막으면 이미 보낸 데이터가 계속 들어온다.
+# k3s에서 filter 표에 넣은 규칙은 약 3분 30초 뒤에 듣지 않았다(k3s가 자기 규칙을 맨 앞에 다시 넣는
+# 것으로 보인다). mangle 표는 filter보다 먼저 거치므로 그 영향을 받지 않는다.
 blocked=()
 block() {
   # shellcheck disable=SC2086  # 규칙 문자열을 낱말로 나눠야 한다
-  node iptables -I FORWARD -p tcp $1 -j DROP
+  node iptables -t mangle -I FORWARD -p tcp $1 -j DROP
   blocked+=("$1")
 }
 unblock() {
   local rule
   for rule in "${blocked[@]}"; do
     # shellcheck disable=SC2086
-    node iptables -D FORWARD -p tcp $rule -j DROP
+    node iptables -t mangle -D FORWARD -p tcp $rule -j DROP
   done
   blocked=()
 }
@@ -433,4 +435,9 @@ if [ "$SCENARIO" = replica-lag-bug ] || [ "$SCENARIO" = kafka-lost-norewind ]; t
   exit 0
 fi
 [ "$phase" = Succeeded ] || fail "검증 실패 (위 shadow_report 참고)"
+if [[ "$SCENARIO" = jetstream* ]]; then
+  # 차단이 중간에 풀려도 유실은 0으로 나온다. 정한 시간만큼 정말 멈췄는지 따로 본다.
+  gap=$(k logs chaos-shadow | grep shadow_report | grep -oE '"longest_store_gap_s": [0-9]+' | grep -oE '[0-9]+$')
+  [ "$gap" -ge "$BLOCK_S" ] || fail "차단이 중간에 풀림 (저장이 ${gap}초만 멈춤)"
+fi
 echo OK

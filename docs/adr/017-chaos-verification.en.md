@@ -12,7 +12,7 @@
   2. Afterwards the same post was edited or deleted, or there was an event for that account.
 - **Duplicate:** a minute whose rollup differs from the actual row count. The primary key blocks identical rows (ADR-008), so the rollup is where a duplicate could remain.
 - **Pass:** 0 lost, 0 wrong rollup minutes, 0 new `ingest_gaps`, and 0 posts missed by the recorder. There must also be evidence that the fault really happened. The exception is a block longer than the rewind limit (36 hours), where being recorded in `ingest_gaps` is the pass.
-- **Repetitions:** 10 runs per fault in CI (kind) and 1 on the production server. A person approves each production run.
+- **Repetitions:** 10 runs per fault in CI (kind) and 1 on the production server. A person approves each production run. Production only gets faults that cannot lose data: killing the producer, the consumer and Kafka, and blocking Jetstream for 5 minutes. Database failover uses the values measured in Phase 5 (correction, 2027-01-02).
 - Failed runs stay in the result documents and count toward the total (CLAUDE.md §4-6).
 
 ## Options considered
@@ -36,6 +36,7 @@
 
 ## Corrections
 - 2027-01-02: in 7 of 10 runs that really cut Jetstream off for 2 hours, 677–1,267 of about 1.6 million events were not in the DB. All of them were events whose post or account changed during the outage, and separate runs were missing the same events. We take this as Jetstream leaving out old events of posts that are gone when it replays, and Jimin decided to count them separately from loss and publish the number.
+- 2027-01-02: production experiments were cut to 4. In CI, deleting the Kafka disk lost events when the recovery procedure was skipped, and filling the disk stopped storing for up to 423 seconds. Jimin decided not to test such faults on production data. The cost is that their recovery times are known only from CI.
 
 ## When to revisit
 - When any of the 10 CI runs loses an event. After fixing the cause, that fault starts over with 10 new runs.
