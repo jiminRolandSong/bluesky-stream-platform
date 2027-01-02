@@ -22,7 +22,7 @@ cd /tmp && git clone --depth 1 https://github.com/jiminRolandSong/bluesky-stream
 sudo nohup bash chaos/pitr-restore.sh 2027-01-02T03:00:00Z > /tmp/pitr.log 2>&1 &
 tail -f /tmp/pitr.log
 ```
-The restore continues if the session drops. Connect again and read `/tmp/pitr.log`. It ends with the `cutoff`, the fingerprints and the positions to resume from.
+In the 2027-01-02 rehearsal the database was ready after 23 min 29 s ([results](../results/2027-01-02-phase5-failover-pitr.en.md)). The restore continues if the session drops. Connect again and read `/tmp/pitr.log`. It ends with the `cutoff`, the fingerprints and the positions to resume from.
 
 ## 3. Compare with production (production node)
 Use the `cutoff` from step 2. This only reads the partitions of the last few hours.
@@ -35,6 +35,7 @@ sudo k3s kubectl -n bluesky exec -i "$primary" -c postgres -- psql -U postgres -
 The rehearsal passes if the row counts and fingerprints match for every hour. Both sides must show 0 minutes with a wrong rollup. Production is expected to be ahead in the positions.
 
 ## 4. Delete the server (PC)
+The logs disappear with the server. Copy `/tmp/pitr.log` and `/var/log/pitr-recovery.log` first.
 ```
 terraform -chdir=infra/terraform/restore destroy   # 5 to destroy
 ```

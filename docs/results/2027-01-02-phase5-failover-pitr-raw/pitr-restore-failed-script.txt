@@ -1,0 +1,18 @@
+== +31s k3s 준비됨
+helmchart.helm.cattle.io/cert-manager created
+job.batch/helm-install-cert-manager condition met
+deployment.apps/cert-manager condition met
+deployment.apps/cert-manager-cainjector condition met
+deployment.apps/cert-manager-webhook condition met
+helmchart.helm.cattle.io/cnpg created
+helmchart.helm.cattle.io/barman-cloud created
+job.batch/helm-install-cnpg condition met
+job.batch/helm-install-barman-cloud condition met
+deployment.apps/barman-cloud-plugin-barman-cloud condition met
+deployment.apps/cnpg-cloudnative-pg condition met
+== +86s 오퍼레이터 준비됨
+namespace/bluesky created
+objectstore.barmancloud.cnpg.io/s3-backup created
+cluster.postgresql.cnpg.io/pg-restore created
+== +87s 복구 시작, 목표 시각 2027-01-02T00:58:07Z
+FAIL: 복구 Job이 생기지 않음

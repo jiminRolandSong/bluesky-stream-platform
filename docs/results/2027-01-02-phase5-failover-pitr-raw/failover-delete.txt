@@ -1,0 +1,22 @@
+mode: delete, primary: pg-2, replica: pg-1
+configmap/chaos-probe created
+pod/chaos-probe created
+pod/chaos-probe condition met
+start: 2027-01-02T01:10:10Z
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pg-2" force deleted from bluesky namespace
++23s 새 primary: pg-1
++26s consumer 저장 재개: yes
++35s pg-2 이 replica로 복제 시작
+probe_ready
+probe_report {"write_outage_start": "2027-01-02T01:10:11.728586+00:00", "write_outage_s": 22.8, "probe_errors": ["AdminShutdown", "OperationalError", "TimeoutError"], "probe_acked": 210, "probe_acked_but_lost": 0, "events_checked": 65894, "events_missing": 0, "events_missing_sample": [], "rollup_minutes_wrong": 0, "new_ingest_gaps": 0, "catch_up_after_stop_s": 1.0}
+== 앱 재시작 횟수 (누적) ==
+consumer-7b47457869-cgcqb 1
+producer-5bb96588bf-nnz7d 2
+== consumer 로그 (DB 오류) ==
+{"ts": "2027-01-02T01:10:12.237337+00:00", "event": "consumer_batch_failed", "error": "terminating connection due to administrator command", "size": 36}
+{"ts": "2027-01-02T01:10:17.239195+00:00", "event": "consumer_db_reconnect_failed", "error": "connection timeout expired"}
+{"ts": "2027-01-02T01:10:22.246447+00:00", "event": "consumer_db_reconnect_failed", "error": "connection timeout expired"}
+{"ts": "2027-01-02T01:10:27.248375+00:00", "event": "consumer_db_reconnect_failed", "error": "connection timeout expired"}
+{"ts": "2027-01-02T01:10:32.250187+00:00", "event": "consumer_db_reconnect_failed", "error": "connection timeout expired"}
+OK

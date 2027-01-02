@@ -5,7 +5,7 @@
 Bluesky에 새로 올라오는 모든 게시물을 Jetstream에서 받아 Kafka를 거쳐 PostgreSQL에 저장하는 실시간 파이프라인입니다. 2026-12-20부터 **24시간** 돌고 있습니다.
 중심은 운영입니다. 연결이 끊겨도 유실과 중복 없이 이어받기, SLO와 알림, PostgreSQL 설계, 그리고 무엇이 고장 났는지 숨기지 않은 기록을 다룹니다.
 
-> **상태 (2026-12-30):** Phase 0~3은 끝났습니다. Phase 4(DB 설계)는 배포했고 1월 초 운영 서버 확인 2건이 남았습니다. Phase 5(failover와 특정 시점 복구)를 진행하고 있습니다. [진행 상황](#진행-상황)을 보세요.
+> **상태 (2027-01-02):** Phase 0~3은 끝났습니다. Phase 4(DB 설계)는 배포했고 1월 초 운영 서버 확인 2건이 남았습니다. Phase 5(failover와 특정 시점 복구)는 운영 서버 측정까지 마쳤습니다. [진행 상황](#진행-상황)을 보세요.
 
 **[실시간 대시보드 (Grafana)](https://orangehallway460.grafana.net/public-dashboards/2f99996e32f5510f98fc7791b678525b)**: 운영 서버의 수집량, 저장 지연, Kafka lag, 디스크 사용량을 볼 수 있습니다.
 
@@ -34,6 +34,8 @@ OpenTelemetry SDK + Collector → Grafana Cloud · EC2 t4g.medium Spot 위 k3s �
 | 실제 장애 | 너무 큰 메시지 하나 때문에 수집이 9시간 38분 중단. 복구 중 101,770건이 저장 전에 Kafka에서 지워졌고, 모두 다시 받음 | [2026-12-27](docs/results/2026-12-27-ingest-outage.md) |
 | 첫 실제 알림 | 실제 지연에 burn-rate 알림이 울렸고 메일은 약 1분 안에 도착 | [2026-12-27](docs/results/2026-12-27-first-alert.md) |
 | 자동 failover (CI에서만) | 쓰기 중단은 primary 파드를 지웠을 때 3~18초, 얼렸을 때 약 52초. 유실된 이벤트 없음 | [2026-12-29](docs/results/2026-12-29-phase5-failover-kind.md) |
+| 자동 failover (운영) | 쓰기 중단은 정상 전환에서 7.0초, primary 파드를 지웠을 때 22.8초. 유실된 이벤트 없음 | [2027-01-02](docs/results/2027-01-02-phase5-failover-pitr.md) |
+| 빈 서버에서 S3 백업으로 복구 | 23분 29초 만에 DB 복구. 비교한 4개 시간대가 모두 운영과 일치 | [2027-01-02](docs/results/2027-01-02-phase5-failover-pitr.md) |
 | 파티션 DROP과 행 DELETE 비교 (로컬) | 하루치를 지울 때 WAL이 `DROP`은 2.5MB, `DELETE` + `VACUUM`은 367~418MB | [2026-12-29](docs/results/2026-12-29-phase4-drop-delete-repack.md) |
 | 인덱스 비교 (로컬) | 대표 쿼리 5개 중 4개는 기본 키와 파티션으로 충분해서 인덱스를 추가하지 않음 | [2026-12-29](docs/results/2026-12-29-phase4-index.md) |
 
@@ -54,7 +56,7 @@ Grafana 알림 8개가 메일로 오고, 알림마다 할 일이 [알림 대응 
 
 ## 알려진 한계
 
-- **노드가 한 대입니다.** primary와 replica가 같은 서버에 있어서 서버를 잃으면 failover로 복구할 수 없습니다. 그때는 S3 백업에서 복구할 계획이고, 아직 리허설하지 않았습니다([런북](docs/runbooks/pitr-rehearsal.md)).
+- **노드가 한 대입니다.** primary와 replica가 같은 서버에 있어서 서버를 잃으면 failover로 복구할 수 없습니다. 그때는 S3 백업에서 DB를 복구하며, 한 번 리허설했습니다([런북](docs/runbooks/pitr-rehearsal.md)). 그 뒤에 Kafka와 앱까지 되살리는 절차는 아직 시험하지 않았습니다.
 - **유실 0은 아직 완전히 증명되지 않았습니다.** 지금은 `ingest_gaps`와 데이터가 없는 분으로 판단합니다. 이벤트를 하나씩 대조하는 검증은 Phase 6에서 합니다.
 - **게시물만 받습니다.** likes는 하루 약 2,200만~2,400만 건으로 측정됐고 디스크에 맞지 않습니다([측정](docs/results/2026-12-26-phase1-volume-rev.md)).
 
@@ -73,7 +75,7 @@ Grafana 알림 8개가 메일로 오고, 알림마다 할 일이 [알림 대응 
 | 2 | AWS에서 24시간 운영 | 완료 |
 | 3 | 지표, SLO, 알림 | 완료 |
 | 4 | 파티션, 인덱스, 대량 저장 | 배포 완료. 1월 1일과 5일에 운영 서버 확인 |
-| 5 | failover와 특정 시점 복구 | 진행 중. CI 측정 완료, 다음은 운영 서버 |
+| 5 | failover와 특정 시점 복구 | 완료 ([결과](docs/results/2027-01-02-phase5-failover-pitr.md)) |
 | 6 | 장애 주입과 이벤트 단위 유실 검증 | 준비 중 |
 | 7 | 부하 테스트와 비용 실측 | 시작 전 |
 
