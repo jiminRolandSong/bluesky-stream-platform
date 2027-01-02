@@ -5,7 +5,7 @@ English · [한국어](README.ko.md)
 A real-time pipeline that ingests every new Bluesky post from Jetstream through Kafka into PostgreSQL, running **24/7** since 2026-12-20.
 The focus is operations: resuming after a disconnect without loss or duplicates, SLOs and alerts, PostgreSQL design, and an honest record of what broke.
 
-> **Status (2026-12-30):** Phases 0–3 are done. Phase 4 (database design) is deployed, with two production checks left in early January. Phase 5 (failover and point-in-time recovery) is in progress. See the [roadmap](#roadmap).
+> **Status (2027-01-02):** Phases 0–3 are done. Phase 4 (database design) is deployed, with two production checks left in early January. Phase 5 (failover and point-in-time recovery) is measured in production. See the [roadmap](#roadmap).
 
 **[Live dashboard (Grafana)](https://orangehallway460.grafana.net/public-dashboards/2f99996e32f5510f98fc7791b678525b)**: ingestion, storage delay, Kafka lag, and disk use on the production server.
 
@@ -34,6 +34,8 @@ All 16 design decisions, with the rejected options, are in the [ADR index](docs/
 | Real outage | Ingestion stopped for 9 h 38 min on one oversized message. During recovery Kafka deleted 101,770 events before they were stored. All were fetched again | [2026-12-27](docs/results/2026-12-27-ingest-outage.en.md) |
 | First real alert | A burn-rate alert fired on a real delay, and the email arrived within about a minute | [2026-12-27](docs/results/2026-12-27-first-alert.en.md) |
 | Automatic failover (CI only) | Writes stopped for 3–18 s when the primary pod was deleted and about 52 s when it froze. No events were lost | [2026-12-29](docs/results/2026-12-29-phase5-failover-kind.en.md) |
+| Automatic failover (production) | Writes stopped for 7.0 s in a planned switchover and 22.8 s when the primary pod was deleted. No events were lost | [2027-01-02](docs/results/2027-01-02-phase5-failover-pitr.en.md) |
+| Restore from S3 on an empty server | The database was back in 23 min 29 s, and all 4 hours compared matched production | [2027-01-02](docs/results/2027-01-02-phase5-failover-pitr.en.md) |
 | Dropping a partition vs deleting rows (local) | Removing one day of rows wrote 2.5 MB of WAL with `DROP` and 367–418 MB with `DELETE` + `VACUUM` | [2026-12-29](docs/results/2026-12-29-phase4-drop-delete-repack.en.md) |
 | Index comparison (local) | The primary key and partitions were enough for 4 of 5 representative queries, so no index was added | [2026-12-29](docs/results/2026-12-29-phase4-index.en.md) |
 
@@ -54,7 +56,7 @@ Eight Grafana alerts send email, and each has steps in the [alert runbook](docs/
 
 ## Known limits
 
-- **One node.** The primary and replica share a server, so failover does not cover losing it. The plan for that is restoring from S3, which has not been rehearsed yet ([runbook](docs/runbooks/pitr-rehearsal.en.md)).
+- **One node.** The primary and replica share a server, so failover does not cover losing it. Restoring the database from S3 covers that and has been rehearsed once ([runbook](docs/runbooks/pitr-rehearsal.en.md)). Bringing Kafka and the apps back after it has not been tested.
 - **Zero loss is not fully proven yet.** It is judged from `ingest_gaps` and from minutes without data. Phase 6 compares events one by one.
 - **Posts only.** Likes were measured at about 22–24 million a day and do not fit on the disk ([measurement](docs/results/2026-12-26-phase1-volume-rev.en.md)).
 
@@ -73,7 +75,7 @@ Eight Grafana alerts send email, and each has steps in the [alert runbook](docs/
 | 2 | Running 24/7 on AWS | Done |
 | 3 | Metrics, SLOs, alerts | Done |
 | 4 | Partitions, indexes, bulk loading | Deployed. Production checks on January 1 and 5 |
-| 5 | Failover and point-in-time recovery | In progress. Measured in CI, production next |
+| 5 | Failover and point-in-time recovery | Done ([results](docs/results/2027-01-02-phase5-failover-pitr.en.md)) |
 | 6 | Fault injection with event-by-event loss checks | Being prepared |
 | 7 | Load test and measured cost | Not started |
 

@@ -1,0 +1,17 @@
+(발췌. 원문은 JSON이고 시각(UTC)과 메시지만 옮겼다. 전체 로그는 임시 서버와 함께 지워졌다.)
+01:15:23.982 Target backup found: backup-20270101040000 (START WAL 37/BB2D1488, 0000000100000037000000BB)
+01:15:24.773 Starting barman-cloud-restore
+01:18:14.345 Restore completed
+01:18:20.848 starting backup recovery with redo LSN 37/BB2D1488, checkpoint LSN 37/C25CE278, on timeline ID 1
+01:18:25.768 restored log file "0000000100000037000000C2" from archive
+01:18:29.566 restored log file "0000000100000037000000BB" from archive
+01:18:29.590 starting point-in-time recovery to 2027-01-02 00:58:07+00
+01:18:30.256 redo starts at 37/BB2D1488
+01:18:54.775 completed backup recovery with redo LSN 37/BB2D1488 and end LSN 37/E3DC61A8
+01:18:54.775 consistent recovery state reached at 37/E3DC61A8
+01:36:21.861 restored log file "000000010000003D00000052" from archive
+01:36:21.915 recovery stopping before commit of transaction 33248395, time 2027-01-02 00:58:07.772668+00
+01:36:21.915 redo done at 3D/52C3C608 system usage: CPU: user: 38.88 s, system: 38.27 s, elapsed: 1071.65 s
+01:36:21.915 last completed transaction was at log time 2027-01-02 00:58:06.85904+00
+01:36:23.045 selected new timeline ID: 4
+01:36:23.804 archive recovery complete

@@ -54,23 +54,26 @@ sed -e "s/ACCOUNT_ID/$account/" -e "s/TARGET_TIME/$TARGET/" deploy/restore/clust
 step "복구 시작, 목표 시각 $TARGET"
 
 deadline=$(($(date +%s) + RESTORE_TIMEOUT_S))
-# 복구 Job의 로그를 남긴다. 베이스 백업과 WAL 재생에 각각 얼마나 걸렸는지 여기서 읽는다.
-# Job이 끝나면 오퍼레이터가 파드를 지울 수 있어서, 도는 동안 따라가며 저장한다.
-until k -n bluesky get pod -l cnpg.io/cluster=pg-restore,cnpg.io/jobRole=full-recovery -o name | grep -q .; do
-  [ $(($(date +%s) - deadline + RESTORE_TIMEOUT_S)) -lt 300 ] || fail "복구 Job이 생기지 않음"
+# CNPG 1.31은 복구를 별도 Job이 아니라 pg-restore-1의 init 컨테이너(bootstrap-instance)에서 한다.
+until k -n bluesky get pod pg-restore-1 > /dev/null 2>&1; do
+  [ $(($(date +%s) - deadline + RESTORE_TIMEOUT_S)) -lt 300 ] || fail "복구 파드가 생기지 않음"
   sleep 2
 done
-recovery_pod=$(k -n bluesky get pod -l cnpg.io/cluster=pg-restore,cnpg.io/jobRole=full-recovery -o name | head -1)
-k -n bluesky wait --for=condition=Initialized "$recovery_pod" --timeout=600s
-(until k -n bluesky logs -f "$recovery_pod" --all-containers; do sleep 2; done) > "$LOG" 2> /dev/null &
+# 베이스 백업과 WAL 재생에 각각 얼마나 걸렸는지 이 로그에서 읽는다. 파드가 사라져도 남도록 도는 동안 저장한다.
+(until k -n bluesky logs -f pg-restore-1 -c bootstrap-instance; do sleep 2; done) > "$LOG" 2> /dev/null &
 follower=$!
 trap 'kill "$follower" 2> /dev/null || true' EXIT
 
-until k -n bluesky get pod -l cnpg.io/cluster=pg-restore,cnpg.io/podRole=instance -o name | grep -q .; do
-  [ "$(date +%s)" -lt "$deadline" ] || fail "복구가 끝나지 않음"
+recovery_exit() {
+  k -n bluesky get pod pg-restore-1 \
+    -o jsonpath='{.status.initContainerStatuses[?(@.name=="bootstrap-instance")].state.terminated.exitCode}' 2> /dev/null || true
+}
+# 실패한 init 컨테이너는 K8s가 다시 시작하므로 0으로 끝날 때까지 기다린다.
+until [ "$(recovery_exit)" = 0 ]; do
+  [ "$(date +%s)" -lt "$deadline" ] || fail "복구가 끝나지 않음 (로그: $LOG)"
   sleep 5
 done
-step "복구 Job 끝남 (로그: $LOG)"
+step "복구 컨테이너 끝남 (로그: $LOG)"
 k -n bluesky wait --for=condition=Ready cluster/pg-restore --timeout="${RESTORE_TIMEOUT_S}s"
 step "DB 준비됨 (읽기·쓰기 가능)"
 
