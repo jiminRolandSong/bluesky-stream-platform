@@ -30,7 +30,7 @@ KAFKA_CONFIG = {
 STOP_FILE = Path("/tmp/stop")  # failover.sh가 이 파일을 만들면 쓰기를 끝내고 검사로 넘어간다
 
 WRITE_INTERVAL_S = 0.2
-CATCH_UP_TIMEOUT_S = 300.0
+CATCH_UP_TIMEOUT_S = 1800.0  # 2시간 차단 뒤에는 수십만 건이 밀린다
 KAFKA_TIMEOUT_S = 30.0
 CHECK_BATCH = 500
 # 답이 없으면 2초 만에 포기하고 새로 붙는다. 길게 두면 DB가 아니라 탐침의 대기 시간을 재게 된다.

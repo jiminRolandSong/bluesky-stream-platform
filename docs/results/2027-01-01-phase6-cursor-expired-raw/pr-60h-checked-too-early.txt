@@ -1,0 +1,28 @@
+== run 1 / 1 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T10:22:47Z
+deployment.apps/producer scaled
+pod/producer-68b8cd9bc6-knlx2 condition met
+TRUNCATE TABLE
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+FAIL: 한도를 넘긴 기록이 없음: {"ts": "2027-01-01T10:22:53.404174+00:00", "event": "metrics_started", "service": "producer"}
+{"ts": "2027-01-01T10:22:53.417015+00:00", "event": "producer_start", "source": "us-east", "cursor": 30225473989}
+{"ts": "2027-01-01T10:22:53.619229+00:00", "event": "jetstream_disconnected", "error": "InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 10:22:53 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{\"error\":\"CursorTooOld\",\"message\":\"subscribe: cursor too old: cursor 30225473989 below lookback floor 30271504598; re-backfill from your last seq\"}'), _exception=InvalidStatus(...)))"}
+{"ts": "2027-01-01T10:22:53.619362+00:00", "event": "jetstream_reconnect_wait", "seconds": 1.03}
+FAILED RUN 1
+failed: 1 / 1

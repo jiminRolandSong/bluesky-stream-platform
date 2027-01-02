@@ -22,6 +22,11 @@ COLLECTIONS = ["app.bsky.feed.post"]
 EVENTS_TOPIC = "jetstream.events"
 DLQ_TOPIC = "jetstream.dlq"
 
+# 되감기 한도를 넘긴 seq 커서는 HTTP 400(CursorTooOld)으로 거절되고, 같은 값으로는 영영 붙지 못한다.
+# 1e15 이상의 커서는 유닉스 마이크로초로 읽힌다. 한도보다 오래된 시각(2001년)을 주면 서버는
+# 거절하지 않고 OutdatedCursor를 알린 뒤 보관된 가장 오래된 이벤트부터 보낸다.
+OLDEST_KEPT_CURSOR = 10**15
+
 # --- 재연결 백오프 (ADR-003) ---
 BACKOFF_INITIAL_S = 1.0
 BACKOFF_MAX_S = 60.0

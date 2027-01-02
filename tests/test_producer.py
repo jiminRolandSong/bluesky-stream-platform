@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
+import websockets
 
 from common.limits import KAFKA_MAX_MESSAGE_BYTES, WS_MAX_MESSAGE_BYTES
 from consumer.batch import Record, dead_letter
@@ -13,7 +14,7 @@ from producer.backoff import Backoff
 from producer.config import RECEIVE_BURST
 from producer.cursor import AckTracker
 from producer.ingest import DeliveryFailed, Ingestor
-from producer.main import connection_was_useful
+from producer.main import connection_was_useful, cursor_too_old
 from producer.ratelimit import RateLimiter
 
 
@@ -223,3 +224,32 @@ def test_topic_limit_matches_client_limit():
     script = Path(__file__).parents[1] / "deploy/k8s/kafka/create-topics.sh"
     topic_limit = re.search(r"^MAX_MESSAGE_BYTES=(\d+)$", script.read_text(), re.M)
     assert int(topic_limit[1]) == KAFKA_MAX_MESSAGE_BYTES
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "expected"),
+    [
+        (400, b'{"error":"CursorTooOld","message":"cursor 1 below lookback floor 2"}', True),
+        (400, b'{"error":"InvalidRequest"}', False),  # 다른 잘못이면 커서를 버리지 않는다
+        (502, b"CursorTooOld", False),
+    ],
+)
+def test_only_cursor_too_old_gives_up_the_saved_cursor(status, body, expected):
+    """실제 서버가 연결을 거절하게 해서 websockets가 주는 예외를 그대로 본다."""
+
+    async def connect() -> Exception:
+        def reject(connection, _request):
+            return connection.respond(status, body.decode())
+
+        async with websockets.serve(None, "127.0.0.1", 0, process_request=reject) as server:
+            port = server.sockets[0].getsockname()[1]
+            with pytest.raises(websockets.exceptions.InvalidStatus) as caught:
+                # 재시도하지 않게 한 번만 붙는다. 5xx도 예외로 올라와야 한다.
+                await websockets.connect(f"ws://127.0.0.1:{port}/")
+            return caught.value
+
+    assert cursor_too_old(asyncio.run(connect())) is expected
+
+
+def test_other_errors_keep_the_saved_cursor():
+    assert not cursor_too_old(OSError("connection refused"))

@@ -1,0 +1,33 @@
+== run 1 / 1 ==
+scenario: cursor-expired
+cluster.postgresql.cnpg.io/pg condition met
+deployment.apps/producer restarted
+deployment.apps/consumer restarted
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+deployment "consumer" successfully rolled out
+configmap/chaos-shadow created
+pod/chaos-shadow created
+pod/chaos-shadow condition met
+fault: 2027-01-01T07:46:22Z
+deployment.apps/producer scaled
+pod/producer-74b79c6666-bnp5k condition met
+UPDATE 1
+deployment.apps/producer scaled
+Waiting for deployment "producer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "producer" successfully rolled out
+storing again: 2027-01-01T07:46:32Z
+proof: ingest_gaps 30265042426|30266499286
+shadow_old_cursor 30265042426
+shadow_ready
+shadow_report {"shadow_events": 50000, "shadow_reconnects": 0, "lost": 0, "lost_removed_later": 0, "lost_sample": [], "in_dlq": 0, "kafka_events": 112717, "kafka_redelivered": 0, "not_in_shadow": 0, "longest_store_gap_s": 0.1, "max_delay_s": 130574.4, "rollup_minutes_wrong": 0, "new_ingest_gaps": 1}
+== 앱 로그 (끊김과 재시도) ==
+{"ts": "2027-01-01T07:46:29.100145+00:00", "event": "jetstream_disconnected", "error": "InvalidStatus(Response(status_code=400, reason_phrase='Bad Request', headers=Headers([('Server', 'openresty'), ('Date', 'Fri, 01 Jan 2027 07:46:29 GMT'), ('Content-Type', 'application/json'), ('Content-Length', '147'), ('Connection', 'keep-alive'), ('strict-transport-security', 'max-age=63072000')]), body=bytearray(b'{\"error\":\"CursorTooOld\",\"message\":\"subscribe: cursor too old: cursor 30265042426 below lookback floor 30266499286; re-backfill from your last seq\"}'), _exception=InvalidStatus(...)))"}
+{"ts": "2027-01-01T07:46:59.320607+00:00", "event": "jetstream_disconnected", "error": "ConnectionClosedError(None, None, None)"}
+{"ts": "2027-01-01T07:44:52.428814+00:00", "event": "consumer_assigned", "offsets": {"0": -2, "1": -2, "2": -2}}
+{"ts": "2027-01-01T07:44:55.444316+00:00", "event": "consumer_assigned", "offsets": {"0": 43, "1": 31, "2": 35}}
+OK
+failed: 0 / 1

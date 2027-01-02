@@ -56,7 +56,10 @@ class Ingestor:
         self._produce(EVENTS_TOPIC, key, json.dumps(envelope).encode(), seq)
 
     def _handle_info(self, info: dict) -> None:
-        """서버의 안내 메시지. OutdatedCursor면 되감기 한도를 넘었다는 뜻이다 (ADR-003)."""
+        """서버의 안내 메시지. OutdatedCursor면 되감기 한도를 넘어 일부를 건너뛰었다는 뜻이다.
+
+        시각 커서에만 온다. main.py가 CursorTooOld로 거절당한 뒤 시각 커서로 다시 붙는다 (ADR-003).
+        """
         log("jetstream_info", name=info.get("name"), message=info.get("message"))
         if info.get("name") == "OutdatedCursor":
             self.gap_from = self.tracker.safe_cursor()

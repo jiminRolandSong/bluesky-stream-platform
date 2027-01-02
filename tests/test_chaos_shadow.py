@@ -96,3 +96,75 @@ def test_compare_finds_double_count(db):
     process_batch(db, records(a), lambda _: None)
     db.execute("UPDATE post_counts_minute SET events = events + 1")
     assert shadow.compare_with_db(db, shadow_of(a), SINCE)["rollup_minutes_wrong"] == 1
+
+
+def test_record_stops_at_until_seq(tmp_path, monkeypatch):
+    """마지막 seq가 오지 않아도 그보다 뒤의 이벤트가 오면 끝난다."""
+    monkeypatch.setattr(shadow, "STOP_FILE", tmp_path / "stop")
+
+    async def server(ws):
+        for seq in (1, 2, 4, 5):
+            await ws.send(frame(seq))
+        await ws.wait_closed()
+
+    async def scenario():
+        async with websockets.serve(server, "127.0.0.1", 0, subprotocols=["xrpc.v1.json"]) as srv:
+            url = f"ws://127.0.0.1:{srv.sockets[0].getsockname()[1]}/"
+            await asyncio.wait_for(shadow.record(url, tmp_path / "out", 1, until_seq=3), 5)
+
+    asyncio.run(scenario())
+    assert sorted(shadow.load(tmp_path / "out")) == [1, 2, 4]
+
+
+POST_URI = "at://did:plc:a/app.bsky.feed.post/"
+
+
+def test_removed_later_finds_edits_deletes_and_account_events():
+    events = {
+        1: ("post", POST_URI + "1", "r1"),  # 뒤에 지워진 글
+        2: ("post", POST_URI + "2", "r2"),  # 그대로 남은 글
+        3: ("post", "at://did:plc:b/app.bsky.feed.post/3", "r3"),  # 뒤에 계정 이벤트
+        4: ("post", POST_URI + "1", "r4"),
+        5: ("account", "did:plc:b", 1000),
+    }
+    assert shadow.removed_later(events, {1, 2, 3, 4, 5}) == {1, 3}
+
+
+def test_only_events_the_server_withholds_are_excused(tmp_path, monkeypatch):
+    """다시 요청했을 때 오는 이벤트를 DB가 놓쳤다면 유실이다."""
+    stop = tmp_path / "stop"
+    stop.touch()
+    monkeypatch.setattr(shadow, "STOP_FILE", stop)
+    monkeypatch.setattr(shadow, "RESEND_FILE", tmp_path / "resend")
+    events = {
+        1: ("post", POST_URI + "1", "r1"),
+        2: ("post", POST_URI + "2", "r2"),
+        3: ("post", POST_URI + "3", "r3"),
+        4: ("post", POST_URI + "1", "r4"),
+        5: ("post", POST_URI + "2", "r5"),
+    }
+
+    async def resend(_url, path, start_cursor, until_seq):
+        assert (start_cursor, until_seq, stop.exists()) == (1, 3, False)
+        path.write_text(json.dumps([2, *events[2]]))  # 2번만 다시 온다
+
+    monkeypatch.setattr(shadow, "record", resend)
+    # 2는 서버가 주므로 유실, 3은 안 오지만 글이 그대로라 설명되지 않는다
+    assert shadow.withheld_by_server("ws://unused", events, {1, 2, 3}) == {1}
+
+
+def test_outdated_cursor_is_expected_only_when_starting_in_the_past(monkeypatch):
+    info = frame(1, "info", name="OutdatedCursor")
+    with pytest.raises(RuntimeError):
+        shadow.parse(info)
+    monkeypatch.setattr(shadow, "START_HOURS_AGO", 37.0)
+    assert shadow.parse(info) is None
+
+
+def test_expired_cursor_extrapolates_past_the_limit(monkeypatch):
+    async def seq_at(_url, hours_ago):
+        return 1_000_000 - round(hours_ago * 100)
+
+    monkeypatch.setattr(shadow, "seq_at", seq_at)
+    monkeypatch.setattr(shadow, "START_HOURS_AGO", 37.0)
+    assert asyncio.run(shadow.expired_cursor("ws://unused")) == 1_000_000 - 3700
