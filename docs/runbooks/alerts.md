@@ -40,7 +40,7 @@ producer, consumer, 디스크 중 하나의 지표가 20분 동안 없다.
 PG=$(sudo k3s kubectl -n bluesky get pod -l cnpg.io/instanceRole=primary -o name)
 sudo k3s kubectl -n bluesky exec $PG -c postgres -- psql -U postgres -d bluesky -c "SELECT * FROM ingest_gaps ORDER BY detected_at DESC LIMIT 5"
 ```
-- `last_cursor`와 `new_floor` 사이가 빠진 구간이다.
+- `last_cursor`와 `new_floor` 사이가 빠진 구간이다. `source`가 `kafka:`로 시작하고 `new_floor`가 0이면 Kafka가 빈 디스크로 새로 만들어진 것이다. [Kafka 유실 런북](kafka-lost.md)을 따른다.
 - Kafka에서 지워진 것이고 36시간이 안 지났으면 커서를 되돌려 다시 받을 수 있다. 운영 DB를 바꾸는 일이므로 사람이 승인한 뒤에 한다. 되돌린 사례는 [2026-12-27 기록](../results/2026-12-27-ingest-outage.md)에 있다.
 - 결과와 상관없이 `docs/results/`에 원인을 남긴다.
 

@@ -2,7 +2,7 @@
 
 [한국어](2027-01-02-phase6-kafka-lost.md)
 
-**Result: with the recovery procedure, no events were lost in any of 10 runs.** When Kafka was only recreated, without the procedure, events were lost in all 10 runs, and `ingest_gaps` did not show it.
+**Result: with the recovery procedure, no events were lost in any of 10 runs.** When Kafka was only recreated, without the procedure, events were lost in all 10 runs, and `ingest_gaps` did not show it. The consumer now records this loss.
 
 This was measured on a kind cluster in GitHub Actions, not on the production server.
 
@@ -29,9 +29,21 @@ The consumer was stopped for 60 seconds to build up events that were not stored.
 - The first single check of each gave the same result (0 lost with the procedure, 2,673 without).
 - Output: [raw folder](2027-01-02-phase6-kafka-lost-raw/). Runs: [10 repeats](https://github.com/jiminRolandSong/bluesky-stream-platform/actions/runs/53236910704), [first check](https://github.com/jiminRolandSong/bluesky-stream-platform/actions/runs/53235397047)
 
-## Remaining problem
+## Making the loss visible
 
-If someone forgets the procedure, events are lost **silently**. When offsets in the new Kafka are lower than the ones in the database, the consumer just starts reading from the beginning and reports nothing unusual. That breaks the rule that loss is never hidden (CLAUDE.md §4-5), so it will be fixed separately.
+In the experiment above, skipping the procedure lost events **silently**. When offsets in the new Kafka were lower than the ones in the database, the consumer just started reading from the beginning. That breaks the rule that loss is never hidden (CLAUDE.md §4-5).
+
+**Fix:** if the database has a position but messages start again from offset 0, the consumer writes one row per partition to `ingest_gaps`. That triggers the "Data loss" alert.
+
+| After the fix | With the procedure: lost | With the procedure: `ingest_gaps` | Without: lost | Without: runs recorded |
+|---|---|---|---|---|
+| First 10 runs | 0 | 0 rows | 22,481 | **9 / 10** |
+| 10 runs after correcting the order of the test | 0 | 0 rows | 99,804 | **10 / 10** |
+
+- 1 of the first 10 runs was not recorded. During a burst of events, the new Kafka collected more messages than the old offsets (702–795) before the consumer started. Offsets alone then cannot show that Kafka is new.
+- The order of the test also differed from the runbook (the producer was running while Kafka was recreated). It now stops both apps first, as in the runbook, and starts the consumer first. The "Results" table above was measured with the old order.
+- **A limit remains.** If the consumer starts after the new Kafka has collected more messages than the old offsets, it still does not notice. Offsets in production keep growing, so the longer Kafka has been running, the less likely this is.
+- Runs: [first 10](https://github.com/jiminRolandSong/bluesky-stream-platform/actions/runs/53253110482), [10 after correcting the order](https://github.com/jiminRolandSong/bluesky-stream-platform/actions/runs/53258275739)
 
 ## What this experiment does not prove
 

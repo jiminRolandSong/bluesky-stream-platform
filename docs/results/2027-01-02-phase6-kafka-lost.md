@@ -2,7 +2,7 @@
 
 [English](2027-01-02-phase6-kafka-lost.en.md)
 
-**결과: 복구 절차를 밟으면 10번 모두 유실 0이었다.** 절차 없이 Kafka만 새로 만들면 10번 모두 유실이 생겼고, 그 유실은 `ingest_gaps`에도 남지 않았다.
+**결과: 복구 절차를 밟으면 10번 모두 유실 0이었다.** 절차 없이 Kafka만 새로 만들면 10번 모두 유실이 생겼고, 그 유실은 `ingest_gaps`에도 남지 않았다. 이제는 consumer가 이 유실을 기록한다.
 
 운영 서버가 아니라 GitHub Actions의 kind 클러스터에서 쟀다.
 
@@ -29,9 +29,21 @@ consumer를 60초 멈춰 저장하지 못한 이벤트를 쌓고, Kafka 파드�
 - 첫 확인 1번씩도 같은 결과였다(절차를 밟으면 유실 0, 안 밟으면 2,673건).
 - 출력: [raw 폴더](2027-01-02-phase6-kafka-lost-raw/). 실행 기록: [10번 반복](https://github.com/jiminRolandSong/bluesky-stream-platform/actions/runs/53236910704), [첫 확인](https://github.com/jiminRolandSong/bluesky-stream-platform/actions/runs/53235397047)
 
-## 남은 문제
+## 유실을 기록하게 고치기
 
-절차를 잊으면 유실이 **조용히** 생긴다. 새 Kafka의 offset이 DB의 값보다 작으면 consumer는 처음부터 읽기 시작할 뿐, 이상하다고 알리지 않는다. 유실을 숨기지 않는다는 규칙(CLAUDE.md §4-5)에 어긋나므로 따로 고친다.
+위 실험에서 절차를 밟지 않으면 유실이 **조용히** 생겼다. 새 Kafka의 offset이 DB의 값보다 작으면 consumer는 처음부터 읽기 시작할 뿐이었다. 유실을 숨기지 않는다는 규칙(CLAUDE.md §4-5)에 어긋난다.
+
+**수정:** DB에 읽던 위치가 있는데 메시지가 offset 0부터 다시 오면, consumer가 파티션마다 `ingest_gaps`에 한 줄을 남긴다. 그러면 "데이터 유실" 알림이 울린다.
+
+| 고친 뒤 | 절차를 밟음: 유실 | 절차를 밟음: `ingest_gaps` | 안 밟음: 유실 | 안 밟음: 기록된 회차 |
+|---|---|---|---|---|
+| 첫 10번 | 0 | 0줄 | 22,481 | **9 / 10** |
+| 실험 순서를 고친 뒤 10번 | 0 | 0줄 | 99,804 | **10 / 10** |
+
+- 첫 10번 중 1번은 기록하지 못했다. 이벤트가 몰려, consumer가 켜지기 전에 새 Kafka의 메시지가 옛 offset(702~795)보다 많이 쌓였다. 그러면 offset만으로는 새로 만든 것인지 알 수 없다.
+- 이때 실험의 순서가 런북과 달랐다(Kafka를 다시 만드는 동안 producer가 켜져 있었다). 런북처럼 앱을 먼저 모두 멈추고, 켤 때는 consumer를 먼저 켜게 고쳤다. 위의 "결과" 표는 고치기 전 순서로 잰 값이다.
+- **한계는 남아 있다.** 새 Kafka에 옛 offset보다 많은 메시지가 쌓인 뒤에 consumer가 켜지면 여전히 알아채지 못한다. 운영의 offset은 계속 커지므로 오래 돈 Kafka일수록 일어나기 어렵다.
+- 실행 기록: [첫 10번](https://github.com/jiminRolandSong/bluesky-stream-platform/actions/runs/53253110482), [순서를 고친 뒤 10번](https://github.com/jiminRolandSong/bluesky-stream-platform/actions/runs/53258275739)
 
 ## 이 실험이 증명하지 않는 것
 

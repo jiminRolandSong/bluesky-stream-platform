@@ -4,11 +4,13 @@
 
 Use this when Kafka has to be rebuilt on an empty disk because its disk broke or the node was lost. If only the pod died, it comes back by itself and this runbook is not needed.
 
-**Why you can't just start it again:** the producer's cursor says how far events reached Kafka. Events the consumer had not stored yet existed only in Kafka. Starting the apps as they are loses those events, and `ingest_gaps` does not show it. The cursor has to go back to before the last stored event so that they are received again.
+**Why you can't just start it again:** the producer's cursor says how far events reached Kafka. Events the consumer had not stored yet existed only in Kafka. Starting the apps as they are loses those events. The cursor has to go back to before the last stored event so that they are received again.
 
 **Time limit:** finish within 36 hours of the moment storing stopped. Jetstream cannot resend anything older, and that range is recorded in `ingest_gaps` (ADR-003).
 
 Keep the order. Run everything on the production node. Step 2 cannot be undone.
+
+**If you already started them:** the consumer notices and writes a row with `new_floor` 0 to `ingest_gaps` for each partition (alert "Data loss"). If the new Kafka had already collected more messages than the old offsets, there is no row. Do not use step 3 as it is, because the "last stored" time it relies on has already moved on. Stop the apps with step 1, change `ingest_cursor` by hand to the `source_seq` of an event stored more than 10 minutes before storing stopped (the last `inserted_at` before `detected_at`), and go to step 4. The offsets already match the new Kafka, so do not delete them. This case has not been tested.
 
 ## 1. Stop the apps
 ```

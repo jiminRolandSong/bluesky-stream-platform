@@ -229,6 +229,10 @@ case "$SCENARIO" in
     k scale statefulset/kafka --replicas=0
     k delete pod kafka-0 --grace-period=0 --force --ignore-not-found
     k wait --for=delete pod/kafka-0 --timeout=120s
+    # 런북(docs/runbooks/kafka-lost.md)과 같은 순서로, 새 Kafka를 만들기 전에 앱을 모두 멈춘다.
+    # 종료하면서 커서를 한 번 더 저장한다. 파드가 사라진 뒤에 되돌려야 덮어쓰이지 않는다.
+    k scale deploy/producer --replicas=0
+    k wait --for=delete pod -l app=producer --timeout=120s
     k delete pvc data-kafka-0
     k scale statefulset/kafka --replicas=1
     k rollout status statefulset/kafka --timeout=300s
@@ -236,16 +240,21 @@ case "$SCENARIO" in
     kubectl apply -k ../deploy/k8s > /dev/null
     k wait --for=condition=complete job/kafka-topics --timeout=300s
     if [ "$SCENARIO" = kafka-lost ]; then
-      k scale deploy/producer --replicas=0
-      # 종료하면서 커서를 한 번 더 저장한다. 파드가 사라진 뒤에 되돌려야 덮어쓰이지 않는다.
-      k wait --for=delete pod -l app=producer --timeout=120s
       before=$(sql "$primary" -c "SELECT cursor_seq FROM ingest_cursor")
       k exec -i "$primary" -c postgres -- psql -U postgres -d bluesky -v ON_ERROR_STOP=1 < ../db/recover-kafka-lost.sql
       after=$(sql "$primary" -c "SELECT cursor_seq FROM ingest_cursor")
-      k scale deploy/producer --replicas=1
     fi
     restarted=$(sql "$primary" -c "SELECT now()")
     k scale deploy/consumer --replicas=1
+    # consumer를 먼저 켠다. 이벤트가 몰려 새 Kafka의 끝이 옛 offset을 지나 버리면 consumer는 새로 만들어진
+    # 것을 알아챌 수 없다. 방금 만든 클러스터는 옛 offset이 작아서 실제로 그런 적이 있다.
+    deadline=$((SECONDS + RESUME_TIMEOUT_S))
+    until k logs deploy/consumer 2> /dev/null | grep consumer_assigned > /dev/null; do
+      [ "$SECONDS" -lt "$deadline" ] || fail "consumer가 시작하지 못함"
+      sleep 1
+    done
+    sleep 3
+    k scale deploy/producer --replicas=1
     # offset이 0부터 다시 시작해서 wait_storing의 비교(전보다 커짐)를 쓸 수 없다.
     # 파티션 3개가 모두 새 offset을 저장할 때까지 기다린다. 옛 값이 남으면 기록기가 일찍 비교한다.
     deadline=$((SECONDS + RESUME_TIMEOUT_S))
@@ -395,6 +404,10 @@ done
 if [ "$SCENARIO" = replica-lag-bug ] || [ "$SCENARIO" = kafka-lost-norewind ]; then
   # 여기서 유실을 못 잡으면 replica-lag와 kafka-lost의 "유실 0"도 믿을 수 없다.
   k logs chaos-shadow | grep shadow_report | grep -v '"lost": 0,' > /dev/null || fail "유실이 재현되지 않음"
+  if [ "$SCENARIO" = kafka-lost-norewind ]; then
+    # 사람이 절차를 잊어도 유실은 드러나야 한다 (CLAUDE.md §4-5). 파티션 3개가 한 줄씩 남긴다.
+    k logs chaos-shadow | grep shadow_report | grep '"new_ingest_gaps": 3}' > /dev/null || fail "유실이 기록되지 않음"
+  fi
   echo OK
   exit 0
 fi

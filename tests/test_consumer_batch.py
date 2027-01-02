@@ -224,6 +224,23 @@ def test_messages_deleted_from_kafka_are_recorded_as_gap(db):
     assert gaps(db) == expected
 
 
+def test_recreated_kafka_is_recorded_as_gap(db):
+    process_batch(db, records(post("a"), start=500), DlqSink())
+    batch = records(post("b"))  # 빈 Kafka라 offset이 0부터 다시 시작한다
+    assert process_batch(db, batch, DlqSink()).lost_messages == 1
+    assert gaps(db) == [(f"kafka:{TOPIC}:0", 500, 0)]
+    process_batch(db, records(post("c"), start=1), DlqSink())  # 이어지는 배치는 정상이다
+    assert len(gaps(db)) == 1
+
+
+def test_no_gap_when_offsets_were_cleared_for_a_new_kafka(db):
+    """복구 절차(db/recover-kafka-lost.sql)를 밟으면 다시 받으므로 유실로 남기지 않는다."""
+    process_batch(db, records(post("a"), start=500), DlqSink())
+    db.execute("DELETE FROM consumer_offsets")
+    process_batch(db, records(post("b")), DlqSink())
+    assert gaps(db) == []
+
+
 def test_no_gap_on_first_start_or_continuous_offsets(db):
     process_batch(db, records(post("a"), start=100), DlqSink())  # 저장된 offset이 없다
     process_batch(db, records(post("b"), start=101), DlqSink())
